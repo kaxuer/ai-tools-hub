@@ -169,6 +169,7 @@ select{border-color:#739351}
 .auth-switch a{padding:0 0 12px;color:var(--mu);font-weight:600}
 .auth-switch a.on{color:var(--fg);border-bottom:2px solid var(--fg)}
 .auth-form{display:grid;gap:16px}
+[hidden]{display:none!important}
 .auth-form label{display:grid;gap:7px;font-size:13px;font-weight:600}
 .auth-form input{width:100%;border:1px solid var(--ln);border-radius:10px;padding:13px 14px;background:var(--panel);color:var(--fg);font:inherit}
 .auth-form input:focus{outline:2px solid #b9d69a;outline-offset:1px}
@@ -199,13 +200,25 @@ select{border-color:#739351}
 .role-tools a{display:inline-block;padding:9px 14px;background:var(--panel);border:1px solid var(--ln);border-radius:999px;font-size:13px;font-weight:650}
 .role-tools a:hover{border-color:var(--fg)}
 .role-scope{padding:18px 20px;border-radius:12px;background:#eef2e9;color:#47523f;font-size:14px;line-height:1.75}
+.account-panel{max-width:760px;margin:0 auto}
+.account-card{padding:22px;background:var(--panel);border:1px solid var(--ln);border-radius:15px;margin:18px 0}
+.account-card h2{margin:0 0 16px;font-size:22px;letter-spacing:-.04em}
+.account-form{display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px}
+.account-form label{display:grid;gap:7px;font-size:13px;font-weight:600}
+.account-form input{width:100%;border:1px solid var(--ln);border-radius:10px;padding:12px;background:var(--bg);color:var(--fg);font:inherit}
+.progress-list{display:grid;gap:8px}
+.progress-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--ln)}
+.progress-item a{font-weight:600}
+.progress-item button{border:1px solid var(--ln);border-radius:999px;background:var(--panel);padding:8px 12px;color:var(--fg);font:inherit;font-size:12px;cursor:pointer}
+.progress-item button[aria-pressed="true"]{background:var(--dark);color:white;border-color:var(--dark)}
+.account-error{min-height:22px;color:#a23f32;font-size:13px}
 @media(max-width:800px){.top{flex-wrap:wrap;gap:12px}.top nav{gap:14px}.feature-grid{grid-template-columns:1fr}.band{grid-template-columns:1fr}.steps,.member-cards{grid-template-columns:1fr}}
-@media(max-width:600px){.top{position:relative;padding:14px 18px}.top nav{width:100%;justify-content:flex-start;gap:9px 16px}.hero{min-height:590px;padding:68px 20px 46px}.hero .meta{align-items:flex-start;flex-direction:column}.hero .meta p{font-size:15px}.sec,.pg{padding:54px 20px}.intro{align-items:flex-start;flex-direction:column}.bar{align-items:stretch}.bar #q{width:100%}.cats{gap:7px}.cats button{padding:7px 11px}.rw{gap:10px;padding:16px}.rw:hover{padding:16px}.rw .s,.rw .c{display:none}.rw b{font-size:22px}.band{margin:32px 20px}.feature-grid{margin:0 20px 14px}.ft{padding:20px;flex-direction:column}}
+@media(max-width:600px){.top{position:relative;padding:14px 18px}.top nav{width:100%;justify-content:flex-start;gap:9px 16px}.hero{min-height:590px;padding:68px 20px 46px}.hero .meta{align-items:flex-start;flex-direction:column}.hero .meta p{font-size:15px}.sec,.pg{padding:54px 20px}.intro{align-items:flex-start;flex-direction:column}.bar{align-items:stretch}.bar #q{width:100%}.cats{gap:7px}.cats button{padding:7px 11px}.rw{gap:10px;padding:16px}.rw:hover{padding:16px}.rw .s,.rw .c{display:none}.rw b{font-size:22px}.band{margin:32px 20px}.feature-grid{margin:0 20px 14px}.account-form{grid-template-columns:1fr}.progress-item{align-items:flex-start;flex-direction:column}.ft{padding:20px;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<header class="top"><a class="mk" href="#/">AI<span>/</span>HUB</a><nav><a class="l" href="#/">工具库</a><a class="l" href="#/start">新手入门</a><a class="l" href="#/careers">按职业找工具</a><a class="l" href="#/tutorials">场景教程</a><a class="l" href="#/compare">工具对比</a><a class="l" href="#/pick">帮我选</a><a class="l" href="#/member">会员进阶 ↗</a><a class="l auth-link" href="#/auth">登录 / 注册</a></nav></header>
+<header class="top"><a class="mk" href="#/">AI<span>/</span>HUB</a><nav><a class="l" href="#/">工具库</a><a class="l" href="#/start">新手入门</a><a class="l" href="#/careers">按职业找工具</a><a class="l" href="#/tutorials">场景教程</a><a class="l" href="#/compare">工具对比</a><a class="l" href="#/pick">帮我选</a><a class="l" href="#/member">会员进阶 ↗</a><a class="l" href="#/account">我的账号</a><a class="l auth-link" href="#/auth">登录 / 注册</a></nav></header>
 <main id="app"></main>
 <footer class="ft"><span>AI/HUB · 为亚洲学习者整理</span><span>工具可用性与价格可能变化，请以官方信息为准。本站不提供网络访问服务。</span></footer>
 <script>
@@ -453,7 +466,7 @@ function member(){
     <span class="eyebrow">AI/HUB PLUS · 深度学习计划</span>
     <h1>从会用工具，<br>到搭建工作流。</h1>
     <p>面向希望系统提升 AI 实战能力的学习者。进阶课程将包含项目练习、提示词方法、工具组合与安全评估，使用各工具官方提供的服务与合规接入方式。</p>
-    <div class="auth-actions"><a class="btn" href="#/auth/register">创建会员账号 →</a><a class="btn" href="#/auth/login">已有账号？登录</a><a class="btn" href="#/learn">先从公开学习路径开始</a></div>
+    <div class="auth-actions"><a class="btn" href="#/auth/register">创建会员账号 →</a><a class="btn" href="#/auth/login">已有账号？登录</a><a class="btn" href="#/account">我的账号</a><a class="btn" href="#/learn">先从公开学习路径开始</a></div>
   </div>
   <div style="margin-top:42px"><span class="eyebrow">MEMBER CURRICULUM / 进阶课程方向</span><h2 class="section-title">把知识，变成可复用的方法</h2></div>
   <div class="member-cards">
@@ -461,49 +474,168 @@ function member(){
     <article class="member-card"><span class="status-tag">课程规划中</span><h3>AI 工具组合工作流</h3><p>学习如何在研究、内容创作和开发任务中组合工具，并理解自动化的适用边界。</p><ul><li>项目式案例拆解</li><li>隐私与安全检查清单</li></ul></article>
     <article class="member-card"><span class="status-tag">课程规划中</span><h3>开发者与创作者进阶</h3><p>探索官方 API、编辑器助手和创作工具的使用方式，比较成本、能力和数据处理规则。</p><ul><li>官方文档导读</li><li>按地区核对服务支持</li></ul></article>
   </div>
-  <div class="notice"><strong>当前状态：</strong>注册与登录页面为前端原型，尚未接入账号服务；目前不能创建真实会员账号或访问付费课程。所有地区信息请以服务商官方公告和当地法规为准；本站不提供网络中转、访问限制绕过或账号代购服务。会员功能开放前，以上进阶课程仅为内容规划。</div>
+  <div class="notice"><strong>当前状态：</strong>账号后端正在接入 Cloudflare D1 与邮件服务；配置完成后可启用邮箱验证、登录和学习进度。会员付费与课程权限尚未开放，以上进阶课程仍为内容规划。本站不提供网络中转、访问限制绕过或账号代购服务。</div>
   <div class="nx"><a href="#/learn">← 公开学习路径</a><a href="#/">继续探索工具 →</a></div></section>`;
+}
+async function requestApi(url, options={}){
+  const response=await fetch(url,{
+    method:options.method||'GET',
+    credentials:'same-origin',
+    headers:options.data?{'Content-Type':'application/json'}:undefined,
+    body:options.data?JSON.stringify(options.data):undefined
+  });
+  let data;
+  try{data=await response.json()}catch(error){
+    if(error instanceof SyntaxError)throw new Error('服务返回了无法识别的响应，请稍后重试。');
+    throw error;
+  }
+  if(!response.ok){
+    const message=response.status>=500?'账号服务暂不可用，请检查服务配置后重试。':(data.message||data.error||'请求未完成，请检查输入后重试。');
+    const failure=new Error(message);
+    failure.status=response.status;
+    throw failure;
+  }
+  return data;
+}
+function showRequestError(element,error){
+  element.textContent=error instanceof TypeError?'无法连接账号服务，请检查网络或稍后重试。':error.message;
 }
 function auth(mode='login'){
   const registering=mode==='register';
-  const title=registering?'创建你的 AI/HUB 账号':'欢迎回来';
+  const resetting=mode==='reset';
+  const title=registering?'创建你的 AI/HUB 账号':resetting?'重置密码':'欢迎回来';
   A.innerHTML=`<section class="pg"><div class="auth-layout">
     <a class="mono back" href="#/member">← 返回会员进阶</a>
     <span class="eyebrow" style="display:block;margin-top:42px">AI/HUB PLUS · MEMBER ACCESS</span>
     <h1 class="section-title" style="margin-top:12px">${title}</h1>
-    <p class="muted" style="margin-top:12px">这是登录与注册界面预览；账号服务和会员课程尚未开放。</p>
-    <div class="auth-switch"><a class="${!registering?'on':''}" href="#/auth/login">登录</a><a class="${registering?'on':''}" href="#/auth/register">注册</a></div>
+    <p class="muted" style="margin-top:12px">注册需要验证邮箱；登录后可管理个人资料并保存学习进度。</p>
+    <div class="auth-switch"><a class="${!registering&&!resetting?'on':''}" href="#/auth/login">登录</a><a class="${registering?'on':''}" href="#/auth/register">注册</a></div>
     <form class="auth-form" id="auth-form">
+      ${registering?'<label>昵称<input name="name" type="text" autocomplete="name" maxlength="80" placeholder="你的昵称" required></label>':''}
       <label>邮箱地址<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-      <label>密码<input name="password" type="password" autocomplete="${registering?'new-password':'current-password'}" minlength="8" placeholder="${registering?'至少 8 位':'请输入密码'}" required></label>
-      ${registering?'<label>邮箱验证码<div class="auth-code-row"><input name="emailCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="输入 6 位验证码" required><button id="send-code" type="button">获取验证码</button></div></label><label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="再次输入密码" required></label>':''}
-      <button class="btn" type="submit">${registering?'创建账号':'登录'}</button>
+      ${resetting?'<label>邮箱验证码<input name="emailCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="输入 6 位验证码" required></label><label>新密码<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="至少 8 位" required></label><label>确认新密码<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="再次输入新密码" required></label><button class="btn" id="send-reset-code" type="button">发送重置验证码</button>':''}
+      ${!resetting?`<label>密码<input name="password" type="password" autocomplete="${registering?'new-password':'current-password'}" minlength="8" maxlength="128" placeholder="${registering?'至少 8 位':'请输入密码'}" required></label>`:''}
+      ${registering?'<label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="再次输入密码" required></label>':''}
+      <button class="btn" type="submit">${registering?'创建账号并发送验证码':resetting?'确认重置密码':'登录'}</button>
       <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
     </form>
-    <div class="notice"><strong>原型说明：</strong>此表单尚未连接后端或邮件服务。验证码不会实际发送，提交的信息也不会发送或保存；当前无法创建真实账号或登录。</div>
+    ${registering?'<p id="verify-email" hidden></p><form class="auth-form" id="verify-form" hidden><label>邮箱验证码<input name="emailCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="输入 6 位验证码" required></label><button class="btn" type="submit">验证邮箱并继续</button><button class="btn" id="resend-code" type="button">重新发送验证码</button><p class="auth-message" id="verify-message" role="status" aria-live="polite"></p></form>':''}
+    ${!registering&&!resetting?'<button class="l" id="resend-code" type="button" style="margin-top:12px">未收到验证邮件？重新发送</button><p><a class="l" href="#/auth/reset">忘记密码？</a></p>':''}
+    <div class="notice"><strong>部署要求：</strong>实际使用需配置 Cloudflare D1、Better Auth 密钥，以及已验证发件域名的邮件服务。未配置时账号接口不会完成注册或发送验证码。</div>
   </div></section>`;
   const form=$('#auth-form');
-  if(registering){
-    $('#send-code').addEventListener('click',()=>{
-      const email=form.elements.email;
-      if(!email.checkValidity()){
-        email.reportValidity();
-        return;
-      }
-      $('#auth-message').textContent='邮件验证码服务尚未接入，验证码没有发送。';
-    });
-  }
   form.addEventListener('submit',e=>{
     e.preventDefault();
-    const form=e.currentTarget;
-    const password=form.elements.password.value;
     const message=$('#auth-message');
-    if(registering&&password!==form.elements.confirmPassword.value){
-      message.textContent='两次输入的密码不一致，请检查后重试。';
-      return;
-    }
-    message.textContent='账号服务尚未开放，表单内容未发送、未保存。';
+    const email=form.elements.email.value.trim();
+    const password=form.elements.password.value;
+    const run=async()=>{
+      if(registering&&password!==form.elements.confirmPassword.value)throw new Error('两次输入的密码不一致，请检查后重试。');
+      if(resetting&&password!==form.elements.confirmPassword.value)throw new Error('两次输入的新密码不一致，请检查后重试。');
+      message.textContent='正在处理…';
+      if(registering){
+        await requestApi('/api/auth/sign-up/email',{method:'POST',data:{name:form.elements.name.value.trim(),email,password}});
+        $('#verify-email').textContent=email;
+        form.hidden=true;
+        $('#verify-form').hidden=false;
+        $('#verify-message').textContent='如果邮箱可用，验证码已发送，请查收邮件。';
+      }else if(resetting){
+        await requestApi('/api/auth/email-otp/reset-password',{method:'POST',data:{email,otp:form.elements.emailCode.value.trim(),password}});
+        message.textContent='密码已重置，请使用新密码登录。';
+        setTimeout(()=>location.hash='#/auth/login',900);
+      }else{
+        await requestApi('/api/auth/sign-in/email',{method:'POST',data:{email,password}});
+        location.hash='#/account';
+      }
+    };
+    run().catch(error=>showRequestError(message,error));
   });
+  if(registering){
+    $('#verify-form').addEventListener('submit',e=>{
+      e.preventDefault();
+      const message=$('#verify-message');
+      requestApi('/api/auth/email-otp/verify-email',{method:'POST',data:{email:$('#verify-email').textContent,otp:e.currentTarget.elements.emailCode.value.trim()}})
+        .then(()=>{message.textContent='邮箱已验证，正在进入账号中心…';location.hash='#/account'})
+        .catch(error=>showRequestError(message,error));
+    });
+    $('#resend-code').addEventListener('click',()=>{
+      const message=$('#verify-message');
+      requestApi('/api/auth/email-otp/send-verification-otp',{method:'POST',data:{email:$('#verify-email').textContent,type:'email-verification'}})
+        .then(()=>{message.textContent='如果账号待验证，验证码已重新发送。'})
+        .catch(error=>showRequestError(message,error));
+    });
+  }else if(resetting){
+    $('#send-reset-code').addEventListener('click',()=>{
+      const email=form.elements.email;
+      if(!email.checkValidity()){email.reportValidity();return}
+      const message=$('#auth-message');
+      requestApi('/api/auth/email-otp/request-password-reset',{method:'POST',data:{email:email.value.trim()}})
+        .then(()=>{message.textContent='如果该邮箱已注册，重置验证码将发送到邮箱。'})
+        .catch(error=>showRequestError(message,error));
+    });
+  }else{
+    $('#resend-code').addEventListener('click',()=>{
+      const email=form.elements.email;
+      if(!email.checkValidity()){email.reportValidity();return}
+      const message=$('#auth-message');
+      requestApi('/api/auth/email-otp/send-verification-otp',{method:'POST',data:{email:email.value.trim(),type:'email-verification'}})
+        .then(()=>{message.textContent='如果该邮箱需要验证，验证码已发送。'})
+        .catch(error=>showRequestError(message,error));
+    });
+  }
+}
+async function account(){
+  A.innerHTML=`<section class="pg"><div class="account-panel"><span class="eyebrow">MY ACCOUNT / 会员账号</span><h1 class="big">我的账号</h1><p id="account-status" class="muted">正在加载账号信息…</p><div id="account-content"></div></div></section>`;
+  const status=$('#account-status');
+  const content=$('#account-content');
+  try{
+    const {user}=await requestApi('/api/account');
+    const {progress=[]}=await requestApi('/api/progress');
+    const progressById=Object.fromEntries(progress.map(item=>[item.courseId,Boolean(item.completed)]));
+    const courses=[
+      {id:'start',name:'新手完整路径',href:'#/start'},
+      {id:'secretary',name:'文秘 / 行政指南',href:'#/role/secretary'},
+      {id:'programmer',name:'程序员 / 开发者指南',href:'#/role/programmer'},
+      {id:'foreign-trade',name:'外贸 / 跨境业务指南',href:'#/role/foreign-trade'},
+      {id:'creator',name:'抖音短视频创作指南',href:'#/tutorial/creator'}
+    ];
+    status.textContent='账号已登录';
+    content.innerHTML=`<section class="account-card"><h2>个人资料</h2><p>邮箱：<strong id="account-email"></strong></p><p id="account-verified"></p><form class="account-form" id="profile-form"><label>昵称<input name="name" maxlength="80" required></label><button class="btn" type="submit">保存资料</button></form><p id="profile-message" class="auth-message" role="status"></p><button class="btn" id="sign-out" type="button">退出登录</button></section>
+      <section class="account-card"><h2>我的学习进度</h2><div class="progress-list" id="progress-list"></div><p id="progress-message" class="auth-message" role="status"></p></section>`;
+    $('#account-email').textContent=user.email;
+    $('#account-verified').textContent=user.emailVerified?'邮箱已验证':'邮箱尚未验证';
+    $('#profile-form').elements.name.value=user.name||'';
+    $('#progress-list').innerHTML=courses.map(course=>`<div class="progress-item"><a href="${course.href}">${course.name}</a><button type="button" data-progress="${course.id}" aria-pressed="${progressById[course.id]?'true':'false'}">${progressById[course.id]?'已完成 ✓':'标记为已完成'}</button></div>`).join('');
+    $('#profile-form').addEventListener('submit',e=>{
+      e.preventDefault();
+      const message=$('#profile-message');
+      const nameInput=e.currentTarget.elements.name;
+      requestApi('/api/account',{method:'POST',data:{name:nameInput.value.trim()}})
+        .then(data=>{nameInput.value=data.user.name;message.textContent='资料已保存。'})
+        .catch(error=>showRequestError(message,error));
+    });
+    $('#progress-list').addEventListener('click',e=>{
+      const button=e.target.closest('[data-progress]');
+      if(!button)return;
+      const completed=button.getAttribute('aria-pressed')!=='true';
+      const message=$('#progress-message');
+      requestApi('/api/progress',{method:'POST',data:{courseId:button.dataset.progress,completed}})
+        .then(()=>{button.setAttribute('aria-pressed',String(completed));button.textContent=completed?'已完成 ✓':'标记为已完成';message.textContent='学习进度已保存。'})
+        .catch(error=>showRequestError(message,error));
+    });
+    $('#sign-out').addEventListener('click',()=>{
+      requestApi('/api/auth/sign-out',{method:'POST'})
+        .then(()=>{location.hash='#/auth/login'})
+        .catch(error=>{status.textContent='退出登录失败：'+error.message});
+    });
+  }catch(error){
+    if(error.status===401){
+      status.textContent='请先登录后查看账号与学习进度。';
+      content.innerHTML='<a class="btn" href="#/auth/login">登录</a><a class="btn" href="#/auth/register">注册</a>';
+    }else{
+      showRequestError(status,error);
+    }
+  }
 }
 function compare(){
   const sel=cmp.map(id=>T.find(x=>x.id===id)).filter(Boolean);
@@ -528,7 +660,7 @@ function route(){
   const [,p,id]=(location.hash.slice(1)||'/').split('/');
   const activePath=p==='tutorial'?'tutorials':p==='role'?'careers':p;
   document.querySelectorAll('.top .l').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+(activePath||'')));
-  ({tool:()=>tool(id),role:()=>roleGuide(id),careers,tutorial:()=>id==='creator'?creatorTutorial():tutorials(),tutorials,start,compare,pick,learn,member,auth:()=>auth(id)}[p]||home)();
+  ({tool:()=>tool(id),role:()=>roleGuide(id),careers,tutorial:()=>id==='creator'?creatorTutorial():tutorials(),tutorials,start,compare,pick,learn,member,account,auth:()=>auth(id)}[p]||home)();
 }
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]'),p=e.target.closest('.pr');

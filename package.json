@@ -1,0 +1,18 @@
+{
+  "name": "ai-tools-hub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "npm run build && wrangler dev --port 8788",
+    "deploy": "npm run build && wrangler deploy",
+    "db:apply:local": "wrangler d1 migrations apply ai-tools-hub-db --local",
+    "db:apply:remote": "wrangler d1 migrations apply ai-tools-hub-db --remote"
+  },
+  "dependencies": {
+    "better-auth": "1.7.29"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.0"
+  }
+}

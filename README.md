@@ -1,15 +1,29 @@
 # AI/HUB
 
-面向亚洲学习者的 AI 工具索引与中文学习指南。当前版本是无需构建工具的静态单页应用。
+面向亚洲学习者的 AI 工具索引与中文学习指南。前端为单页应用，动态账号功能使用 Cloudflare Workers、D1、Better Auth 和 Resend。
 
 ## 本地预览
 
-直接在浏览器打开 `index.html` 即可。应用包含工具搜索与分类、工具详情、横向对比、按需求推荐、新手完整入门路径、按职业编写的工作流指南、场景教程和进阶会员内容介绍。
+安装依赖后运行 `npm run dev`，可在本地预览前端和 Worker API。`npm run build` 将 `index.html` 输出到静态资源目录 `dist`。应用包含工具搜索与分类、工具详情、横向对比、按需求推荐、新手完整入门路径、按职业编写的工作流指南、场景教程和会员介绍。
+
+## Cloudflare 动态功能配置
+
+1. 在 Cloudflare 创建 D1 数据库，并将生成的数据库 ID 填入 `wrangler.toml`。当前数据库名称为 `ai-tools-hub-db`。
+2. 运行 `npm run db:apply:local` 创建本地开发数据库表；部署前运行 `npm run db:apply:remote` 将 migration 应用到 Cloudflare D1。
+3. 部署 Worker 后，为 `ai-tools-hub` 设置以下运行时变量/Secrets：
+   - `BETTER_AUTH_URL`：线上站点根地址，例如 `https://ai.zezhi.work`
+   - `BETTER_AUTH_SECRET`：至少 32 字节的随机密钥，作为 Cloudflare Secret 添加
+   - `RESEND_API_KEY`：Resend API Key，作为 Cloudflare Secret 添加
+   - `EMAIL_FROM`：已在 Resend 验证域名下的发件地址，例如 `AI/HUB <no-reply@ai.zezhi.work>`
+4. 可使用 `npm run deploy` 从本地部署；如果使用 Workers Builds 连接 GitHub，构建命令设为 `npm run build`，部署命令设为 `npx wrangler deploy`。
+
+本地开发时复制 `.dev.vars.example` 为 `.dev.vars` 并填入本地配置；不要提交 `.dev.vars` 或把密钥发到聊天中。Resend 必须先验证发件域名，否则注册验证邮件和密码重置邮件无法投递。D1 绑定名 `DB` 与 Worker 静态资源绑定 `ASSETS` 已在 `wrangler.toml` 配置。
 
 ## 内容与功能状态
 
 - 工具目录和教程数据目前维护在 `index.html` 的 `T` 数组中。
 - 新手入口包含从明确需求、选择工具、注册安装到练习和复盘的步骤；职业指南目前涵盖文秘、程序员、外贸工作者和抖音短视频创作者。
 - 外贸指南提供翻译、公开来源调研、产品资料整理和客户跟进的 AI 辅助流程，并要求人工核验交易与合规信息。
-- 会员区展示规划中的进阶课程；邮箱验证码注册、登录、付费和内容权限目前仅为界面原型，尚未接入后端或邮件服务。
+- 账号功能通过邮箱验证码注册、邮箱密码登录、密码重置、昵称管理和课程完成进度保存；需要完成 Cloudflare D1 与 Resend 配置后才能使用。
+- 会员区展示规划中的进阶课程；付费和课程权限尚未开放。当前不接入手机/微信登录，也不提供网络中转或访问限制绕过服务。
 - 服务价格、地区支持、工具功能和平台发布能力可能变化，请以各服务商官方说明为准。教程不承诺自动发布；仅建议通过平台或工具明确支持的官方授权方式操作。本站不提供网络中转或访问限制绕过服务。
