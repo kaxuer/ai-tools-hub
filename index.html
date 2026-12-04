@@ -172,21 +172,46 @@ select{border-color:#739351}
 .auth-form label{display:grid;gap:7px;font-size:13px;font-weight:600}
 .auth-form input{width:100%;border:1px solid var(--ln);border-radius:10px;padding:13px 14px;background:var(--panel);color:var(--fg);font:inherit}
 .auth-form input:focus{outline:2px solid #b9d69a;outline-offset:1px}
+.auth-code-row{display:grid;grid-template-columns:1fr auto;gap:8px}
+.auth-code-row button{border:1px solid var(--ln);border-radius:10px;background:var(--panel);color:var(--fg);padding:0 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.auth-code-row button:hover{border-color:var(--fg)}
 .auth-form .btn{justify-self:start;background:var(--dark);color:white;border-color:var(--dark);cursor:pointer;font:inherit;font-weight:600}
 .auth-message{min-height:24px;color:#526d3e;font-size:13px;line-height:1.6}
+.tutorial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:26px 0}
+.tutorial-card{display:flex;flex-direction:column;align-items:flex-start;min-height:220px;padding:24px;background:var(--panel);border:1px solid var(--ln);border-radius:16px;transition:transform .2s,border-color .2s}
+.tutorial-card:hover{transform:translateY(-3px);border-color:#b4c39f}
+.tutorial-card h3{margin:18px 0 8px;font-size:22px;letter-spacing:-.04em}
+.tutorial-card p{color:var(--mu);font-size:14px;line-height:1.7}
+.tutorial-card .tag{margin-top:auto;color:#59773e;font-size:12px;font-weight:700}
+.guide-hero{padding:clamp(28px,6vw,64px);background:var(--dark);color:#fff;border-radius:20px;margin:18px 0 40px}
+.guide-hero h1{font-size:clamp(40px,7vw,76px);line-height:1.04;letter-spacing:-.07em;margin:16px 0}
+.guide-hero p{color:#c1cbc0;max-width:760px;line-height:1.75}
+.guide-hero .eyebrow{color:var(--accent)}
+.guide-step{display:grid;grid-template-columns:72px 1fr;gap:16px;padding:26px 0;border-bottom:1px solid var(--ln)}
+.guide-step .num{font-family:ui-monospace,Menlo,monospace;color:#86a76a;font-size:13px}
+.guide-step h3{margin:0 0 9px;font-size:22px;letter-spacing:-.04em}
+.guide-step p,.guide-step li{font-size:15px;line-height:1.8}
+.guide-step ul{padding-left:20px}
+.guide-box{margin:16px 0;padding:18px 20px;border:1px solid var(--ln);border-radius:12px;background:var(--panel);font-size:14px;line-height:1.8}
+.guide-box strong{display:block;margin-bottom:6px}
+.prompt-example{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 ui-monospace,Menlo,Consolas,monospace}
+.role-tools{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.role-tools a{display:inline-block;padding:9px 14px;background:var(--panel);border:1px solid var(--ln);border-radius:999px;font-size:13px;font-weight:650}
+.role-tools a:hover{border-color:var(--fg)}
+.role-scope{padding:18px 20px;border-radius:12px;background:#eef2e9;color:#47523f;font-size:14px;line-height:1.75}
 @media(max-width:800px){.top{flex-wrap:wrap;gap:12px}.top nav{gap:14px}.feature-grid{grid-template-columns:1fr}.band{grid-template-columns:1fr}.steps,.member-cards{grid-template-columns:1fr}}
 @media(max-width:600px){.top{position:relative;padding:14px 18px}.top nav{width:100%;justify-content:flex-start;gap:9px 16px}.hero{min-height:590px;padding:68px 20px 46px}.hero .meta{align-items:flex-start;flex-direction:column}.hero .meta p{font-size:15px}.sec,.pg{padding:54px 20px}.intro{align-items:flex-start;flex-direction:column}.bar{align-items:stretch}.bar #q{width:100%}.cats{gap:7px}.cats button{padding:7px 11px}.rw{gap:10px;padding:16px}.rw:hover{padding:16px}.rw .s,.rw .c{display:none}.rw b{font-size:22px}.band{margin:32px 20px}.feature-grid{margin:0 20px 14px}.ft{padding:20px;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<header class="top"><a class="mk" href="#/">AI<span>/</span>HUB</a><nav><a class="l" href="#/">工具库</a><a class="l" href="#/learn">学习路径</a><a class="l" href="#/compare">工具对比</a><a class="l" href="#/pick">帮我选</a><a class="l" href="#/member">会员进阶 ↗</a><a class="l auth-link" href="#/auth">登录 / 注册</a></nav></header>
+<header class="top"><a class="mk" href="#/">AI<span>/</span>HUB</a><nav><a class="l" href="#/">工具库</a><a class="l" href="#/start">新手入门</a><a class="l" href="#/careers">按职业找工具</a><a class="l" href="#/tutorials">场景教程</a><a class="l" href="#/compare">工具对比</a><a class="l" href="#/pick">帮我选</a><a class="l" href="#/member">会员进阶 ↗</a><a class="l auth-link" href="#/auth">登录 / 注册</a></nav></header>
 <main id="app"></main>
 <footer class="ft"><span>AI/HUB · 为亚洲学习者整理</span><span>工具可用性与价格可能变化，请以官方信息为准。本站不提供网络访问服务。</span></footer>
 <script>
 // ===== 数据区：新增工具只需复制一条并修改 =====
 // c 类别 | cn 中国大陆：1 可用 0 官方不开放 2 需自行确认 | f 有免费额度 | r 推荐排序(编辑主观) | st/pro 用 | 分隔
-const C={chat:'对话',code:'编程',img:'绘图',vid:'视频',search:'搜索'};
+const C={chat:'对话',code:'编程',img:'绘图',vid:'视频',search:'搜索',translate:'翻译'};
 const CN={1:['ok','大陆可用'],0:['no','大陆官方不开放'],2:['mid','大陆访问需自行确认']};
 const T=[
 {id:'chatgpt',n:'ChatGPT',co:'OpenAI',c:'chat',cn:0,f:1,r:5,u:'https://chatgpt.com',p:'免费版 + 付费订阅',d:'通用对话、写作、分析与编程助手',st:'打开官网并注册登录|描述任务，可上传文件或图片|继续追问，直到结果满意',q:'请把下面的会议记录整理成要点和待办事项：……',pro:'功能全面、生态成熟|多模态能力强',con:'中国大陆官方不开放'},
@@ -195,6 +220,7 @@ const T=[
 {id:'deepseek',n:'DeepSeek',co:'深度求索',c:'chat',cn:1,f:1,r:5,u:'https://chat.deepseek.com',p:'网页端免费，API 按量计费',d:'中文能力强，擅长推理、数学与代码',st:'打开官网用手机号或邮箱注册|遇到难题开启深度思考模式|需要最新信息时开启联网搜索',q:'请一步步推导这道题，并检查每一步是否正确。',pro:'中文与推理表现好|网页端可免费使用',con:'高峰期可能出现繁忙'},
 {id:'kimi',n:'Kimi',co:'月之暗面',c:'chat',cn:1,f:1,r:4,u:'https://www.kimi.com',p:'可免费使用，部分功能付费',d:'擅长长文档阅读与联网搜索',st:'打开官网或 App，手机号登录|上传 PDF、Word 等长文件|让它总结、对比或提取数据',q:'对比这两份文件的主要差异，用表格列出来。',pro:'长文档处理方便|中文体验好',con:'高级功能需付费'},
 {id:'doubao',n:'豆包',co:'字节跳动',c:'chat',cn:1,f:1,r:3,u:'https://www.doubao.com',p:'可免费使用',d:'日常问答、写作、绘图与语音交互',st:'下载 App 或打开网页版并登录|文字或语音都可以提问|试试 AI 绘图与翻译功能',q:'用通俗的话向小学生解释什么是光合作用。',pro:'上手简单|语音交互自然',con:'专业深度任务可搭配专用工具'},
+{id:'jianying',n:'剪映',co:'字节跳动',c:'vid',cn:1,f:1,r:5,u:'https://www.capcut.cn',p:'基础功能可用，部分权益可能付费',d:'面向短视频创作的剪辑工具，可结合其当前版本提供的字幕、模板和智能剪辑功能使用',st:'从剪映官网或手机官方应用商店下载安装|用自己的账号登录并新建项目|导入一段短素材，试用当前版本提供的字幕和剪辑功能|检查字幕、节奏、音乐版权后导出',q:'剪辑前先写清目标：视频主题、目标观众、重点信息、期望时长和风格。把 AI 输出当作剪辑建议，逐项核对后再应用。',pro:'适合短视频剪辑工作流|可先用一条素材熟悉流程',con:'功能、平台支持和免费权益会随版本变化；自动发布能力需另行核实官方支持'},
 {id:'cursor',n:'Cursor',co:'Anysphere',c:'code',cn:2,f:1,r:5,u:'https://cursor.com',p:'免费额度 + 付费订阅',d:'AI 代码编辑器，可在项目里对话并修改代码',st:'下载安装并登录|打开你的项目文件夹|用对话让它解释或修改代码',q:'给这个函数补充错误处理，并写出对应的测试。',pro:'能理解整个项目上下文|编辑与对话一体',con:'免费额度有限'},
 {id:'copilot',n:'GitHub Copilot',co:'GitHub',c:'code',cn:2,f:1,r:4,u:'https://github.com/features/copilot',p:'有免费额度，另有付费订阅',d:'GitHub 官方 AI 编程助手，集成在编辑器中',st:'用 GitHub 账号开通 Copilot|在 VS Code 等编辑器安装插件|边写代码边接受补全，或打开对话提问',q:'为这段代码补充注释，并指出潜在的 bug。',pro:'与 GitHub 深度集成|支持多种编辑器',con:'复杂任务仍需人工检查'},
 {id:'midjourney',n:'Midjourney',co:'Midjourney',c:'img',cn:0,f:0,r:4,u:'https://www.midjourney.com',p:'付费订阅',d:'以艺术感见长的 AI 绘图工具',st:'在官网登录并订阅|输入英文描述词生成图像|用变体和放大功能继续微调',q:'a neon-lit futuristic city at night, cinematic lighting, ultra detailed',pro:'画面艺术感强|风格多样',con:'需付费，中国大陆官方不开放'},
@@ -202,7 +228,8 @@ const T=[
 {id:'kling',n:'可灵 AI',co:'快手',c:'vid',cn:1,f:1,r:4,u:'https://klingai.com',p:'有免费额度，另有付费',d:'AI 视频生成工具，支持文生视频与图生视频',st:'访问官网或 App 登录|输入描述或上传一张图片|选择时长，生成后下载',q:'镜头缓缓推进，雨夜霓虹街头，一个撑伞的人走过。',pro:'中文提示词友好|图生视频方便',con:'生成需要排队并消耗额度'},
 {id:'runway',n:'Runway',co:'Runway',c:'vid',cn:2,f:1,r:3,u:'https://runwayml.com',p:'有免费额度，另有付费',d:'创作者常用的 AI 视频工具',st:'访问官网并注册|上传图片或输入文字描述|调整镜头与风格后生成',q:'a slow cinematic dolly shot through a foggy forest at dawn',pro:'创作控制项丰富|自带剪辑工具',con:'上手需要一定学习成本'},
 {id:'perplexity',n:'Perplexity',co:'Perplexity AI',c:'search',cn:2,f:1,r:4,u:'https://www.perplexity.ai',p:'免费版 + 付费订阅',d:'带引用来源的 AI 搜索引擎',st:'打开官网直接提问|查看答案下方的引用来源|点击追问继续深入',q:'总结当前主流 AI 编程工具的差异，并附上来源。',pro:'答案附来源，便于核实|适合快速调研',con:'引用内容仍需自行核对'},
-{id:'metaso',n:'秘塔 AI 搜索',co:'秘塔科技',c:'search',cn:1,f:1,r:4,u:'https://metaso.cn',p:'可免费使用，部分功能付费',d:'面向中文用户的 AI 搜索引擎，适合查资料',st:'打开官网输入问题|选择搜索范围与深度|查看结构化结果并继续追问',q:'帮我梳理“大模型应用落地”的研究脉络和关键文献。',pro:'中文资料覆盖好|结果结构清晰',con:'专业领域仍需交叉验证'}
+{id:'metaso',n:'秘塔 AI 搜索',co:'秘塔科技',c:'search',cn:1,f:1,r:4,u:'https://metaso.cn',p:'可免费使用，部分功能付费',d:'面向中文用户的 AI 搜索引擎，适合查资料',st:'打开官网输入问题|选择搜索范围与深度|查看结构化结果并继续追问',q:'帮我梳理“大模型应用落地”的研究脉络和关键文献。',pro:'中文资料覆盖好|结果结构清晰',con:'专业领域仍需交叉验证'},
+{id:'deepl',n:'DeepL 翻译',co:'DeepL',c:'translate',cn:2,f:1,r:4,u:'https://www.deepl.com/translator',p:'免费功能与付费方案以官网为准',d:'多语言文本翻译工具，可用于翻译初稿和表达润色',st:'打开官方翻译页面或安装官方应用|选择源语言和目标语言|粘贴非敏感内容并核对术语、语气与数字',q:'请将以下内容翻译成自然、专业的{目标语言}。保留产品型号、数字和专有名词，不要添加原文没有的信息。\n文本：{待翻译内容}',pro:'适合多语言初稿翻译|便于快速比较表达',con:'地区支持、免费额度和数据处理方式以官网说明为准；重要商务文本需人工复核'}
 ];
 
 // ===== 页面逻辑 =====
@@ -219,16 +246,26 @@ function home(){
   <span class="eyebrow" style="position:relative;color:var(--accent)">AI TOOLKIT FOR ASIA · 学会用好每一个工具</span>
   <h1><span class="ln"><span>把 AI，</span></span><span class="ln"><span>变成你的能力。</span></span></h1>
   <div class="meta"><p>从选对工具到真正会用。用清晰的教程、真实场景和地区信息，陪你把 AI 融入学习与工作。</p>
-  <div><a class="btn" href="#tools">探索工具库 ↓</a><a class="btn" href="#/learn">从学习路径开始 →</a></div></div>
-  <div class="meta"><span class="mono">${T.length} 款精选工具 · 5 个实用分类</span><span class="mono">持续更新 · 中文指南</span></div></section>
+  <div><a class="btn" href="#tools">探索工具库 ↓</a><a class="btn" href="#/start">新手完整路径 →</a></div></div>
+  <div class="meta"><span class="mono">${T.length} 款精选工具 · ${Object.keys(C).length} 个实用分类</span><span class="mono">持续更新 · 中文指南</span></div></section>
   <div class="feature-grid">
-    <a class="feature primary" href="#/learn"><span class="eyebrow">01 / START</span><strong>零基础也能开始</strong><p>从需求出发，循序渐进掌握 AI 的正确用法。</p></a>
+    <a class="feature primary" href="#/start"><span class="eyebrow">01 / START</span><strong>零基础也能开始</strong><p>从需求出发，循序渐进掌握 AI 的正确用法。</p></a>
     <a class="feature" href="#/compare"><span class="eyebrow">02 / COMPARE</span><strong>先比较，再选择 ↗</strong><p>对比价格、用途、免费额度与地区可用信息。</p></a>
-    <a class="feature" href="#/member"><span class="eyebrow">03 / DEEP DIVE</span><strong>进阶学习计划 ↗</strong><p>面向真实工作流的专题课程与项目练习。</p></a>
+    <a class="feature" href="#/tutorials"><span class="eyebrow">03 / REAL WORKFLOW</span><strong>跟着场景做一遍 ↗</strong><p>从素材到成片，拆解真实创作工作流。</p></a>
   </div>
+  <section class="sec"><div class="intro"><div><span class="eyebrow">AI FOR YOUR WORK</span><h2>先从你的职业开始</h2></div><a class="l" href="#/careers">查看全部职业指南 →</a></div>
+    <div class="tutorial-grid">
+      <a class="tutorial-card" href="#/role/secretary"><span class="eyebrow">文秘 / 行政</span><h3>少花时间整理，多留时间判断</h3><p>会议纪要、邮件草稿、周报和资料整理的 AI 工作流。</p><span class="tag">看文秘工具与流程 →</span></a>
+      <a class="tutorial-card" href="#/role/programmer"><span class="eyebrow">程序员 / 开发者</span><h3>让 AI 协助写代码，不替你负责</h3><p>从 IDE 助手选择、拆任务，到测试、代码审查和安全检查。</p><span class="tag">看开发者工具与流程 →</span></a>
+      <a class="tutorial-card" href="#/role/foreign-trade"><span class="eyebrow">外贸 / 跨境业务</span><h3>把 AI 用在交易流程的每一环</h3><p>市场调研、产品资料、多语言沟通、跟进与报价复核。</p><span class="tag">看外贸工具与流程 →</span></a>
+    </div>
+  </section>
+  <section class="sec"><div class="intro"><div><span class="eyebrow">LEARN BY DOING</span><h2>不只告诉你有什么，<br>也带你做出结果。</h2></div></div>
+    <a class="tutorial-card" href="#/tutorial/creator"><span class="eyebrow">CREATOR WORKFLOW · 单条视频试跑</span><h3>我是抖音创作者，怎么让 AI 帮我剪视频？</h3><p>从挑选工具、注册安装、准备素材，到 AI 辅助剪辑、人工审核和发布，按步骤跑通第一条视频。</p><span class="tag">打开完整教程 →</span></a>
+  </section>
   <section class="sec" id="tools"><div class="intro"><div><span class="eyebrow">THE TOOL DIRECTORY</span><h2>找到适合你的工具</h2></div><a class="l" href="#/pick">不知道选什么？帮我推荐 →</a></div>
   <div class="bar"><div class="cats" id="cats"></div><input id="q" aria-label="搜索 AI 工具" placeholder="搜索工具、厂商或用途…" value="${kw}"></div><div id="ix"></div></section>
-  <section class="band"><div><span class="eyebrow">LEARN WITH AI/HUB</span><h2>不只是收藏工具，<br>更要学会用它。</h2><p>以场景为线索，逐步建立提示词、工作流和判断结果的能力。高级内容围绕官方工具与合规使用方式设计。</p></div><a class="btn" href="#/learn">浏览学习路径 →</a></section>`;
+  <section class="band"><div><span class="eyebrow">LEARN WITH AI/HUB</span><h2>不只是收藏工具，<br>更要学会用它。</h2><p>以场景为线索，逐步建立提示词、工作流和判断结果的能力。高级内容围绕官方工具与合规使用方式设计。</p></div><a class="btn" href="#/tutorials">浏览场景教程 →</a></section>`;
   $('#q').oninput=e=>{kw=e.target.value.trim().toLowerCase();list()};
   list(); raf=requestAnimationFrame(dither);
 }
@@ -237,6 +274,149 @@ function list(){
   const l=T.filter(t=>(cat==='all'||t.c===cat)&&(!kw||(t.n+t.co+t.d).toLowerCase().includes(kw)));
   $('#ix').innerHTML=l.length?l.map(t=>row(t)).join(''):'<p class="mu" style="color:var(--mu);padding:30px 0">没有找到相关工具</p>';
   reveal();
+}
+function start(){
+  A.innerHTML=`<section class="pg"><span class="eyebrow">START HERE / 新手完整路径</span>
+  <h1 class="big">从“听说过 AI”，<br>到自己做成一件事。</h1>
+  <p class="lead">先明确要解决的问题，再选工具、注册安装、用一条小任务练习，最后核验结果。你不需要一次学会所有工具。</p>
+  <div class="guide-step"><span class="num">01 / 目标</span><div><h3>把想法变成具体任务</h3><p>写下你要完成什么、给谁看、希望得到什么结果、有哪些限制。比如：“每周把 3 段口播素材剪成 30 秒以内的竖屏视频，并保留我的原声。”</p></div></div>
+  <div class="guide-step"><span class="num">02 / 认识</span><div><h3>分清工具类型</h3><p>对话工具适合构思、写脚本和整理；视频剪辑工具适合处理已有素材；生成式视频工具适合生成新画面。先确定自己缺的是哪一环，不要为“AI”两个字付费。</p></div></div>
+  <div class="guide-step"><span class="num">03 / 选择</span><div><h3>按条件筛选，再比较</h3><p>确认设备和系统、所在地区是否支持、预算、素材是否上传到云端、导出限制及商用条款。先用免费或低成本方案试做一条。</p><a class="btn" href="#/pick">按需求帮我选 →</a><a class="btn" href="#/compare">对比工具 →</a></div></div>
+  <div class="guide-step"><span class="num">04 / 注册</span><div><h3>只从官方渠道创建账号</h3><p>查看该工具官方注册网址和地区要求；使用自己能长期访问的邮箱或手机号，设置独立密码并启用官方提供的安全验证。不要把密码或验证码交给教程作者或第三方代注册。</p></div></div>
+  <div class="guide-step"><span class="num">05 / 安装</span><div><h3>从官网或官方应用商店安装</h3><p>核对开发者名称、版本、设备系统要求和权限。避免来历不明的安装包；首次使用先检查隐私、云端上传和素材保存设置。</p></div></div>
+  <div class="guide-step"><span class="num">06 / 练习</span><div><h3>用一份低风险样例跑通流程</h3><p>不要一开始就上传客户、未公开商业内容或他人隐私素材。给 AI 明确目标、背景、限制和输出格式；结果要检查，不要直接照单全收。</p></div></div>
+  <div class="guide-step"><span class="num">07 / 复盘</span><div><h3>确认质量与成本，再决定是否常用</h3><p>记录花费时间、返工次数、订阅或额度消耗、输出质量。AI 有稳定帮助再把步骤做成模板；发布、付款、删改等关键动作保留人工确认。</p></div></div>
+  <div class="guide-box"><strong>想看完整实战示范？</strong>从抖音短视频创作者的工作流开始：用一条素材演练选工具、安装、剪辑、审核和发布。<a href="#/tutorial/creator">打开短视频教程 →</a></div>
+  <div class="nx"><a href="#/">← 工具库</a><a href="#/tutorials">浏览场景教程 →</a></div></section>`;
+}
+function tutorials(){
+  A.innerHTML=`<section class="pg"><span class="eyebrow">TUTORIALS / 按场景学 AI</span>
+  <h1 class="big">从你的工作，<br>开始学 AI。</h1>
+  <p class="lead">教程以具体任务为单位，涵盖如何判断需求、选择工具、注册安装、完成操作、检查结果和建立可复用流程。</p>
+  <div class="guide-box"><strong>按职业开始</strong>查看文秘、程序员和外贸工作者的工具组合与日常工作流。<a href="#/careers">打开职业指南 →</a></div>
+  <div class="tutorial-grid">
+    <a class="tutorial-card" href="#/tutorial/creator"><span class="eyebrow">短视频创作 · 抖音</span><h3>从原始素材到发布</h3><p>为每天制作短视频的创作者，完整走一遍 AI 辅助剪辑流程，并说明发布自动化的适用边界。</p><span class="tag">单条视频试跑 · 含检查清单 →</span></a>
+  </div>
+  <div class="notice">教程会随工具版本和平台规则变化而更新。开始前请先核实所在地区可用性、官方功能说明、素材授权和隐私条款。</div>
+  <div class="nx"><a href="#/start">← 新手完整路径</a><a href="#/">返回工具库 →</a></div></section>`;
+}
+function careers(){
+  A.innerHTML=`<section class="pg"><span class="eyebrow">ROLE-BASED AI / 按职业找工具</span>
+  <h1 class="big">你的工作，<br>就是最好的起点。</h1>
+  <p class="lead">先从每天重复、容易检查、出错成本可控的一项工作开始。每份指南都给出工具搭配、实践步骤、可改写的提示词和需要人工把关的环节。</p>
+  <div class="tutorial-grid">
+    <a class="tutorial-card" href="#/role/secretary"><span class="eyebrow">文秘 / 行政</span><h3>会议、邮件与资料整理</h3><p>把录音/笔记整理成纪要、行动项和跟进邮件，并学习处理敏感资料的边界。</p><span class="tag">打开文秘指南 →</span></a>
+    <a class="tutorial-card" href="#/role/programmer"><span class="eyebrow">程序员 / 开发者</span><h3>从需求到可验证的代码</h3><p>用 IDE 助手做代码解释、小步实现、测试和审查，不把生成结果直接当成正确答案。</p><span class="tag">打开程序员指南 →</span></a>
+    <a class="tutorial-card" href="#/role/foreign-trade"><span class="eyebrow">外贸 / 跨境业务</span><h3>调研、翻译与客户跟进</h3><p>辅助整理公开市场信息、产品资料和多语言沟通；交易与合规细节始终由人确认。</p><span class="tag">打开外贸指南 →</span></a>
+    <a class="tutorial-card" href="#/tutorial/creator"><span class="eyebrow">短视频创作者</span><h3>从素材到成片</h3><p>用一条视频练习 AI 辅助剪辑、人工审核和发布流程。</p><span class="tag">打开创作者指南 →</span></a>
+  </div>
+  <div class="notice">工具推荐是起点，不代表适合所有行业或组织。先检查地区可用性、单位政策、数据处理方式和成本，再用非敏感的小任务试用。</div>
+  <div class="nx"><a href="#/start">← 新手入门</a><a href="#/">返回工具库 →</a></div></section>`;
+}
+function roleGuide(id){
+  const guides={
+    secretary:{
+      name:'文秘 / 行政',title:'让 AI 接手初稿，<br>你把住细节。',intro:'先从会议纪要、邮件草稿和周报等重复任务开始。AI 负责整理与起草，你负责核对事实、决定事项和对外发送。',
+      tools:'<a href="#/tool/deepseek">DeepSeek · 中文初稿</a><a href="#/tool/kimi">Kimi · 长文档整理</a><a href="#/tool/doubao">豆包 · 日常问答</a>',
+      steps:`<div class="guide-step"><span class="num">01 / 选任务</span><div><h3>从容易核对的文书开始</h3><p>先选一份非敏感的会议笔记或公开资料，明确目标：整理纪要、提炼待办、起草通知，还是改写语气。不要一上来就自动处理邮箱或日历。</p></div></div>
+      <div class="guide-step"><span class="num">02 / 选工具</span><div><h3>按材料长度和单位政策选择</h3><p><a href="#/tool/deepseek">DeepSeek</a>可作为中文归纳与起草的试用选项；需要整理较长文档时可比较<a href="#/tool/kimi">Kimi</a>。先核对所在地区、账号要求、文件限制和数据是否会上传云端。单位有指定工具时以单位规定为准。</p></div></div>
+      <div class="guide-step"><span class="num">03 / 整理输入</span><div><h3>只提供完成任务所需的信息</h3><p>将笔记按主题分段，去掉不必要的姓名、电话、客户信息和未公开决策。录音转写前遵守组织规定并取得必要同意；不确定能否上传时，不上传。</p></div></div>
+      <div class="guide-step"><span class="num">04 / 生成初稿</span><div><h3>让输出有固定结构</h3><p>要求工具分清“已确认事实”“待确认内容”和“建议”，并给行动项标注负责人和期限。AI 不清楚的地方应标记待核实，不能自行补全。</p></div></div>
+      <div class="guide-step"><span class="num">05 / 人工核对</span><div><h3>逐项检查再发送</h3><ul><li>人名、日期、数字、决定和负责人是否准确？</li><li>有没有把讨论意见误写成正式决议？</li><li>邮件收件人、附件和语气是否合适？</li><li>确认后再由你保存、发送或录入正式系统。</li></ul></div></div>
+      <div class="guide-step"><span class="num">06 / 固化模板</span><div><h3>保留一份经过验证的模板</h3><p>记录哪种输入结构和输出格式最省时间。连续试用几次，确认质量稳定后，再考虑用于周期性周报或通知。</p></div></div>`,
+      prompt:`请把以下会议笔记整理为会议纪要。
+只使用笔记中明确出现的信息，不要猜测或补充。
+请输出：
+1. 会议主题与日期（缺失则标注“待补充”）
+2. 已确认的决定
+3. 待办事项：事项、负责人、期限（未提供则标注“待确认”）
+4. 仍需确认的问题
+请保留原意，并标出不确定或可能有歧义的内容。
+会议笔记：
+{粘贴已获准处理且已去敏的笔记}`,
+      notice:'不要把公司机密、员工个人信息、客户资料或未经授权的会议录音上传到个人 AI 账号。AI 生成的纪要不是正式记录，必须由参会人员或负责人确认。'
+    },
+    programmer:{
+      name:'程序员 / 开发者',title:'让 AI 协助写代码，<br>但不替你负责。',intro:'最适合从代码解释、补测试、简单重构和小功能开始。把 AI 当作结对助手：你提供上下文、审查改动、运行测试并决定是否合并。',
+      tools:'<a href="#/tool/cursor">Cursor · AI 编辑器</a><a href="#/tool/copilot">GitHub Copilot · IDE 助手</a><a href="#/tool/deepseek">DeepSeek · 中文问答</a>',
+      steps:`<div class="guide-step"><span class="num">01 / 挑任务</span><div><h3>选一个范围清晰的小问题</h3><p>例如解释一段陌生代码、为已有函数补测试、修一个有复现步骤的 bug。避免一开始让 AI 重写整个项目或直接部署生产环境。</p></div></div>
+      <div class="guide-step"><span class="num">02 / 选工具</span><div><h3>按 IDE、地区和代码政策选择</h3><p><a href="#/tool/cursor">Cursor</a>适合尝试 AI 编辑器工作流；<a href="#/tool/copilot">GitHub Copilot</a>适合在受支持的编辑器中使用代码补全和对话。公司项目先确认组织是否批准该工具及其代码处理条款。</p></div></div>
+      <div class="guide-step"><span class="num">03 / 准备上下文</span><div><h3>给必要信息，不给秘密</h3><p>提供相关文件、预期行为、复现步骤、技术栈和限制。先检查编辑器的项目索引与隐私设置；不要把 API Key、令牌、客户数据或未授权的私有代码粘贴给外部服务。</p></div></div>
+      <div class="guide-step"><span class="num">04 / 小步实现</span><div><h3>先要方案，再改少量代码</h3><p>让 AI 先说明计划和涉及文件；确认方向后只做一个可审查的改动。要求它列出假设、边界情况和需要你决定的问题。</p></div></div>
+      <div class="guide-step"><span class="num">05 / 测试与审查</span><div><h3>运行项目检查，逐行看 diff</h3><ul><li>运行相关单元测试、类型检查和 lint。</li><li>检查权限、输入校验、错误处理和依赖变更。</li><li>对照需求确认没有改动无关文件。</li><li>由你决定是否提交；不要自动合并或部署未经审查的代码。</li></ul></div></div>
+      <div class="guide-step"><span class="num">06 / 复盘</span><div><h3>记录有效提示与失败案例</h3><p>比较节省的时间、测试发现的问题和返工次数。把适用项目的规则写进仓库说明，并定期检查 AI 生成的依赖和代码许可风险。</p></div></div>`,
+      prompt:`请先阅读相关代码和测试，不要立刻修改。
+目标：{具体需求}
+现状/复现步骤：{现状}
+约束：{语言版本、兼容性、不可改动范围}
+先给出实现计划、涉及文件和边界情况；等我确认后再修改。
+完成后列出改动、运行的测试及未覆盖的风险。
+不要输出或读取密钥、令牌和环境变量。`,
+      notice:'AI 生成的代码可能有缺陷、不安全实现或不合适的依赖。不要把它当作代码审查、测试或安全审计的替代；敏感项目遵守组织的代码与数据政策。'
+    },
+    'foreign-trade':{
+      name:'外贸 / 跨境业务',title:'让 AI 加快准备，<br>让事实决定交易。',intro:'AI 可以辅助公开市场资料整理、产品内容翻译、邮件初稿和客户跟进；它不能替你确认客户真实性、报价、贸易条款、法规或成交可能性。',
+      tools:'<a href="#/tool/deepl">DeepL 翻译 · 多语言初稿</a><a href="#/tool/deepseek">DeepSeek · 中文内容整理</a><a href="#/tool/perplexity">Perplexity · 来源检索</a>',
+      steps:`<div class="guide-step"><span class="num">01 / 定市场</span><div><h3>先把目标客户和产品边界说清楚</h3><p>明确目标国家/地区、行业、客户类型、产品用途和已验证的卖点。让 AI 帮你列出调研问题，不要让它编造市场规模、客户名单或采购意向。</p></div></div>
+      <div class="guide-step"><span class="num">02 / 查来源</span><div><h3>用公开来源做线索，不把总结当证据</h3><p>可用<a href="#/tool/perplexity">带来源的搜索工具</a>整理公开网页线索，再回到政府、行业协会、客户官网和正式数据库核实。记录来源链接、发布日期和适用市场。</p></div></div>
+      <div class="guide-step"><span class="num">03 / 整产品资料</span><div><h3>建立一份“已确认事实”产品表</h3><p>整理规格、材料、用途、包装、产能、交期、认证及其证明文件。标注哪些数据可对外，哪些必须由业务或技术负责人确认；不要让 AI 补齐未知参数。</p></div></div>
+      <div class="guide-step"><span class="num">04 / 翻译与沟通</span><div><h3>先生成语言初稿，再做行业复核</h3><p><a href="#/tool/deepl">DeepL</a>可作为翻译初稿选项；也可用<a href="#/tool/deepseek">对话工具</a>按目标客户调整邮件语气。核对产品术语、单位、数字、承诺、礼貌程度和当地表达习惯。</p></div></div>
+      <div class="guide-step"><span class="num">05 / 跟进机会</span><div><h3>把每次沟通变成可追踪的下一步</h3><p>将客户已公开或已获准处理的需求摘要为：客户问题、已回复内容、待确认事项、下次跟进时间。邮件发送和 CRM 更新前由业务员确认，避免虚构个性化信息或未经同意批量触达。</p></div></div>
+      <div class="guide-step"><span class="num">06 / 人工核价与合规</span><div><h3>报价、承诺和合规信息必须复核</h3><ul><li>价格、币种、MOQ、交期和付款条件由内部授权人员确认。</li><li>Incoterms、税费、HS 编码、进出口限制和认证要求向官方或专业人员核实。</li><li>客户身份、付款风险和合同条款按公司流程尽调。</li><li>AI 不得替你承诺供货、认证、交期或法律结论。</li></ul></div></div>`,
+      prompt:`请根据以下已确认的产品资料，起草一封面向{国家/地区}潜在客户的英文初次联系邮件。
+目标行业/客户类型：{客户类型}
+产品事实（只可使用以下信息）：{规格、用途、已验证优势}
+邮件目标：简短介绍并询问对方是否愿意了解资料。
+要求：语气专业自然，不编造客户背景、认证、市场数据、价格或交付承诺；不确定的术语标注给我复核。
+草稿后附中文回译和需要业务员确认的事实清单。`,
+      notice:'AI 输出的市场研究、客户信息、翻译及贸易建议可能过时或错误。报价、认证、税则、制裁/出口管制、隐私和合同事项必须依据适用地区的官方来源及公司流程核实；AI 不保证获客或成交。'
+    }
+  };
+  const g=guides[id];
+  if(!g){careers();return}
+  A.innerHTML=`<section class="pg"><a class="mono back" href="#/careers">← 职业指南</a>
+    <span class="eyebrow" style="display:block;margin-top:35px">ROLE GUIDE / ${g.name}</span>
+    <h1 class="big">${g.title}</h1>
+    <p class="lead">${g.intro}</p>
+    <div class="role-scope"><strong>建议先做一个小试点：</strong>挑一项重复、低风险、容易核对的任务，用一份非敏感样例比较“原来怎么做”和“AI 辅助后怎么做”。结果有帮助再扩大使用。</div>
+    <h2 class="section-title" style="margin-top:42px">工具怎么搭配</h2>
+    <div class="role-tools">${g.tools}</div>
+    <p class="muted">工具的可用地区、价格、注册要求和数据处理方式会变化。点击工具卡查看基础介绍，并以官方页面和单位政策为准。</p>
+    <h2 class="section-title" style="margin-top:46px">按这个顺序试一次</h2>
+    ${g.steps}
+    <h2 class="section-title" style="margin-top:42px">可直接改写的提示词</h2>
+    <div class="guide-box prompt-example pr">${g.prompt}</div>
+    <div class="notice"><strong>使用边界：</strong>${g.notice}</div>
+    <div class="nx"><a href="#/careers">← 选择其他职业</a><a href="#/start">新手完整路径 →</a></div>
+  </section>`;
+}
+function creatorTutorial(){
+  A.innerHTML=`<section class="pg">
+  <a class="mono back" href="#/tutorials">← 场景教程</a>
+  <div class="guide-hero"><span class="eyebrow">CREATOR WORKFLOW / 抖音短视频</span><h1>让 AI 帮你剪，<br>你来把关。</h1>
+    <p>适合每天拍摄口播、探店或知识分享视频的创作者。先用一条视频跑通“素材整理 → AI 辅助剪辑 → 人工审核 → 发布”，确认质量后再复制流程。</p>
+  </div>
+  <div class="guide-box"><strong>本教程的现实边界</strong>AI 可以辅助转写、字幕、粗剪和文案；具体能力受工具版本、素材和地区影响。自动发布不一定可用，本教程不承诺“一键自动发布”，只建议使用平台或工具明确支持的官方授权方式。</div>
+  <h2 class="section-title">先选一套够用的工具</h2>
+  <div class="tutorial-grid">
+    <a class="tutorial-card" href="#/tool/jianying"><span class="eyebrow">主工具 · 剪辑</span><h3>剪映 ↗</h3><p>用来整理已有视频、尝试当前版本提供的字幕与剪辑功能，并导出成片。先核对免费权益、云端处理和商用条款。</p><span class="tag">查看工具上手说明 →</span></a>
+    <a class="tutorial-card" href="#/tool/deepseek"><span class="eyebrow">可选 · 脚本与复盘</span><h3>DeepSeek ↗</h3><p>可用于构思选题、整理口播提纲和生成标题备选。最终事实、表达和敏感内容由你核对。</p><span class="tag">查看工具上手说明 →</span></a>
+  </div>
+  <div class="guide-step"><span class="num">01 / 定需求</span><div><h3>先明确这条视频要讲什么</h3><p>选一条 1–3 分钟的原始素材作为试跑样本，写下主题、目标观众、核心信息、期望时长和表达风格。第一次先做一条，不要整批上传。</p><ul><li>素材里是否有他人肖像、未公开信息或客户数据？</li><li>音乐、图片、字体和引用内容是否有使用授权？</li><li>是否接受素材被上传到服务商云端处理？</li></ul></div></div>
+  <div class="guide-step"><span class="num">02 / 备素材</span><div><h3>整理文件，建立每日素材夹</h3><p>按日期和主题命名原视频、配音、图片及授权文件。保留未经剪辑的原件；如果工具支持本地处理且你更在意隐私，优先确认并使用相应设置。</p><div class="guide-box"><strong>示例目录</strong>日期_选题名称 / 原片 / 配图与授权 / 导出 / 发布文案</div></div></div>
+  <div class="guide-step"><span class="num">03 / 注册安装</span><div><h3>从官方来源下载安装并试用</h3><p>前往<a href="#/tool/jianying">剪映工具页</a>查看官方入口；移动端从手机官方应用商店安装，桌面端从官网获取对应系统版本。核实开发者、权限、地区支持和价格，再用自己的账号登录。</p><p>不要使用陌生人提供的安装包，不要把账号密码、短信验证码或平台登录 Cookie 交给第三方。开通付费前先看清续费方式和素材处理条款。</p></div></div>
+  <div class="guide-step"><span class="num">04 / AI 辅助</span><div><h3>把剪辑要求说清楚</h3><p>如果工具接受文字指令，可用下面的剪辑简报；如果是按钮式编辑器，就把它当作人工剪辑清单，逐项检查工具生成的结果。</p><div class="guide-box prompt-example">请根据这段口播素材，制作一条适合抖音的短视频剪辑初稿。
+主题：{主题}
+目标观众：{观众}
+核心信息：{不超过3点}
+目标时长：{时长}
+风格：自然、清楚，不夸大。
+请优先保留表达完整的原话，建议删掉明显停顿和重复；生成字幕后标出听不清或可能识别错误的词。不要添加素材中没有的事实。输出后等待我检查，不要代替我发布。</div><p>在剪映中导入素材后，按当前版本实际提供的功能尝试字幕识别、节奏调整或模板；功能名称和入口可能变化，不存在的按钮不要假设有。</p></div></div>
+  <div class="guide-step"><span class="num">05 / 人工审核</span><div><h3>逐帧看完，再导出</h3><ul><li>字幕是否准确，尤其是人名、数字、品牌名和专业词？</li><li>剪辑是否改变原意，是否把不同语境拼在一起？</li><li>画面、声音、背景音乐和素材授权是否适合发布？</li><li>是否需要标注 AI 生成或合成内容？按平台当前规则处理。</li><li>确认画幅、清晰度、封面和导出设置符合账号的发布需求。</li></ul><p>保存剪辑工程和最终导出文件；不要把未经检查的 AI 成片直接发给观众。</p></div></div>
+  <div class="guide-step"><span class="num">06 / 发布</span><div><h3>先人工发布，确认流程稳定后再考虑自动化</h3><p>新手建议先在剪辑工具导出，再通过<a href="https://creator.douyin.com/" target="_blank" rel="noopener">抖音创作者服务平台</a>或官方 App 手动上传、填写标题与话题，并在发布前预览。这样更容易发现封面、字幕、权限或内容问题。</p><p>如需自动发布，只能采用平台或获授权工具当前明确提供、适用于你账号和地区的官方授权/API能力；仔细核对权限范围、发布前确认、撤销授权和操作记录。不要用要求交出账号密码的工具，也不要用非官方脚本绕过平台限制。</p></div></div>
+  <div class="guide-step"><span class="num">07 / 每日复用</span><div><h3>先跑 5 条，再决定是否批量化</h3><p>记录每条视频从拍摄到发布的用时、返工点、字幕错误和工具消耗。把重复有效的步骤做成自己的模板；每次发布仍保留最终人工确认，并关注平台规则与工具功能变化。</p></div></div>
+  <div class="notice"><strong>隐私与版权提醒：</strong>上传他人肖像、客户素材、未公开信息或受版权保护的内容前，先获得必要授权并阅读工具的数据处理条款。不同服务和地区的功能、价格及发布接口会变化，以官方页面和平台规则为准。</div>
+  <div class="nx"><a href="#/tutorials">← 更多场景教程</a><a href="#/tool/jianying">开始看剪映上手说明 →</a></div></section>`;
 }
 function tool(id){
   const i=T.findIndex(x=>x.id===id); if(i<0)return home();
@@ -296,13 +476,24 @@ function auth(mode='login'){
     <form class="auth-form" id="auth-form">
       <label>邮箱地址<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
       <label>密码<input name="password" type="password" autocomplete="${registering?'new-password':'current-password'}" minlength="8" placeholder="${registering?'至少 8 位':'请输入密码'}" required></label>
-      ${registering?'<label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="再次输入密码" required></label>':''}
+      ${registering?'<label>邮箱验证码<div class="auth-code-row"><input name="emailCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="输入 6 位验证码" required><button id="send-code" type="button">获取验证码</button></div></label><label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="再次输入密码" required></label>':''}
       <button class="btn" type="submit">${registering?'创建账号':'登录'}</button>
       <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
     </form>
-    <div class="notice"><strong>原型说明：</strong>此表单尚未连接后端。提交的信息不会发送或保存，当前无法创建真实账号或登录。</div>
+    <div class="notice"><strong>原型说明：</strong>此表单尚未连接后端或邮件服务。验证码不会实际发送，提交的信息也不会发送或保存；当前无法创建真实账号或登录。</div>
   </div></section>`;
-  $('#auth-form').addEventListener('submit',e=>{
+  const form=$('#auth-form');
+  if(registering){
+    $('#send-code').addEventListener('click',()=>{
+      const email=form.elements.email;
+      if(!email.checkValidity()){
+        email.reportValidity();
+        return;
+      }
+      $('#auth-message').textContent='邮件验证码服务尚未接入，验证码没有发送。';
+    });
+  }
+  form.addEventListener('submit',e=>{
     e.preventDefault();
     const form=e.currentTarget;
     const password=form.elements.password.value;
@@ -335,8 +526,9 @@ function pick(){
 function route(){
   cancelAnimationFrame(raf); scrollTo(0,0);
   const [,p,id]=(location.hash.slice(1)||'/').split('/');
-  document.querySelectorAll('.top .l').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+(p||'')));
-  ({tool:()=>tool(id),compare,pick,learn,member,auth:()=>auth(id)}[p]||home)();
+  const activePath=p==='tutorial'?'tutorials':p==='role'?'careers':p;
+  document.querySelectorAll('.top .l').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+(activePath||'')));
+  ({tool:()=>tool(id),role:()=>roleGuide(id),careers,tutorial:()=>id==='creator'?creatorTutorial():tutorials(),tutorials,start,compare,pick,learn,member,auth:()=>auth(id)}[p]||home)();
 }
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]'),p=e.target.closest('.pr');
