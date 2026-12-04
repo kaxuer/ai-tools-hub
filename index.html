@@ -73,11 +73,102 @@ select{appearance:none;-webkit-appearance:none;background:none;border:0;border-b
 select option{background:#111;color:#ededed;font-size:16px;letter-spacing:0}
 .ft{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:30px 28px;border-top:1px solid var(--ln);color:var(--mu);font-size:13px}
 </style>
+<style>
+:root{--bg:#f4f3ef;--fg:#18211c;--mu:#66736a;--ln:#dce1da;--accent:#b9f278;--panel:#fff;--dark:#18211c}
+html{color-scheme:light;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:Inter,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+.top{position:sticky;top:0;mix-blend-mode:normal;background:rgba(244,243,239,.92);backdrop-filter:blur(16px);color:var(--fg);padding:16px clamp(20px,5vw,76px);border-bottom:1px solid var(--ln)}
+.top nav{align-items:center;gap:clamp(14px,2.4vw,34px)}
+.mk{font-weight:800;letter-spacing:-.04em;font-size:15px}.mk span{color:#638a36}
+.l{font-family:inherit;text-transform:none;font-size:13px;letter-spacing:0;font-weight:600;opacity:.65}.l:hover,.l.on{opacity:1}
+#app>*{animation:fi .35s ease-out}
+.hero{height:auto;min-height:610px;justify-content:center;padding:90px clamp(20px,8vw,120px) 76px;background:var(--dark);color:#f5f8f2}
+#dz{opacity:.17}
+.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 75% 32%,rgba(185,242,120,.2),transparent 42%);pointer-events:none}
+.hero h1{font-size:clamp(58px,9vw,124px);letter-spacing:-.075em;line-height:.98;max-width:1000px}
+.hero .ln>span{animation-duration:.75s}
+.hero .meta{align-items:center;margin-top:38px;max-width:1000px}
+.hero .meta p{color:#c1cbc0;font-size:17px;line-height:1.75;max-width:510px}
+.hero .mono{color:#c1cbc0}
+.btn{border:1px solid currentColor;border-radius:999px;padding:12px 20px;font-size:14px;font-weight:600;margin:0 8px 8px 0}
+.hero .btn:first-child{background:var(--accent);border-color:var(--accent);color:var(--dark)}
+.hero .btn:first-child:hover{background:#d0f7a5}
+.hero .btn:hover{background:#fff;color:var(--dark)}
+.sec,.pg{padding:76px clamp(20px,7vw,100px)}
+.sec{max-width:1440px;margin:auto}
+.bar{border-bottom:0;padding:0 0 24px}
+.cats{gap:9px}
+.cats button{font-family:inherit;color:var(--mu);font-size:13px;padding:8px 14px;border:1px solid var(--ln);border-radius:999px;background:var(--panel)}
+.cats button:hover,.cats .on{background:var(--dark);border-color:var(--dark);color:white}
+#q{background:var(--panel);border:1px solid var(--ln);border-radius:999px;padding:10px 16px;width:min(280px,100%);font-size:14px}
+.rw{opacity:1;transform:none;display:flex;gap:16px;padding:20px;background:var(--panel);border:1px solid var(--ln);border-radius:15px;transition:transform .2s,border-color .2s,box-shadow .2s}
+#ix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+.rw:hover{background:var(--panel);color:var(--fg);padding:20px;transform:translateY(-3px);border-color:#b4c39f;box-shadow:0 12px 28px rgba(24,33,28,.06)}
+.rw b{font-size:24px;font-weight:700;letter-spacing:-.04em}
+.rw small{color:var(--mu);font-size:13px;line-height:1.55;margin-top:5px}
+.rw:hover small{color:var(--mu)}
+.rw>span:nth-child(2){flex:1}
+.rw .mono{font-size:10px;color:var(--mu)}
+.rw>span:last-child{font-size:20px}
+.d1{color:#4d8133}.d0{color:#bd7253}.d2{color:#a1833e}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:26px}
+.intro h2,.section-title{font-size:clamp(30px,5vw,52px);line-height:1.05;letter-spacing:-.06em;margin:8px 0 0}
+.eyebrow,.lb{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--mu)}
+.feature-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px;margin:0 clamp(20px,7vw,100px) 20px}
+.feature{border-radius:18px;padding:24px;background:var(--panel);border:1px solid var(--ln);min-height:160px}
+.feature.primary{background:var(--accent);border-color:var(--accent)}
+.feature strong{display:block;font-size:20px;letter-spacing:-.04em;margin:18px 0 7px}
+.feature p,.muted{margin:0;color:var(--mu);font-size:14px;line-height:1.7}
+.feature.primary p{color:#384c2d}
+.feature .eyebrow{color:inherit;opacity:.65}
+.band{margin:44px clamp(20px,7vw,100px);padding:clamp(26px,5vw,58px);background:var(--dark);color:white;border-radius:22px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px}
+.band h2{font-size:clamp(32px,5vw,58px);line-height:1.05;letter-spacing:-.06em;margin:10px 0 14px}
+.band p{color:#c1cbc0;max-width:620px;line-height:1.7;margin:0}
+.band .eyebrow{color:var(--accent)}
+.pg{max-width:1200px;margin:0 auto;min-height:65vh}
+.back{color:var(--mu);font-family:inherit;text-transform:none;letter-spacing:0}
+.big{font-size:clamp(54px,9vw,110px);letter-spacing:-.075em;font-weight:650;margin:28px 0}
+.gr{background:var(--panel);border:1px solid var(--ln);border-radius:16px;padding:22px;gap:24px}
+.lead{font-size:clamp(20px,3vw,26px);font-weight:500;line-height:1.5;margin:34px 0 22px}
+.sp{border-color:var(--ln)}
+.sp .n{color:#98a394}
+.pr{background:var(--panel);border-color:var(--ln);border-radius:12px}
+.two{gap:20px}.two>div{background:var(--panel);border:1px solid var(--ln);border-radius:14px;padding:20px}
+.two ul{line-height:1.9}
+.nx{border-color:var(--ln)}
+.nx a{font-weight:600}
+.tb table{background:var(--panel);border-radius:14px}
+th,td{border-color:var(--ln);padding:17px}
+th.h{font-size:23px}
+select{border-color:#739351}
+.ft{padding:24px clamp(20px,5vw,76px);border-color:var(--ln);font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 55px}
+.step{padding:22px;background:var(--panel);border:1px solid var(--ln);border-radius:15px}
+.step .num{font-family:ui-monospace,Menlo,monospace;color:#86a76a;font-size:12px}
+.step h3{margin:24px 0 8px;letter-spacing:-.03em}
+.path-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:26px 0 55px}
+.path{padding:22px;background:var(--panel);border:1px solid var(--ln);border-radius:15px}
+.path h3{margin:10px 0}.path p{color:var(--mu);font-size:14px;line-height:1.7}
+.member-hero{padding:clamp(30px,7vw,80px);background:var(--dark);color:white;border-radius:22px}
+.member-hero h1{font-size:clamp(44px,8vw,92px);line-height:1;letter-spacing:-.07em;margin:18px 0}
+.member-hero p{color:#c1cbc0;line-height:1.7;max-width:650px}
+.member-hero .eyebrow{color:var(--accent)}
+.member-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.member-card{background:var(--panel);border:1px solid var(--ln);border-radius:16px;padding:24px}
+.member-card h3{font-size:20px;margin:15px 0 8px}
+.member-card p,.member-card li{font-size:14px;color:var(--mu);line-height:1.8}
+.member-card ul{padding-left:18px}
+.status-tag{display:inline-block;background:#edf5e6;border-radius:99px;color:#527333;padding:6px 10px;font-size:11px;font-weight:700}
+.notice{border-left:3px solid #91ad72;background:#eef2e9;padding:16px 18px;margin-top:20px;color:#47523f;font-size:13px;line-height:1.7}
+@media(max-width:800px){.top{flex-wrap:wrap;gap:12px}.top nav{gap:14px}.feature-grid{grid-template-columns:1fr}.band{grid-template-columns:1fr}.steps,.member-cards{grid-template-columns:1fr}}
+@media(max-width:600px){.top{position:relative;padding:14px 18px}.top nav{width:100%;justify-content:space-between}.hero{min-height:590px;padding:68px 20px 46px}.hero .meta{align-items:flex-start;flex-direction:column}.hero .meta p{font-size:15px}.sec,.pg{padding:54px 20px}.intro{align-items:flex-start;flex-direction:column}.bar{align-items:stretch}.bar #q{width:100%}.cats{gap:7px}.cats button{padding:7px 11px}.rw{gap:10px;padding:16px}.rw:hover{padding:16px}.rw .s,.rw .c{display:none}.rw b{font-size:22px}.band{margin:32px 20px}.feature-grid{margin:0 20px 14px}.ft{padding:20px;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
-<header class="top"><a class="mk" href="#/">AI/HUB</a><nav><a class="l" href="#/">索引</a><a class="l" href="#/compare">对比</a><a class="l" href="#/pick">推荐</a></nav></header>
+<header class="top"><a class="mk" href="#/">AI<span>/</span>HUB</a><nav><a class="l" href="#/">工具库</a><a class="l" href="#/learn">学习路径</a><a class="l" href="#/compare">工具对比</a><a class="l" href="#/pick">帮我选</a><a class="l" href="#/member">会员进阶 ↗</a></nav></header>
 <main id="app"></main>
-<footer class="ft"><span>AI/HUB · 2026</span><span>价格与地区可用性可能变化，请以各工具官网为准</span></footer>
+<footer class="ft"><span>AI/HUB · 为亚洲学习者整理</span><span>工具可用性与价格可能变化，请以官方信息为准。本站不提供网络访问服务。</span></footer>
 <script>
 // ===== 数据区：新增工具只需复制一条并修改 =====
 // c 类别 | cn 中国大陆：1 可用 0 官方不开放 2 需自行确认 | f 有免费额度 | r 推荐排序(编辑主观) | st/pro 用 | 分隔
@@ -111,10 +202,19 @@ const reveal=()=>document.querySelectorAll('.rw:not(.in)').forEach(e=>io.observe
 
 function home(){
   A.innerHTML=`<section class="hero"><canvas id="dz"></canvas>
-  <h1><span class="ln"><span>AI 工具，</span></span><span class="ln"><span>一站索引。</span></span></h1>
-  <div class="meta"><p>精选 ${T.length} 款主流 AI 工具，附上手教程、横向对比与按需推荐，为亚洲用户整理。</p>
-  <div><a class="btn" href="#/pick">帮我选工具 →</a><a class="btn" href="#/compare">工具对比 →</a></div></div></section>
-  <section class="sec"><div class="bar"><div class="cats" id="cats"></div><input id="q" placeholder="搜索…" value="${kw}"></div><div id="ix"></div></section>`;
+  <span class="eyebrow" style="position:relative;color:var(--accent)">AI TOOLKIT FOR ASIA · 学会用好每一个工具</span>
+  <h1><span class="ln"><span>把 AI，</span></span><span class="ln"><span>变成你的能力。</span></span></h1>
+  <div class="meta"><p>从选对工具到真正会用。用清晰的教程、真实场景和地区信息，陪你把 AI 融入学习与工作。</p>
+  <div><a class="btn" href="#tools">探索工具库 ↓</a><a class="btn" href="#/learn">从学习路径开始 →</a></div></div>
+  <div class="meta"><span class="mono">${T.length} 款精选工具 · 5 个实用分类</span><span class="mono">持续更新 · 中文指南</span></div></section>
+  <div class="feature-grid">
+    <a class="feature primary" href="#/learn"><span class="eyebrow">01 / START</span><strong>零基础也能开始</strong><p>从需求出发，循序渐进掌握 AI 的正确用法。</p></a>
+    <a class="feature" href="#/compare"><span class="eyebrow">02 / COMPARE</span><strong>先比较，再选择 ↗</strong><p>对比价格、用途、免费额度与地区可用信息。</p></a>
+    <a class="feature" href="#/member"><span class="eyebrow">03 / DEEP DIVE</span><strong>进阶学习计划 ↗</strong><p>面向真实工作流的专题课程与项目练习。</p></a>
+  </div>
+  <section class="sec" id="tools"><div class="intro"><div><span class="eyebrow">THE TOOL DIRECTORY</span><h2>找到适合你的工具</h2></div><a class="l" href="#/pick">不知道选什么？帮我推荐 →</a></div>
+  <div class="bar"><div class="cats" id="cats"></div><input id="q" aria-label="搜索 AI 工具" placeholder="搜索工具、厂商或用途…" value="${kw}"></div><div id="ix"></div></section>
+  <section class="band"><div><span class="eyebrow">LEARN WITH AI/HUB</span><h2>不只是收藏工具，<br>更要学会用它。</h2><p>以场景为线索，逐步建立提示词、工作流和判断结果的能力。高级内容围绕官方工具与合规使用方式设计。</p></div><a class="btn" href="#/learn">浏览学习路径 →</a></section>`;
   $('#q').oninput=e=>{kw=e.target.value.trim().toLowerCase();list()};
   list(); raf=requestAnimationFrame(dither);
 }
@@ -135,6 +235,40 @@ function tool(id){
   <div class="blk"><span class="lb">提示词示例 · 点击复制</span><div class="pr">${t.q}</div></div>
   <div class="two"><div><span class="lb">优点</span><ul>${lis(t.pro)}</ul></div><div><span class="lb">注意</span>${t.con}</div></div>
   <div class="nx"><a href="#/tool/${pv.id}">← ${pv.n}</a><a href="#/tool/${nx.id}">${nx.n} →</a></div></section>`;
+}
+function learn(){
+  A.innerHTML=`<section class="pg"><span class="eyebrow">LEARNING PATHS / 学习路径</span>
+  <h1 class="big">从会提问，<br>到会创造。</h1>
+  <p class="lead">不需要技术背景。先从一个真实任务开始，再逐步学会评估结果、组合工具和搭建自己的 AI 工作流。</p>
+  <div class="steps">
+    <article class="step"><span class="num">01 / FIND YOUR USE</span><h3>找到一个真实需求</h3><p class="muted">从写作、整理资料、学习语言或编程中挑一个具体任务，明确你希望 AI 帮你节省什么时间。</p></article>
+    <article class="step"><span class="num">02 / TRY & ITERATE</span><h3>给清楚的上下文</h3><p class="muted">说明目标、背景、限制和输出格式。先检查答案，再补充信息继续迭代。</p></article>
+    <article class="step"><span class="num">03 / VERIFY & APPLY</span><h3>核实后再应用</h3><p class="muted">对重要事实、代码和建议进行验证；不要把隐私、账号凭据或机密资料交给未授权的工具。</p></article>
+  </div>
+  <span class="eyebrow">PICK A PATH / 按目标继续</span><h2 class="section-title">选一个你想解决的问题</h2>
+  <div class="path-grid">
+    <a class="path" href="#/tool/chatgpt"><span class="eyebrow">写作与效率</span><h3>让 AI 成为工作搭档 →</h3><p>从邮件、会议纪要和资料整理开始，学习拆解任务与校对结果。</p></a>
+    <a class="path" href="#/tool/deepseek"><span class="eyebrow">学习与研究</span><h3>更高效地理解复杂知识 →</h3><p>用追问、总结和引用核查辅助学习，不把生成内容当作唯一来源。</p></a>
+    <a class="path" href="#/tool/cursor"><span class="eyebrow">编程与创作</span><h3>用 AI 一起完成项目 →</h3><p>从解释代码、生成小功能到测试和审查，建立可验证的开发流程。</p></a>
+  </div>
+  <div class="notice">使用 AI 时请遵守所在地区的法律法规、服务条款与组织政策。工具可用性和数据处理规则可能因地区及时间而异，请以官方说明为准。</div>
+  <div class="nx"><a href="#/">← 返回工具库</a><a href="#/member">查看进阶内容 →</a></div></section>`;
+}
+function member(){
+  A.innerHTML=`<section class="pg"><div class="member-hero">
+    <span class="eyebrow">AI/HUB PLUS · 深度学习计划</span>
+    <h1>从会用工具，<br>到搭建工作流。</h1>
+    <p>面向希望系统提升 AI 实战能力的学习者。进阶课程将包含项目练习、提示词方法、工具组合与安全评估，使用各工具官方提供的服务与合规接入方式。</p>
+    <a class="btn" href="#/learn">先从公开学习路径开始 →</a>
+  </div>
+  <div style="margin-top:42px"><span class="eyebrow">MEMBER CURRICULUM / 进阶课程方向</span><h2 class="section-title">把知识，变成可复用的方法</h2></div>
+  <div class="member-cards">
+    <article class="member-card"><span class="status-tag">课程规划中</span><h3>高质量提示词与评估</h3><p>掌握任务拆解、上下文组织、结构化输出与结果核验；用练习题建立稳定的方法。</p><ul><li>真实场景模板</li><li>多轮对话与结果评估</li></ul></article>
+    <article class="member-card"><span class="status-tag">课程规划中</span><h3>AI 工具组合工作流</h3><p>学习如何在研究、内容创作和开发任务中组合工具，并理解自动化的适用边界。</p><ul><li>项目式案例拆解</li><li>隐私与安全检查清单</li></ul></article>
+    <article class="member-card"><span class="status-tag">课程规划中</span><h3>开发者与创作者进阶</h3><p>探索官方 API、编辑器助手和创作工具的使用方式，比较成本、能力和数据处理规则。</p><ul><li>官方文档导读</li><li>按地区核对服务支持</li></ul></article>
+  </div>
+  <div class="notice"><strong>当前状态：</strong>本网站目前是静态内容原型，尚未接入会员注册、登录、付费或课程权限系统。所有地区信息请以服务商官方公告和当地法规为准；本站不提供网络中转、访问限制绕过或账号代购服务。会员功能开放前，以上进阶课程仅为内容规划。</div>
+  <div class="nx"><a href="#/learn">← 公开学习路径</a><a href="#/">继续探索工具 →</a></div></section>`;
 }
 function compare(){
   const sel=cmp.map(id=>T.find(x=>x.id===id)).filter(Boolean);
@@ -158,7 +292,7 @@ function route(){
   cancelAnimationFrame(raf); scrollTo(0,0);
   const [,p,id]=(location.hash.slice(1)||'/').split('/');
   document.querySelectorAll('.top .l').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+(p||'')));
-  ({tool:()=>tool(id),compare,pick}[p]||home)();
+  ({tool:()=>tool(id),compare,pick,learn,member}[p]||home)();
 }
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]'),p=e.target.closest('.pr');
