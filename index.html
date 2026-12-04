@@ -3,149 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 智能工具导航 · AI Tools Hub</title>
+<title>AI Tools Hub · AI 智能工具导航</title>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#6b7280;--ac:#5b5bf0;--bd:#e5e7ef;--sh:0 6px 24px rgba(40,50,90,.08)}
-:root[data-theme=dark]{--bg:#0f1117;--card:#181b24;--tx:#e8eaf0;--mu:#9aa1b2;--ac:#8b8bff;--bd:#2a2e3b;--sh:0 6px 24px rgba(0,0,0,.4)}
+:root{--bg:#07080f;--tx:#e9ecf8;--mu:#8a93ad;--c1:#5ce1ff;--c2:#a46bff;--c3:#ff5fb0;--bd:rgba(255,255,255,.1)}
+html{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans",sans-serif;line-height:1.6;transition:background .3s}
-header{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--bd)}
-.logo{font-weight:700;font-size:18px;color:var(--ac);margin-right:auto}
-button,input{font:inherit;color:inherit}
-.btn{background:none;border:1px solid var(--bd);border-radius:8px;padding:5px 12px;cursor:pointer}
-.btn:hover{border-color:var(--ac)}
-.hero{text-align:center;padding:52px 20px 24px}
-.hero h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px);background:linear-gradient(90deg,var(--ac),#e056a0);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{margin:0;color:var(--mu)}
-.bar{max-width:1000px;margin:20px auto;padding:0 20px;display:flex;flex-wrap:wrap;gap:10px}
-#q{flex:1;min-width:200px;padding:10px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
-.chip{border:1px solid var(--bd);background:var(--card);border-radius:20px;padding:6px 14px;cursor:pointer}
-.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
-#grid{max-width:1000px;margin:0 auto;padding:0 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:var(--sh);cursor:pointer;opacity:0;transform:translateY(12px);animation:in .5s forwards;transition:transform .2s}
-.card:hover{transform:translateY(-4px)}
-@keyframes in{to{opacity:1;transform:none}}
-.card h3{margin:0;display:flex;justify-content:space-between;align-items:center}
-.co{color:var(--mu);font-size:13px}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;margin-top:8px;background:rgba(91,91,240,.12);color:var(--ac)}
-.tag.no{background:rgba(224,86,86,.12);color:#d04a4a}
-.fav{background:none;border:0;cursor:pointer;font-size:20px;color:var(--mu)}
-.fav.on{color:#e0457b}
-dialog{border:0;border-radius:16px;max-width:560px;width:92%;background:var(--card);color:var(--tx);padding:24px;box-shadow:var(--sh)}
-dialog::backdrop{background:rgba(0,0,0,.5)}
-dialog h2{margin:0}
-dialog h4{margin:16px 0 4px}
-dialog ol{padding-left:20px;margin:4px 0}
-.pr{background:var(--bg);border-radius:8px;padding:10px;font-size:14px;cursor:pointer}
-.go{display:inline-block;margin-top:14px;background:var(--ac);color:#fff;text-decoration:none;padding:8px 18px;border-radius:8px}
-.empty{grid-column:1/-1;text-align:center;color:var(--mu);padding:40px}
-footer{text-align:center;color:var(--mu);font-size:13px;padding:0 20px 30px}
+body{margin:0;color:var(--tx);font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans",sans-serif;background:radial-gradient(circle at 15% 8%,rgba(164,107,255,.2),transparent 40%),radial-gradient(circle at 88% 28%,rgba(92,225,255,.14),transparent 40%),var(--bg) fixed}
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;padding:12px max(20px,calc(50% - 480px));background:rgba(7,8,15,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.logo{font-weight:800;font-size:18px;margin-right:auto;text-decoration:none;background:linear-gradient(90deg,var(--c1),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a.l{color:var(--mu);text-decoration:none;padding:6px 12px;border-radius:8px}
+nav a.l:hover,nav a.on{color:var(--tx);background:rgba(255,255,255,.08)}
+.w{max-width:960px;margin:0 auto;padding:0 20px}
+.hero{text-align:center;padding:90px 0 36px}
+.kick{letter-spacing:.2em;color:var(--c1);font-size:12px;margin:0}
+h1{font-size:clamp(34px,7vw,64px);line-height:1.15;margin:10px 0}
+h2{margin:0 0 8px;font-size:18px}
+.g{background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c1));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:200%}}
+.s,.mu{color:var(--mu)}
+.b{display:inline-block;margin:6px;padding:11px 24px;border-radius:12px;border:1px solid var(--bd);color:var(--tx);text-decoration:none;background:rgba(255,255,255,.04);cursor:pointer;font:inherit}
+.b.p{border:0;background:linear-gradient(90deg,var(--c1),var(--c2));color:#06101c;font-weight:700;box-shadow:0 0 28px rgba(92,225,255,.35)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1px solid var(--bd);background:rgba(255,255,255,.04);color:var(--tx);border-radius:20px;padding:6px 16px;cursor:pointer;font:inherit}
+.chip.on{background:linear-gradient(90deg,var(--c1),var(--c2));color:#06101c;border-color:transparent}
+input,select{background:#10121c;color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;font:inherit}
+#q{width:100%;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;padding:10px 0 70px}
+.card{display:block;color:inherit;text-decoration:none;padding:20px;border-radius:16px;border:1px solid var(--bd);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);animation:in .5s backwards;transition:.25s}
+.card:hover{transform:translateY(-5px);border-color:var(--c1);box-shadow:0 0 30px rgba(92,225,255,.2)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+.card h3{margin:10px 0 0;font-size:20px}
+.card p{margin:6px 0}
+.lk{color:var(--c1);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:20px;margin-right:6px;background:rgba(164,107,255,.18);color:#cdb6ff}
+.tag.ok{background:rgba(70,230,160,.15);color:#6ff0b8}.tag.no{background:rgba(255,95,130,.15);color:#ff8fa8}.tag.mid{background:rgba(255,200,80,.15);color:#ffd36b}
+.box{padding:22px;border-radius:16px;border:1px solid var(--bd);background:rgba(255,255,255,.04);margin:16px 0}
+.box ol,.box ul{margin:0;padding-left:22px}
+.pr{padding:12px 14px;border-radius:10px;background:rgba(92,225,255,.08);border:1px dashed rgba(92,225,255,.45);cursor:pointer}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.cols{grid-template-columns:1fr}.hero{padding-top:60px}}
+.tb{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:500;white-space:nowrap}
+th a{color:var(--c1)}
+.back{color:var(--mu);text-decoration:none;display:inline-block;margin-top:24px}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:0 20px 36px}
 </style>
 </head>
 <body>
-<header>
-  <span class="logo">✦ AI Tools Hub</span>
-  <button class="btn" id="lang">EN</button>
-  <button class="btn" id="theme">🌓</button>
-</header>
-<section class="hero"><h1 id="t1"></h1><p id="t2"></p></section>
-<div class="bar">
-  <input id="q" type="search">
-  <span id="chips" style="display:contents"></span>
-</div>
-<main id="grid"></main>
-<footer id="ft"></footer>
-<dialog id="dlg"></dialog>
+<canvas id="bg"></canvas>
+<nav>
+  <a class="logo" href="#/">✦ AI Tools Hub</a>
+  <a class="l" href="#/">首页</a><a class="l" href="#/compare">对比</a><a class="l" href="#/pick">推荐</a>
+</nav>
+<main id="app"></main>
+<footer>价格与地区可用性可能随时变化，请以各工具官网为准。</footer>
 
 <script>
-// ===== 工具数据：新增/修改工具只需改这里 (cn: 1=中国大陆可正常使用, 0=官方不开放) =====
-const TOOLS=[
-{id:'chatgpt',n:'ChatGPT',co:'OpenAI',o:'intl',cn:0,u:'https://chatgpt.com',
- d:['通用对话、写作、分析与编程助手','General chat, writing, analysis and coding'],
- p:['有免费版，另有付费订阅','Free tier plus paid plans'],
- s:[['打开官网，用邮箱或第三方账号注册','Open the site and sign up'],['在输入框描述任务，可上传文件或图片','Describe your task; attach files or images'],['继续追问，让它修改直到满意','Follow up to refine the result']],
- q:['请把下面的会议记录整理成要点和待办事项：……','Turn these meeting notes into key points and action items: ...']},
-{id:'claude',n:'Claude',co:'Anthropic',o:'intl',cn:0,u:'https://claude.ai',
- d:['擅长长文阅读、写作与代码','Strong at long documents, writing and code'],
- p:['有免费版，另有付费订阅','Free tier plus paid plans'],
- s:[['访问官网并注册账号','Visit the site and create an account'],['上传文档或粘贴长文本','Upload documents or paste long text'],['提出具体问题，如总结、改写、找错','Ask specific questions: summarize, rewrite, debug']],
- q:['请阅读这份文档，用 5 点总结核心观点，并指出可能的漏洞。','Read this document, summarize it in 5 points and flag possible gaps.']},
-{id:'gemini',n:'Gemini',co:'Google',o:'intl',cn:0,u:'https://gemini.google.com',
- d:['Google 的多模态助手，与 Google 服务联动','Google multimodal assistant, integrated with Google services'],
- p:['有免费版，另有付费订阅','Free tier plus paid plans'],
- s:[['用 Google 账号登录','Sign in with a Google account'],['输入文字或上传图片提问','Type a question or upload an image'],['可导出到 Google 文档等','Export results to Google Docs']],
- q:['根据这张图片，帮我写一段产品介绍文案。','Write a product description based on this image.']},
-{id:'deepseek',n:'DeepSeek',co:'深度求索 DeepSeek',o:'asia',cn:1,u:'https://chat.deepseek.com',
- d:['中文能力强，擅长推理、数学与代码','Strong in Chinese, reasoning, math and code'],
- p:['网页端可免费使用，API 按量计费','Free on the web; API is pay-as-you-go'],
- s:[['打开官网，用手机号或邮箱注册','Open the site and sign up'],['需要深入推理时，开启深度思考模式','Turn on deep-thinking mode for hard problems'],['可开启联网搜索获取最新信息','Enable web search for fresh information']],
- q:['请一步步推导这道题，并检查每一步是否正确。','Solve this step by step and verify each step.']},
-{id:'kimi',n:'Kimi',co:'月之暗面 Moonshot AI',o:'asia',cn:1,u:'https://www.kimi.com',
- d:['擅长长文档阅读与联网搜索','Good at long documents and web search'],
- p:['可免费使用，部分功能需付费','Free to use; some features paid'],
- s:[['打开官网或 App，手机号登录','Open the site or app and sign in'],['上传 PDF、Word 等长文件','Upload long files such as PDF or Word'],['让它总结、对比或提取数据','Ask it to summarize, compare or extract data']],
- q:['对比这两份文件的主要差异，用表格列出来。','Compare these two files and list the main differences in a table.']},
-{id:'qwen',n:'通义千问 Qwen',co:'阿里云 Alibaba Cloud',o:'asia',cn:1,u:'https://tongyi.com',
- d:['阿里的大模型助手，办公与创作场景丰富','Alibaba assistant with many office and creative tools'],
- p:['可免费使用，企业接口另计费','Free to use; enterprise API billed separately'],
- s:[['用阿里云或手机号账号登录','Sign in with an Alibaba or phone account'],['选择对话、写作、办公等功能入口','Pick chat, writing or office features'],['按提示输入需求并迭代','Enter your request and iterate']],
- q:['帮我写一份面向客户的季度工作汇报提纲。','Draft an outline for a quarterly client report.']},
-{id:'doubao',n:'豆包 Doubao',co:'字节跳动 ByteDance',o:'asia',cn:1,u:'https://www.doubao.com',
- d:['日常问答、写作、绘图与语音交互','Everyday Q&A, writing, image generation and voice'],
- p:['可免费使用','Free to use'],
- s:[['下载 App 或访问网页版并登录','Get the app or open the web version'],['文字或语音提问都可以','Ask by text or voice'],['尝试 AI 绘图、翻译等功能','Try image generation and translation']],
- q:['用通俗的话向小学生解释什么是光合作用。','Explain photosynthesis to a primary school student in simple words.']}
+// ===== 数据区：新增工具只需复制一条并修改 =====
+// c 类别 | cn 中国大陆：1 可用 0 官方不开放 2 需自行确认 | f 有免费额度 | r 推荐排序(编辑主观) | st/pro 用 | 分隔
+const C={chat:'对话',code:'编程',img:'绘图',vid:'视频',search:'搜索'};
+const CN={1:['ok','大陆可用'],0:['no','大陆官方不开放'],2:['mid','大陆访问需自行确认']};
+const T=[
+{id:'chatgpt',n:'ChatGPT',co:'OpenAI',c:'chat',cn:0,f:1,r:5,u:'https://chatgpt.com',p:'免费版 + 付费订阅',d:'通用对话、写作、分析与编程助手',st:'打开官网并注册登录|描述任务，可上传文件或图片|继续追问，直到结果满意',q:'请把下面的会议记录整理成要点和待办事项：……',pro:'功能全面、生态成熟|多模态能力强',con:'中国大陆官方不开放'},
+{id:'claude',n:'Claude',co:'Anthropic',c:'chat',cn:0,f:1,r:5,u:'https://claude.ai',p:'免费版 + 付费订阅',d:'擅长长文阅读、写作与代码',st:'访问官网并注册账号|上传文档或粘贴长文本|提出具体问题：总结、改写、找错',q:'请阅读这份文档，用 5 点总结核心观点，并指出可能的漏洞。',pro:'长文本理解好|写作与代码质量高',con:'中国大陆官方不开放'},
+{id:'gemini',n:'Gemini',co:'Google',c:'chat',cn:0,f:1,r:4,u:'https://gemini.google.com',p:'免费版 + 付费订阅',d:'Google 的多模态助手，联动 Google 服务',st:'用 Google 账号登录|输入文字或上传图片提问|可将结果导出到 Google 文档',q:'根据这张图片，帮我写一段产品介绍文案。',pro:'与 Google 服务联动|多模态能力强',con:'中国大陆官方不开放'},
+{id:'deepseek',n:'DeepSeek',co:'深度求索',c:'chat',cn:1,f:1,r:5,u:'https://chat.deepseek.com',p:'网页端免费，API 按量计费',d:'中文能力强，擅长推理、数学与代码',st:'打开官网用手机号或邮箱注册|遇到难题开启深度思考模式|需要最新信息时开启联网搜索',q:'请一步步推导这道题，并检查每一步是否正确。',pro:'中文与推理表现好|网页端可免费使用',con:'高峰期可能出现繁忙'},
+{id:'kimi',n:'Kimi',co:'月之暗面',c:'chat',cn:1,f:1,r:4,u:'https://www.kimi.com',p:'可免费使用，部分功能付费',d:'擅长长文档阅读与联网搜索',st:'打开官网或 App，手机号登录|上传 PDF、Word 等长文件|让它总结、对比或提取数据',q:'对比这两份文件的主要差异，用表格列出来。',pro:'长文档处理方便|中文体验好',con:'高级功能需付费'},
+{id:'doubao',n:'豆包',co:'字节跳动',c:'chat',cn:1,f:1,r:3,u:'https://www.doubao.com',p:'可免费使用',d:'日常问答、写作、绘图与语音交互',st:'下载 App 或打开网页版并登录|文字或语音都可以提问|试试 AI 绘图与翻译功能',q:'用通俗的话向小学生解释什么是光合作用。',pro:'上手简单|语音交互自然',con:'专业深度任务可搭配专用工具'},
+{id:'cursor',n:'Cursor',co:'Anysphere',c:'code',cn:2,f:1,r:5,u:'https://cursor.com',p:'免费额度 + 付费订阅',d:'AI 代码编辑器，可在项目里对话并修改代码',st:'下载安装并登录|打开你的项目文件夹|用对话让它解释或修改代码',q:'给这个函数补充错误处理，并写出对应的测试。',pro:'能理解整个项目上下文|编辑与对话一体',con:'免费额度有限'},
+{id:'copilot',n:'GitHub Copilot',co:'GitHub',c:'code',cn:2,f:1,r:4,u:'https://github.com/features/copilot',p:'有免费额度，另有付费订阅',d:'GitHub 官方 AI 编程助手，集成在编辑器中',st:'用 GitHub 账号开通 Copilot|在 VS Code 等编辑器安装插件|边写代码边接受补全，或打开对话提问',q:'为这段代码补充注释，并指出潜在的 bug。',pro:'与 GitHub 深度集成|支持多种编辑器',con:'复杂任务仍需人工检查'},
+{id:'midjourney',n:'Midjourney',co:'Midjourney',c:'img',cn:0,f:0,r:4,u:'https://www.midjourney.com',p:'付费订阅',d:'以艺术感见长的 AI 绘图工具',st:'在官网登录并订阅|输入英文描述词生成图像|用变体和放大功能继续微调',q:'a neon-lit futuristic city at night, cinematic lighting, ultra detailed',pro:'画面艺术感强|风格多样',con:'需付费，中国大陆官方不开放'},
+{id:'jimeng',n:'即梦 AI',co:'字节跳动',c:'img',cn:1,f:1,r:4,u:'https://jimeng.jianying.com',p:'有免费额度，另有付费',d:'字节旗下的 AI 绘图与视频创作平台',st:'访问官网或 App 并登录|输入中文描述生成图片|选中满意的图片继续生成视频',q:'一只穿宇航服的柴犬漂浮在星空中，赛博朋克风格。',pro:'中文描述友好|图像与视频一站式',con:'免费额度有限'},
+{id:'kling',n:'可灵 AI',co:'快手',c:'vid',cn:1,f:1,r:4,u:'https://klingai.com',p:'有免费额度，另有付费',d:'AI 视频生成工具，支持文生视频与图生视频',st:'访问官网或 App 登录|输入描述或上传一张图片|选择时长，生成后下载',q:'镜头缓缓推进，雨夜霓虹街头，一个撑伞的人走过。',pro:'中文提示词友好|图生视频方便',con:'生成需要排队并消耗额度'},
+{id:'runway',n:'Runway',co:'Runway',c:'vid',cn:2,f:1,r:3,u:'https://runwayml.com',p:'有免费额度，另有付费',d:'创作者常用的 AI 视频工具',st:'访问官网并注册|上传图片或输入文字描述|调整镜头与风格后生成',q:'a slow cinematic dolly shot through a foggy forest at dawn',pro:'创作控制项丰富|自带剪辑工具',con:'上手需要一定学习成本'},
+{id:'perplexity',n:'Perplexity',co:'Perplexity AI',c:'search',cn:2,f:1,r:4,u:'https://www.perplexity.ai',p:'免费版 + 付费订阅',d:'带引用来源的 AI 搜索引擎',st:'打开官网直接提问|查看答案下方的引用来源|点击追问继续深入',q:'总结当前主流 AI 编程工具的差异，并附上来源。',pro:'答案附来源，便于核实|适合快速调研',con:'引用内容仍需自行核对'},
+{id:'metaso',n:'秘塔 AI 搜索',co:'秘塔科技',c:'search',cn:1,f:1,r:4,u:'https://metaso.cn',p:'可免费使用，部分功能付费',d:'面向中文用户的 AI 搜索引擎，适合查资料',st:'打开官网输入问题|选择搜索范围与深度|查看结构化结果并继续追问',q:'帮我梳理“大模型应用落地”的研究脉络和关键文献。',pro:'中文资料覆盖好|结果结构清晰',con:'专业领域仍需交叉验证'}
 ];
 
-const L={
-zh:{t1:'AI 智能工具导航',t2:'汇集主流 AI 工具，附使用方法，专为亚洲用户整理',ph:'搜索工具名称或功能…',all:'全部',intl:'国际',asia:'亚洲',fav:'♥ 收藏',ok:'中国大陆可用',no:'中国大陆官方不开放',none:'没有找到相关工具',price:'价格',steps:'使用方法',ex:'提示词示例（点击复制）',go:'前往官网',copied:'已复制 ✓',ft:'可用性与价格可能变化，请以各工具官网为准。'},
-en:{t1:'AI Tools Hub',t2:'Popular AI tools with how-to guides, curated for Asian users',ph:'Search tools or features…',all:'All',intl:'Global',asia:'Asia',fav:'♥ Saved',ok:'Available in mainland China',no:'Not officially offered in mainland China',none:'No tools found',price:'Pricing',steps:'How to use',ex:'Example prompt (click to copy)',go:'Visit site',copied:'Copied ✓',ft:'Availability and pricing may change; check each official site.'}};
+// ===== 页面逻辑 =====
+const $=s=>document.querySelector(s), A=$('#app');
+let cat='all', kw='', cmp=['deepseek','claude'], rot;
+const tag=t=>`<span class="tag ${CN[t.cn][0]}">${CN[t.cn][1]}</span>`;
+const card=(t,i,x='')=>`<a class="card" href="#/tool/${t.id}" style="animation-delay:${i*50}ms"><span class="tag">${C[t.c]}</span>${tag(t)}<h3>${t.n}</h3><div class="mu">${t.co}</div><p>${t.d}</p>${x}<span class="lk">查看教程 →</span></a>`;
+const lis=s=>s.split('|').map(x=>`<li>${x}</li>`).join('');
 
-let lang=(navigator.language||'').startsWith('zh')?'zh':'en', filt='all', favs=[];
-try{favs=JSON.parse(localStorage.getItem('favs')||'[]');lang=localStorage.getItem('lang')||lang}catch(e){}
-const $=id=>document.getElementById(id), i=lang=>lang==='zh'?0:1;
-
-function save(){try{localStorage.setItem('favs',JSON.stringify(favs));localStorage.setItem('lang',lang)}catch(e){}}
-function ui(){
-  const s=L[lang]; document.documentElement.lang=lang==='zh'?'zh-CN':'en';
-  $('t1').textContent=s.t1; $('t2').textContent=s.t2; $('q').placeholder=s.ph; $('ft').textContent=s.ft;
-  $('lang').textContent=lang==='zh'?'EN':'中文';
-  $('chips').innerHTML=['all','intl','asia','fav'].map(k=>`<button class="chip ${filt===k?'on':''}" data-k="${k}">${s[k]}</button>`).join('');
-  render();
+function home(){
+  A.innerHTML=`<div class="w"><section class="hero"><p class="kick">AI TOOLS HUB · FOR ASIA</p>
+  <h1>探索 <span class="g" id="rot">AI 对话</span><br>的无限可能</h1>
+  <p class="s">精选 ${T.length} 款主流 AI 工具，附上手教程、横向对比与智能推荐</p>
+  <a class="b p" href="#/pick">帮我选工具</a><a class="b" href="#/compare">工具对比</a></section>
+  <input id="q" placeholder="搜索工具名称或功能…" value="${kw}"><div class="row" id="chips"></div><div class="grid" id="grid"></div></div>`;
+  const words=Object.values(C).map(v=>'AI '+v); let k=0;
+  rot=setInterval(()=>{k=(k+1)%words.length;const e=$('#rot');if(e)e.textContent=words[k]},2000);
+  $('#q').oninput=e=>{kw=e.target.value.trim().toLowerCase();list()};
+  list();
 }
-function render(){
-  const s=L[lang], k=i(lang), q=$('q').value.trim().toLowerCase();
-  const list=TOOLS.filter(t=>(filt==='all'||(filt==='fav'?favs.includes(t.id):t.o===filt))&&(!q||(t.n+t.co+t.d[k]).toLowerCase().includes(q)));
-  $('grid').innerHTML=list.length?list.map((t,n)=>`<article class="card" data-id="${t.id}" style="animation-delay:${n*60}ms">
-    <h3>${t.n}<button class="fav ${favs.includes(t.id)?'on':''}" data-fav="${t.id}">♥</button></h3>
-    <div class="co">${t.co}</div><p>${t.d[k]}</p>
-    <span class="tag ${t.cn?'':'no'}">${t.cn?s.ok:s.no}</span></article>`).join(''):`<div class="empty">${s.none}</div>`;
+function list(){
+  $('#chips').innerHTML=[['all','全部'],...Object.entries(C)].map(([k,v])=>`<button class="chip ${cat===k?'on':''}" data-c="${k}">${v}</button>`).join('');
+  const l=T.filter(t=>(cat==='all'||t.c===cat)&&(!kw||(t.n+t.co+t.d).toLowerCase().includes(kw)));
+  $('#grid').innerHTML=l.length?l.map((t,i)=>card(t,i)).join(''):'<p class="mu">没有找到相关工具</p>';
 }
-function open(id){
-  const t=TOOLS.find(x=>x.id===id), s=L[lang], k=i(lang);
-  $('dlg').innerHTML=`<h2>${t.n}</h2><div class="co">${t.co}</div><p>${t.d[k]}</p>
-  <h4>${s.price}</h4><div>${t.p[k]}</div>
-  <h4>${s.steps}</h4><ol>${t.s.map(x=>`<li>${x[k]}</li>`).join('')}</ol>
-  <h4>${s.ex}</h4><div class="pr" id="pr">${t.q[k]}</div>
-  <a class="go" href="${t.u}" target="_blank" rel="noopener">${s.go} ↗</a>
-  <button class="btn" style="float:right;margin-top:14px" id="x">✕</button>`;
-  $('dlg').showModal();
-  $('x').onclick=()=>$('dlg').close();
-  $('pr').onclick=e=>{const el=e.currentTarget,tx=el.textContent;
-    if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>{el.textContent=s.copied;setTimeout(()=>el.textContent=tx,1200)}).catch(()=>{})};
+function tool(id){
+  const t=T.find(x=>x.id===id); if(!t)return home();
+  const rel=T.filter(x=>x.c===t.c&&x.id!==t.id);
+  A.innerHTML=`<div class="w"><a class="back" href="#/">← 返回首页</a>
+  <section class="hero" style="text-align:left;padding:30px 0 16px"><span class="tag">${C[t.c]}</span>${tag(t)}
+  <h1 style="font-size:clamp(30px,6vw,52px)"><span class="g">${t.n}</span></h1><p class="s">${t.co} · ${t.d}</p>
+  <a class="b p" style="margin-left:0" target="_blank" rel="noopener" href="${t.u}">前往官网 ↗</a><a class="b" href="#/compare">去对比</a></section>
+  <div class="box"><h2>价格</h2>${t.p}</div>
+  <div class="box"><h2>上手步骤</h2><ol>${lis(t.st)}</ol></div>
+  <div class="box"><h2>提示词示例（点击复制）</h2><div class="pr">${t.q}</div></div>
+  <div class="cols"><div class="box"><h2>优点</h2><ul>${lis(t.pro)}</ul></div><div class="box"><h2>注意</h2>${t.con}</div></div>
+  ${rel.length?`<h2>同类工具</h2><div class="grid">${rel.map((x,i)=>card(x,i)).join('')}</div>`:''}</div>`;
+}
+function compare(){
+  const sel=cmp.map(id=>T.find(x=>x.id===id)).filter(Boolean);
+  const rows=[['类别',t=>C[t.c]],['厂商',t=>t.co],['价格',t=>t.p],['免费额度',t=>t.f?'有':'无'],['中国大陆',t=>CN[t.cn][1]],['优点',t=>t.pro.split('|').join('<br>')],['注意',t=>t.con]];
+  A.innerHTML=`<div class="w"><section class="hero" style="padding:60px 0 10px"><h1><span class="g">工具对比</span></h1><p class="s">最多选 3 个工具，横向比较</p></section>
+  <div class="row">${T.map(t=>`<button class="chip ${cmp.includes(t.id)?'on':''}" data-m="${t.id}">${t.n}</button>`).join('')}</div>
+  <div class="tb box"><table><tr><th></th>${sel.map(t=>`<th><a href="#/tool/${t.id}">${t.n}</a></th>`).join('')}</tr>
+  ${rows.map(([k,f])=>`<tr><th>${k}</th>${sel.map(t=>`<td>${f(t)}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+}
+function pick(){
+  A.innerHTML=`<div class="w"><section class="hero" style="padding:60px 0 10px"><h1><span class="g">帮我选工具</span></h1><p class="s">回答三个问题，给你推荐合适的工具</p></section>
+  <div class="box row"><label>我想用来 <select id="pc">${Object.entries(C).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label>预算 <select id="pb"><option value="any">可以付费</option><option value="free">只用免费</option></select></label>
+  <label>网络 <select id="pn"><option value="any">不限</option><option value="cn">需大陆可直接使用</option></select></label></div>
+  <div class="grid" id="res"></div></div>`;
+  const go=()=>{const c=$('#pc').value,fr=$('#pb').value==='free',cn=$('#pn').value==='cn';
+    const l=T.filter(t=>t.c===c&&(!fr||t.f)&&(!cn||t.cn===1)).sort((a,b)=>b.r-a.r);
+    $('#res').innerHTML=l.length?l.map((t,i)=>card(t,i,`<p class="mu">推荐理由：${t.pro.split('|')[0]}</p>`)).join(''):'<p class="mu">没有符合条件的工具，试试放宽条件</p>'};
+  document.querySelectorAll('select').forEach(s=>s.onchange=go); go();
+}
+function route(){
+  clearInterval(rot); scrollTo(0,0);
+  const [,p,id]=(location.hash.slice(1)||'/').split('/');
+  document.querySelectorAll('nav .l').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+(p||'')));
+  ({tool:()=>tool(id),compare,pick}[p]||home)();
 }
 document.addEventListener('click',e=>{
-  const c=e.target.closest('.chip'),f=e.target.closest('[data-fav]'),d=e.target.closest('.card');
-  if(c){filt=c.dataset.k;ui()}
-  else if(f){const id=f.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save();render()}
-  else if(d)open(d.dataset.id);
-  else if(e.target===$('dlg'))$('dlg').close();
+  const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]'),p=e.target.closest('.pr');
+  if(c){cat=c.dataset.c;list()}
+  else if(m){const id=m.dataset.m;cmp=cmp.includes(id)?cmp.filter(x=>x!==id):[...cmp,id].slice(-3);compare()}
+  else if(p&&navigator.clipboard){const tx=p.textContent;navigator.clipboard.writeText(tx).then(()=>{p.textContent='已复制 ✓';setTimeout(()=>p.textContent=tx,1200)}).catch(()=>{})}
 });
-$('q').oninput=render;
-$('lang').onclick=()=>{lang=lang==='zh'?'en':'zh';save();ui()};
-$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'};
-if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';
-ui();
+addEventListener('hashchange',route);
+
+// ===== 动态背景：粒子网络 =====
+const cv=$('#bg'),x=cv.getContext('2d');let W,H,P=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=Array.from({length:Math.min(70,W/18|0)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4}))}
+function fr(){
+  x.clearRect(0,0,W,H);
+  for(const p of P){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;x.fillStyle='rgba(92,225,255,.7)';x.fillRect(p.x,p.y,2,2)}
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);
+    if(d<120){x.strokeStyle=`rgba(164,107,255,${.28*(1-d/120)})`;x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(P[j].x,P[j].y);x.stroke()}}
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(fr);
+}
+addEventListener('resize',rs); rs(); fr(); route();
 </script>
 </body>
 </html>
