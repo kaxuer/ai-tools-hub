@@ -3,64 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tools Hub · AI 智能工具导航</title>
+<title>AI/HUB · AI 工具索引</title>
 <style>
-:root{--bg:#07080f;--tx:#e9ecf8;--mu:#8a93ad;--c1:#5ce1ff;--c2:#a46bff;--c3:#ff5fb0;--bd:rgba(255,255,255,.1)}
+:root{--bg:#0b0b0b;--fg:#ededed;--mu:#7d7d7d;--ln:#262626}
 html{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;color:var(--tx);font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Hiragino Sans",sans-serif;background:radial-gradient(circle at 15% 8%,rgba(164,107,255,.2),transparent 40%),radial-gradient(circle at 88% 28%,rgba(92,225,255,.14),transparent 40%),var(--bg) fixed}
-#bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
-nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;padding:12px max(20px,calc(50% - 480px));background:rgba(7,8,15,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
-.logo{font-weight:800;font-size:18px;margin-right:auto;text-decoration:none;background:linear-gradient(90deg,var(--c1),var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent}
-nav a.l{color:var(--mu);text-decoration:none;padding:6px 12px;border-radius:8px}
-nav a.l:hover,nav a.on{color:var(--tx);background:rgba(255,255,255,.08)}
-.w{max-width:960px;margin:0 auto;padding:0 20px}
-.hero{text-align:center;padding:90px 0 36px}
-.kick{letter-spacing:.2em;color:var(--c1);font-size:12px;margin:0}
-h1{font-size:clamp(34px,7vw,64px);line-height:1.15;margin:10px 0}
-h2{margin:0 0 8px;font-size:18px}
-.g{background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c1));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
-@keyframes sh{to{background-position:200%}}
-.s,.mu{color:var(--mu)}
-.b{display:inline-block;margin:6px;padding:11px 24px;border-radius:12px;border:1px solid var(--bd);color:var(--tx);text-decoration:none;background:rgba(255,255,255,.04);cursor:pointer;font:inherit}
-.b.p{border:0;background:linear-gradient(90deg,var(--c1),var(--c2));color:#06101c;font-weight:700;box-shadow:0 0 28px rgba(92,225,255,.35)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.chip{border:1px solid var(--bd);background:rgba(255,255,255,.04);color:var(--tx);border-radius:20px;padding:6px 16px;cursor:pointer;font:inherit}
-.chip.on{background:linear-gradient(90deg,var(--c1),var(--c2));color:#06101c;border-color:transparent}
-input,select{background:#10121c;color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;font:inherit}
-#q{width:100%;margin-bottom:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;padding:10px 0 70px}
-.card{display:block;color:inherit;text-decoration:none;padding:20px;border-radius:16px;border:1px solid var(--bd);background:rgba(255,255,255,.04);backdrop-filter:blur(8px);animation:in .5s backwards;transition:.25s}
-.card:hover{transform:translateY(-5px);border-color:var(--c1);box-shadow:0 0 30px rgba(92,225,255,.2)}
-@keyframes in{from{opacity:0;transform:translateY(16px)}}
-.card h3{margin:10px 0 0;font-size:20px}
-.card p{margin:6px 0}
-.lk{color:var(--c1);font-size:14px}
-.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:20px;margin-right:6px;background:rgba(164,107,255,.18);color:#cdb6ff}
-.tag.ok{background:rgba(70,230,160,.15);color:#6ff0b8}.tag.no{background:rgba(255,95,130,.15);color:#ff8fa8}.tag.mid{background:rgba(255,200,80,.15);color:#ffd36b}
-.box{padding:22px;border-radius:16px;border:1px solid var(--bd);background:rgba(255,255,255,.04);margin:16px 0}
-.box ol,.box ul{margin:0;padding-left:22px}
-.pr{padding:12px 14px;border-radius:10px;background:rgba(92,225,255,.08);border:1px dashed rgba(92,225,255,.45);cursor:pointer}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:640px){.cols{grid-template-columns:1fr}.hero{padding-top:60px}}
-.tb{overflow-x:auto}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono,.mk,.l,.lb{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;padding:20px 28px;mix-blend-mode:difference;color:#fff}
+.top nav{display:flex;gap:28px}
+.l{opacity:.6;transition:opacity .2s}.l:hover,.l.on{opacity:1}
+#app>*{animation:fi .6s}
+@keyframes fi{from{opacity:0}}
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 28px 40px}
+#dz{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;opacity:.5}
+h1{margin:0;font-weight:500;letter-spacing:-.05em}
+.hero h1{position:relative;font-size:clamp(52px,12vw,180px);line-height:1.02}
+.ln{display:block;overflow:hidden;padding-bottom:.06em}
+.ln>span{display:block;transform:translateY(110%);animation:up 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+.ln:nth-child(2)>span{animation-delay:.12s}
+@keyframes up{to{transform:none}}
+.meta{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-top:28px}
+.meta p{margin:0;max-width:380px;color:var(--mu)}
+.btn{display:inline-block;border:1px solid var(--fg);padding:11px 22px;margin:0 8px 8px 0;transition:.25s}
+.btn:hover{background:var(--fg);color:var(--bg)}
+.sec,.pg{padding:80px 28px}
+.pg{padding-top:120px;max-width:1200px;margin:0 auto}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--ln);padding-bottom:18px}
+.cats{display:flex;gap:22px;flex-wrap:wrap}
+.cats button{background:none;border:0;color:var(--mu);cursor:pointer;padding:0 0 3px;font:inherit;border-bottom:1px solid transparent}
+.cats button:hover{color:var(--fg)}.cats .on{color:var(--fg);border-color:var(--fg)}
+#q{background:none;border:0;border-bottom:1px solid var(--ln);color:var(--fg);padding:6px 0;width:200px;font:inherit;outline:none}
+#q:focus{border-color:var(--fg)}
+.rw{display:grid;grid-template-columns:56px 1fr 90px 170px 28px;align-items:center;gap:16px;padding:22px 12px;border-bottom:1px solid var(--ln);opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s,background .25s,color .25s,padding .25s}
+.rw.in{opacity:1;transform:none}
+.rw:hover{background:var(--fg);color:var(--bg);padding-left:24px}
+.rw b{font-weight:500;font-size:clamp(24px,4vw,44px);letter-spacing:-.03em;line-height:1.15}
+.rw small{display:block;color:var(--mu);font-size:14px}
+.rw:hover small{color:#555}
+.s{white-space:nowrap}
+.dt{display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid currentColor;margin-right:8px;vertical-align:1px}
+.d1{background:currentColor}.d2{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+@media(max-width:720px){.rw{grid-template-columns:30px 1fr 20px}.rw .c,.rw .s{display:none}.sec,.pg{padding-left:20px;padding-right:20px}.top,.hero{padding-left:20px;padding-right:20px}}
+.back{color:var(--mu)}
+.big{font-size:clamp(44px,10vw,140px);line-height:1.05;margin:20px 0 40px}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:20px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:20px 0}
+.gr p{margin:4px 0 0}
+.lb{color:var(--mu);display:block;margin:0 0 8px}
+.lead{font-size:clamp(20px,3vw,30px);line-height:1.4;max-width:760px;margin:40px 0 24px}
+.sp{display:flex;gap:28px;align-items:baseline;border-bottom:1px solid var(--ln);padding:22px 0}
+.sp .n{font-size:clamp(30px,5vw,56px);letter-spacing:-.04em;color:var(--mu);min-width:90px}
+.sp p{margin:0;font-size:clamp(17px,2vw,22px)}
+.blk{margin-top:56px}
+.pr{font-family:ui-monospace,Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;border:1px solid var(--ln);padding:20px;cursor:pointer;transition:.2s;font-size:15px}
+.pr:hover{border-color:var(--fg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:56px}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+ul{margin:0;padding-left:18px}
+.nx{display:flex;justify-content:space-between;gap:20px;margin-top:80px;border-top:1px solid var(--ln);padding-top:30px;flex-wrap:wrap}
+.nx a{font-size:clamp(26px,5vw,56px);letter-spacing:-.04em;line-height:1.1;transition:opacity .2s}.nx a:hover{opacity:.5}
+.tb{overflow-x:auto;margin-top:30px}
 table{border-collapse:collapse;width:100%;min-width:560px}
-th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
-th{color:var(--mu);font-weight:500;white-space:nowrap}
-th a{color:var(--c1)}
-.back{color:var(--mu);text-decoration:none;display:inline-block;margin-top:24px}
-footer{text-align:center;color:var(--mu);font-size:13px;padding:0 20px 36px}
+th,td{padding:16px 12px 16px 0;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:400;white-space:nowrap;width:110px}
+th.h{font-size:28px;letter-spacing:-.03em;color:var(--fg);width:auto}
+.sent{font-size:clamp(30px,6vw,76px);line-height:1.3}
+select{appearance:none;-webkit-appearance:none;background:none;border:0;border-bottom:2px solid var(--fg);color:inherit;font:inherit;letter-spacing:inherit;padding:0 .15em;cursor:pointer;border-radius:0}
+select option{background:#111;color:#ededed;font-size:16px;letter-spacing:0}
+.ft{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:30px 28px;border-top:1px solid var(--ln);color:var(--mu);font-size:13px}
 </style>
 </head>
 <body>
-<canvas id="bg"></canvas>
-<nav>
-  <a class="logo" href="#/">✦ AI Tools Hub</a>
-  <a class="l" href="#/">首页</a><a class="l" href="#/compare">对比</a><a class="l" href="#/pick">推荐</a>
-</nav>
+<header class="top"><a class="mk" href="#/">AI/HUB</a><nav><a class="l" href="#/">索引</a><a class="l" href="#/compare">对比</a><a class="l" href="#/pick">推荐</a></nav></header>
 <main id="app"></main>
-<footer>价格与地区可用性可能随时变化，请以各工具官网为准。</footer>
-
+<footer class="ft"><span>AI/HUB · 2026</span><span>价格与地区可用性可能变化，请以各工具官网为准</span></footer>
 <script>
 // ===== 数据区：新增工具只需复制一条并修改 =====
 // c 类别 | cn 中国大陆：1 可用 0 官方不开放 2 需自行确认 | f 有免费额度 | r 推荐排序(编辑主观) | st/pro 用 | 分隔
@@ -84,64 +101,63 @@ const T=[
 ];
 
 // ===== 页面逻辑 =====
-const $=s=>document.querySelector(s), A=$('#app');
-let cat='all', kw='', cmp=['deepseek','claude'], rot;
-const tag=t=>`<span class="tag ${CN[t.cn][0]}">${CN[t.cn][1]}</span>`;
-const card=(t,i,x='')=>`<a class="card" href="#/tool/${t.id}" style="animation-delay:${i*50}ms"><span class="tag">${C[t.c]}</span>${tag(t)}<h3>${t.n}</h3><div class="mu">${t.co}</div><p>${t.d}</p>${x}<span class="lk">查看教程 →</span></a>`;
+const $=s=>document.querySelector(s),A=$('#app'),pad=n=>String(n+1).padStart(2,'0');
+let cat='all',kw='',cmp=['deepseek','claude'],raf;
+const dot=t=>`<i class="dt d${t.cn}"></i>${CN[t.cn][1]}`;
 const lis=s=>s.split('|').map(x=>`<li>${x}</li>`).join('');
+const row=(t,x)=>`<a class="rw" href="#/tool/${t.id}"><span class="mono">${pad(T.indexOf(t))}</span><span><b>${t.n}</b><small>${x||t.d}</small></span><span class="mono c">${C[t.c]}</span><span class="mono s">${dot(t)}</span><span>→</span></a>`;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+const reveal=()=>document.querySelectorAll('.rw:not(.in)').forEach(e=>io.observe(e));
 
 function home(){
-  A.innerHTML=`<div class="w"><section class="hero"><p class="kick">AI TOOLS HUB · FOR ASIA</p>
-  <h1>探索 <span class="g" id="rot">AI 对话</span><br>的无限可能</h1>
-  <p class="s">精选 ${T.length} 款主流 AI 工具，附上手教程、横向对比与智能推荐</p>
-  <a class="b p" href="#/pick">帮我选工具</a><a class="b" href="#/compare">工具对比</a></section>
-  <input id="q" placeholder="搜索工具名称或功能…" value="${kw}"><div class="row" id="chips"></div><div class="grid" id="grid"></div></div>`;
-  const words=Object.values(C).map(v=>'AI '+v); let k=0;
-  rot=setInterval(()=>{k=(k+1)%words.length;const e=$('#rot');if(e)e.textContent=words[k]},2000);
+  A.innerHTML=`<section class="hero"><canvas id="dz"></canvas>
+  <h1><span class="ln"><span>AI 工具，</span></span><span class="ln"><span>一站索引。</span></span></h1>
+  <div class="meta"><p>精选 ${T.length} 款主流 AI 工具，附上手教程、横向对比与按需推荐，为亚洲用户整理。</p>
+  <div><a class="btn" href="#/pick">帮我选工具 →</a><a class="btn" href="#/compare">工具对比 →</a></div></div></section>
+  <section class="sec"><div class="bar"><div class="cats" id="cats"></div><input id="q" placeholder="搜索…" value="${kw}"></div><div id="ix"></div></section>`;
   $('#q').oninput=e=>{kw=e.target.value.trim().toLowerCase();list()};
-  list();
+  list(); raf=requestAnimationFrame(dither);
 }
 function list(){
-  $('#chips').innerHTML=[['all','全部'],...Object.entries(C)].map(([k,v])=>`<button class="chip ${cat===k?'on':''}" data-c="${k}">${v}</button>`).join('');
+  $('#cats').innerHTML=[['all','全部'],...Object.entries(C)].map(([k,v])=>`<button class="${cat===k?'on':''}" data-c="${k}">${v}</button>`).join('');
   const l=T.filter(t=>(cat==='all'||t.c===cat)&&(!kw||(t.n+t.co+t.d).toLowerCase().includes(kw)));
-  $('#grid').innerHTML=l.length?l.map((t,i)=>card(t,i)).join(''):'<p class="mu">没有找到相关工具</p>';
+  $('#ix').innerHTML=l.length?l.map(t=>row(t)).join(''):'<p class="mu" style="color:var(--mu);padding:30px 0">没有找到相关工具</p>';
+  reveal();
 }
 function tool(id){
-  const t=T.find(x=>x.id===id); if(!t)return home();
-  const rel=T.filter(x=>x.c===t.c&&x.id!==t.id);
-  A.innerHTML=`<div class="w"><a class="back" href="#/">← 返回首页</a>
-  <section class="hero" style="text-align:left;padding:30px 0 16px"><span class="tag">${C[t.c]}</span>${tag(t)}
-  <h1 style="font-size:clamp(30px,6vw,52px)"><span class="g">${t.n}</span></h1><p class="s">${t.co} · ${t.d}</p>
-  <a class="b p" style="margin-left:0" target="_blank" rel="noopener" href="${t.u}">前往官网 ↗</a><a class="b" href="#/compare">去对比</a></section>
-  <div class="box"><h2>价格</h2>${t.p}</div>
-  <div class="box"><h2>上手步骤</h2><ol>${lis(t.st)}</ol></div>
-  <div class="box"><h2>提示词示例（点击复制）</h2><div class="pr">${t.q}</div></div>
-  <div class="cols"><div class="box"><h2>优点</h2><ul>${lis(t.pro)}</ul></div><div class="box"><h2>注意</h2>${t.con}</div></div>
-  ${rel.length?`<h2>同类工具</h2><div class="grid">${rel.map((x,i)=>card(x,i)).join('')}</div>`:''}</div>`;
+  const i=T.findIndex(x=>x.id===id); if(i<0)return home();
+  const t=T[i],nx=T[(i+1)%T.length],pv=T[(i+T.length-1)%T.length];
+  A.innerHTML=`<section class="pg"><a class="mono back" href="#/">← 索引</a>
+  <h1 class="big">${t.n}</h1>
+  <div class="gr"><div><span class="lb">厂商</span>${t.co}</div><div><span class="lb">类别</span>${C[t.c]}</div><div><span class="lb">价格</span>${t.p}</div><div><span class="lb">中国大陆</span>${dot(t)}</div></div>
+  <p class="lead">${t.d}</p><a class="btn" target="_blank" rel="noopener" href="${t.u}">前往官网 ↗</a><a class="btn" href="#/compare">去对比 →</a>
+  <div class="blk"><span class="lb">上手步骤</span>${t.st.split('|').map((s,k)=>`<div class="sp"><span class="n">${pad(k)}</span><p>${s}</p></div>`).join('')}</div>
+  <div class="blk"><span class="lb">提示词示例 · 点击复制</span><div class="pr">${t.q}</div></div>
+  <div class="two"><div><span class="lb">优点</span><ul>${lis(t.pro)}</ul></div><div><span class="lb">注意</span>${t.con}</div></div>
+  <div class="nx"><a href="#/tool/${pv.id}">← ${pv.n}</a><a href="#/tool/${nx.id}">${nx.n} →</a></div></section>`;
 }
 function compare(){
   const sel=cmp.map(id=>T.find(x=>x.id===id)).filter(Boolean);
-  const rows=[['类别',t=>C[t.c]],['厂商',t=>t.co],['价格',t=>t.p],['免费额度',t=>t.f?'有':'无'],['中国大陆',t=>CN[t.cn][1]],['优点',t=>t.pro.split('|').join('<br>')],['注意',t=>t.con]];
-  A.innerHTML=`<div class="w"><section class="hero" style="padding:60px 0 10px"><h1><span class="g">工具对比</span></h1><p class="s">最多选 3 个工具，横向比较</p></section>
-  <div class="row">${T.map(t=>`<button class="chip ${cmp.includes(t.id)?'on':''}" data-m="${t.id}">${t.n}</button>`).join('')}</div>
-  <div class="tb box"><table><tr><th></th>${sel.map(t=>`<th><a href="#/tool/${t.id}">${t.n}</a></th>`).join('')}</tr>
-  ${rows.map(([k,f])=>`<tr><th>${k}</th>${sel.map(t=>`<td>${f(t)}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+  const rows=[['类别',t=>C[t.c]],['厂商',t=>t.co],['价格',t=>t.p],['免费额度',t=>t.f?'有':'无'],['中国大陆',t=>dot(t)],['优点',t=>t.pro.split('|').join('<br>')],['注意',t=>t.con]];
+  A.innerHTML=`<section class="pg"><h1 class="big" style="margin-bottom:24px">工具对比</h1><span class="lb">最多选 3 个</span>
+  <div class="cats">${T.map(t=>`<button class="${cmp.includes(t.id)?'on':''}" data-m="${t.id}">${t.n}</button>`).join('')}</div>
+  <div class="tb"><table><tr><th></th>${sel.map(t=>`<th class="h"><a href="#/tool/${t.id}">${t.n}</a></th>`).join('')}</tr>
+  ${rows.map(([k,f])=>`<tr><th class="mono">${k}</th>${sel.map(t=>`<td>${f(t)}</td>`).join('')}</tr>`).join('')}</table></div></section>`;
 }
 function pick(){
-  A.innerHTML=`<div class="w"><section class="hero" style="padding:60px 0 10px"><h1><span class="g">帮我选工具</span></h1><p class="s">回答三个问题，给你推荐合适的工具</p></section>
-  <div class="box row"><label>我想用来 <select id="pc">${Object.entries(C).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
-  <label>预算 <select id="pb"><option value="any">可以付费</option><option value="free">只用免费</option></select></label>
-  <label>网络 <select id="pn"><option value="any">不限</option><option value="cn">需大陆可直接使用</option></select></label></div>
-  <div class="grid" id="res"></div></div>`;
+  const o=(m,sel)=>Object.entries(m).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  A.innerHTML=`<section class="pg"><span class="lb">帮我选工具</span>
+  <h1 class="sent">我想找一款用于<select id="pc">${o(C)}</select>的工具，预算<select id="pb">${o({any:'可以付费',free:'只用免费'})}</select>，网络<select id="pn">${o({any:'不限',cn:'需大陆直接可用'})}</select>。</h1>
+  <div id="res" style="margin-top:50px;border-top:1px solid var(--ln)"></div></section>`;
   const go=()=>{const c=$('#pc').value,fr=$('#pb').value==='free',cn=$('#pn').value==='cn';
     const l=T.filter(t=>t.c===c&&(!fr||t.f)&&(!cn||t.cn===1)).sort((a,b)=>b.r-a.r);
-    $('#res').innerHTML=l.length?l.map((t,i)=>card(t,i,`<p class="mu">推荐理由：${t.pro.split('|')[0]}</p>`)).join(''):'<p class="mu">没有符合条件的工具，试试放宽条件</p>'};
+    $('#res').innerHTML=l.length?l.map(t=>row(t,'推荐理由：'+t.pro.split('|')[0])).join(''):'<p style="color:var(--mu);padding:30px 0">没有符合条件的工具，试试放宽条件</p>';reveal()};
   document.querySelectorAll('select').forEach(s=>s.onchange=go); go();
 }
 function route(){
-  clearInterval(rot); scrollTo(0,0);
+  cancelAnimationFrame(raf); scrollTo(0,0);
   const [,p,id]=(location.hash.slice(1)||'/').split('/');
-  document.querySelectorAll('nav .l').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+(p||'')));
+  document.querySelectorAll('.top .l').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+(p||'')));
   ({tool:()=>tool(id),compare,pick}[p]||home)();
 }
 document.addEventListener('click',e=>{
@@ -152,17 +168,22 @@ document.addEventListener('click',e=>{
 });
 addEventListener('hashchange',route);
 
-// ===== 动态背景：粒子网络 =====
-const cv=$('#bg'),x=cv.getContext('2d');let W,H,P=[];
-function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=Array.from({length:Math.min(70,W/18|0)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4}))}
-function fr(){
-  x.clearRect(0,0,W,H);
-  for(const p of P){p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;x.fillStyle='rgba(92,225,255,.7)';x.fillRect(p.x,p.y,2,2)}
-  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);
-    if(d<120){x.strokeStyle=`rgba(164,107,255,${.28*(1-d/120)})`;x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(P[j].x,P[j].y);x.stroke()}}
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(fr);
+// ===== 首页背景：抖动（dither）噪声场 =====
+const W=192,H=108,im=new ImageData(W,H),BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dither(ms){
+  const cv=$('#dz'); if(!cv)return;
+  if(cv.width!==W){cv.width=W;cv.height=H}
+  const t=ms*.0004,d=im.data;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let v=Math.sin(x*.045+t)+Math.sin(y*.06-t*1.3)+Math.sin((x+y)*.03+t*.7)+Math.sin(Math.hypot(x-W*.65,y-H*.4)*.07-t*2);
+    v=(v+4)/8; v*=v;
+    const i=(y*W+x)*4,on=v>(BY[(y&3)*4+(x&3)]+.5)/16?255:0;
+    d[i]=d[i+1]=d[i+2]=on; d[i+3]=on;
+  }
+  cv.getContext('2d').putImageData(im,0,0);
+  if(!still)raf=requestAnimationFrame(dither);
 }
-addEventListener('resize',rs); rs(); fr(); route();
+route();
 </script>
 </body>
 </html>
