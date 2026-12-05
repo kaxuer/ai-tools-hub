@@ -10,11 +10,7 @@
 
 1. 在 Cloudflare 创建 D1 数据库，并将生成的数据库 ID 填入 `wrangler.toml`。当前数据库名称为 `ai-tools-hub-db`。
 2. 运行 `npm run db:apply:local` 创建本地开发数据库表；部署前运行 `npm run db:apply:remote` 将 migration 应用到 Cloudflare D1。
-3. 部署 Worker 后，为 `ai-tools-hub` 设置以下运行时变量/Secrets：
-   - `BETTER_AUTH_URL`：线上站点根地址，例如 `https://ai.zezhi.work`
-   - `BETTER_AUTH_SECRET`：至少 32 字节的随机密钥，作为 Cloudflare Secret 添加
-   - `RESEND_API_KEY`：Resend API Key，作为 Cloudflare Secret 添加
-   - `EMAIL_FROM`：已在 Resend 验证域名下的发件地址，例如 `AI/HUB <no-reply@ai.zezhi.work>`
+3. 在 Cloudflare Worker 的 Production 环境中添加两个 Secrets：`BETTER_AUTH_SECRET`（至少 32 字节随机密钥）和 `RESEND_API_KEY`。非敏感变量 `BETTER_AUTH_URL` 与 `EMAIL_FROM` 已在 `wrangler.toml` 中配置，避免部署时和仪表板变量不同步。
 4. 可使用 `npm run deploy` 从本地部署；如果使用 Workers Builds 连接 GitHub，构建命令设为 `npm run build`，部署命令设为 `npx wrangler deploy`。
 
 本地开发时复制 `.dev.vars.example` 为 `.dev.vars` 并填入本地配置；不要提交 `.dev.vars` 或把密钥发到聊天中。Resend 必须先验证发件域名，否则注册验证邮件和密码重置邮件无法投递。D1 绑定名 `DB` 与 Worker 静态资源绑定 `ASSETS` 已在 `wrangler.toml` 配置。
