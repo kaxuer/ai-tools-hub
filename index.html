@@ -490,7 +490,9 @@ async function requestApi(url, options={}){
     throw error;
   }
   if(!response.ok){
-    const message=response.status>=500?'账号服务暂不可用，请检查服务配置后重试。':(data.message||data.error||'请求未完成，请检查输入后重试。');
+    console.warn('[API]',url,response.status,data.code||data.message||data.error||'');
+    const known={INVALID_ORIGIN:'请求来源不受信任，请通过 https://ai.zezhi.work 访问本站后重试。',AUTH_NOT_CONFIGURED:'账号服务尚未配置完成，请联系站点管理员。'};
+    const message=known[data.code]||(response.status===429?'操作太频繁，请稍后再试。':response.status>=500?'账号服务暂不可用，请检查服务配置后重试。':(data.message||data.error||'请求未完成，请检查输入后重试。'));
     const failure=new Error(message);
     failure.status=response.status;
     throw failure;

@@ -1,5 +1,18 @@
 import { betterAuth } from "better-auth";
 import { emailOTP } from "better-auth/plugins";
+import { waitUntil } from "cloudflare:workers";
+
+export const REQUIRED_CONFIG = ["DB", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET", "RESEND_API_KEY", "EMAIL_FROM"];
+
+export class AuthConfigError extends Error {
+  constructor(missing) {
+    super(`Missing authentication configuration: ${missing.join(", ")}`);
+    this.name = "AuthConfigError";
+    this.missing = missing;
+  }
+}
+
+export const missingConfig = env => REQUIRED_CONFIG.filter(key => !env[key]);
 
 function sendEmail(env, { email, otp, type }) {
   const purpose = {
@@ -21,20 +34,23 @@ function sendEmail(env, { email, otp, type }) {
       subject: purpose,
       text
     })
-  }).then(response => {
+  }).then(async response => {
     if (!response.ok) {
-      console.error("Email delivery failed with status", response.status);
+      // 只记录 Resend 返回的错误类型和说明（不含密钥），方便在 Cloudflare 日志里定位原因
+      let detail = "";
+      try {
+        const body = await response.json();
+        detail = [body.name, body.message].filter(Boolean).join(": ");
+      } catch {}
+      console.error("Resend rejected the email:", response.status, detail);
       throw new Error("Email delivery failed");
     }
   });
 }
 
 export function createAuth(env) {
-  const required = ["DB", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET", "RESEND_API_KEY", "EMAIL_FROM"];
-  const missing = required.filter(key => !env[key]);
-  if (missing.length) {
-    throw new Error(`Missing authentication configuration: ${missing.join(", ")}`);
-  }
+  const missing = missingConfig(env);
+  if (missing.length) throw new AuthConfigError(missing);
 
   const baseURL = new URL(env.BETTER_AUTH_URL).origin;
   return betterAuth({
@@ -64,6 +80,9 @@ export function createAuth(env) {
       }
     },
     advanced: {
+      // Cloudflare Workers 在返回响应后会终止未等待的任务；
+      // 交给 waitUntil，验证码邮件才不会被中途丢弃
+      backgroundTasks: { handler: waitUntil },
       ipAddress: {
         ipAddressHeaders: ["cf-connecting-ip"]
       }

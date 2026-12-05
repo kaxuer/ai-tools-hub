@@ -1,6 +1,8 @@
 import { onRequest as handleAuth } from "../functions/api/auth/[[path]].js";
 import * as account from "../functions/api/account.js";
 import * as progress from "../functions/api/progress.js";
+import * as health from "../functions/api/health.js";
+import { AuthConfigError } from "./auth.js";
 
 function methodNotAllowed(allowed) {
   return new Response("Method Not Allowed", {
@@ -15,26 +17,46 @@ function handleEndpoint(handlers, request, env) {
   return handler({ request, env });
 }
 
+async function route(request, env) {
+  const { pathname } = new URL(request.url);
+
+  if (pathname === "/api/auth" || pathname.startsWith("/api/auth/")) {
+    return handleAuth({ request, env });
+  }
+
+  if (pathname === "/api/health") {
+    return handleEndpoint(health, request, env);
+  }
+
+  if (pathname === "/api/account") {
+    return handleEndpoint(account, request, env);
+  }
+
+  if (pathname === "/api/progress") {
+    return handleEndpoint(progress, request, env);
+  }
+
+  if (pathname === "/api" || pathname.startsWith("/api/")) {
+    return Response.json({ error: "Not found" }, { status: 404 });
+  }
+
+  return env.ASSETS.fetch(request);
+}
+
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
-
-    if (pathname === "/api/auth" || pathname.startsWith("/api/auth/")) {
-      return handleAuth({ request, env });
+    try {
+      return await route(request, env);
+    } catch (error) {
+      // 缺少 Secrets/绑定时返回明确的 JSON，而不是让 Cloudflare 显示一个无法识别的 500 页面
+      if (error instanceof AuthConfigError) {
+        console.error(error.message);
+        return Response.json(
+          { code: "AUTH_NOT_CONFIGURED", missing: error.missing },
+          { status: 503, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+      throw error;
     }
-
-    if (pathname === "/api/account") {
-      return handleEndpoint(account, request, env);
-    }
-
-    if (pathname === "/api/progress") {
-      return handleEndpoint(progress, request, env);
-    }
-
-    if (pathname === "/api" || pathname.startsWith("/api/")) {
-      return Response.json({ error: "Not found" }, { status: 404 });
-    }
-
-    return env.ASSETS.fetch(request);
   }
 };
