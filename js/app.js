@@ -1,6 +1,7 @@
 // ===== 页面逻辑 =====
 const $=s=>document.querySelector(s),A=$('#app'),pad=n=>String(n+1).padStart(2,'0');
 let cat='all',kw='',cmp=['deepseek','claude'],raf;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dot=t=>`<i class="dt d${t.cn}"></i>${CN[t.cn][1]}`;
 const lis=s=>s.split('|').map(x=>`<li>${x}</li>`).join('');
 const row=(t,x)=>`<a class="rw" href="#/tool/${t.id}"><span class="mono">${pad(T.indexOf(t))}</span><span><b>${t.n}</b><small>${x||t.d}</small></span><span class="mono c">${C[t.c]}</span><span class="mono s">${dot(t)}</span><span>→</span></a>`;
@@ -30,7 +31,7 @@ function home(){
     <a class="tutorial-card" href="#/tutorial/creator"><span class="eyebrow">CREATOR WORKFLOW · 单条视频试跑</span><h3>我是抖音创作者，怎么让 AI 帮我剪视频？</h3><p>从挑选工具、注册安装、准备素材，到 AI 辅助剪辑、人工审核和发布，按步骤跑通第一条视频。</p><span class="tag">打开完整教程 →</span></a>
   </section>
   <section class="sec" id="tools"><div class="intro"><div><span class="eyebrow">THE TOOL DIRECTORY</span><h2>找到适合你的工具</h2></div><a class="l" href="#/pick">不知道选什么？帮我推荐 →</a></div>
-  <div class="bar"><div class="cats" id="cats"></div><input id="q" aria-label="搜索 AI 工具" placeholder="搜索工具、厂商或用途…" value="${kw}"></div><div id="ix"></div></section>
+  <div class="bar"><div class="cats" id="cats"></div><input id="q" aria-label="搜索 AI 工具" placeholder="搜索工具、厂商或用途…" value="${esc(kw)}"></div><div id="ix"></div></section>
   <section class="band"><div><span class="eyebrow">LEARN WITH AI/HUB</span><h2>不只是收藏工具，<br>更要学会用它。</h2><p>以场景为线索，逐步建立提示词、工作流和判断结果的能力。高级内容围绕官方工具与合规使用方式设计。</p></div><a class="btn" href="#/tutorials">浏览场景教程 →</a></section>`;
   $('#q').oninput=e=>{kw=e.target.value.trim().toLowerCase();list()};
   list(); raf=requestAnimationFrame(dither);
@@ -61,6 +62,7 @@ function tutorials(){
   <p class="lead">教程以具体任务为单位，涵盖如何判断需求、选择工具、注册安装、完成操作、检查结果和建立可复用流程。</p>
   <div class="guide-box"><strong>按职业开始</strong>查看文秘、程序员和外贸工作者的工具组合与日常工作流。<a href="#/careers">打开职业指南 →</a></div>
   <div class="tutorial-grid">
+    <a class="tutorial-card" href="/tutorials/deepseek"><span class="eyebrow">工具详解 · 新手 + 进阶</span><h3>DeepSeek 完整上手指南</h3><p>三个开关怎么用、提示词怎么写，进阶讲如何通过 API 接入客户端、编辑器和翻译插件。</p><span class="tag">约 12 分钟 · 含练习与自测 →</span></a>
     <a class="tutorial-card" href="#/tutorial/creator"><span class="eyebrow">短视频创作 · 抖音</span><h3>从原始素材到发布</h3><p>为每天制作短视频的创作者，完整走一遍 AI 辅助剪辑流程，并说明发布自动化的适用边界。</p><span class="tag">单条视频试跑 · 含检查清单 →</span></a>
   </div>
   <div class="notice">教程会随工具版本和平台规则变化而更新。开始前请先核实所在地区可用性、官方功能说明、素材授权和隐私条款。</div>
@@ -190,7 +192,7 @@ function tool(id){
   A.innerHTML=`<section class="pg"><a class="mono back" href="#/">← 索引</a>
   <h1 class="big">${t.n}</h1>
   <div class="gr"><div><span class="lb">厂商</span>${t.co}</div><div><span class="lb">类别</span>${C[t.c]}</div><div><span class="lb">价格</span>${t.p}</div><div><span class="lb">中国大陆</span>${dot(t)}</div></div>
-  <p class="lead">${t.d}</p><a class="btn" target="_blank" rel="noopener" href="${t.u}">前往官网 ↗</a><a class="btn" href="#/compare">去对比 →</a>
+  <p class="lead">${t.d}</p><a class="btn" target="_blank" rel="noopener" href="${t.u}">前往官网 ↗</a><a class="btn" href="#/compare">去对比 →</a>${GUIDES[t.id]?`<a class="btn" href="${GUIDES[t.id]}">详细教程 →</a>`:''}
   <div class="blk"><span class="lb">上手步骤</span>${t.st.split('|').map((s,k)=>`<div class="sp"><span class="n">${pad(k)}</span><p>${s}</p></div>`).join('')}</div>
   <div class="blk"><span class="lb">提示词示例 · 点击复制</span><div class="pr">${t.q}</div></div>
   <div class="two"><div><span class="lb">优点</span><ul>${lis(t.pro)}</ul></div><div><span class="lb">注意</span>${t.con}</div></div>
