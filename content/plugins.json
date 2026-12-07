@@ -1,0 +1,222 @@
+{
+  "chatgpt": {
+    "note": "ChatGPT 使用 Connected Apps（连接应用）目录，而不是旧式插件商店。官方说明明确提示，可用应用会因方案、地区、工作区、角色和界面而异；先在账号目录确认是否可连接。",
+    "source": {
+      "label": "ChatGPT Connected Apps 官方说明",
+      "url": "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt"
+    },
+    "free": [
+      {"name": "Google Drive", "kind": "官方连接应用", "purpose": "查找并总结云端文档；连接前检查文件权限和共享范围。", "url": "https://drive.google.com/"},
+      {"name": "Slack", "kind": "官方连接应用", "purpose": "检索工作区讨论，整理项目背景和待办；只连接获准的工作区。", "url": "https://slack.com/"},
+      {"name": "GitHub", "kind": "官方连接应用", "purpose": "查找仓库、问题或代码上下文，便于做项目问答；敏感仓库需确认组织策略。", "url": "https://github.com/"}
+    ],
+    "paid": [
+      {"name": "Canva", "kind": "官方目录应用（若账号可见）", "purpose": "把对话里的文案和创意继续制作成演示、社交图片等视觉内容。", "url": "https://www.canva.com/"},
+      {"name": "Figma", "kind": "官方目录应用（若账号可见）", "purpose": "把产品讨论衔接到界面草图和设计协作；连接前审查团队文件权限。", "url": "https://www.figma.com/"}
+    ]
+  },
+  "claude": {
+    "note": "Claude 的连接器和 MCP 支持会随产品入口、方案、地区和工作区设置变化。下面是常见工作连接方向；请在 Claude 的连接器目录核对当前实际可用项及授权范围。",
+    "source": {
+      "label": "Claude integrations",
+      "url": "https://claude.com/integrations"
+    },
+    "free": [
+      {"name": "Google Drive", "kind": "连接器（以账号目录为准）", "purpose": "在授权范围内检索和总结文档，适合读资料、找项目说明。", "url": "https://drive.google.com/"},
+      {"name": "Slack", "kind": "连接器（以账号目录为准）", "purpose": "搜索频道讨论并提取决策和行动项；不要连接无关的私人频道。", "url": "https://slack.com/"},
+      {"name": "GitHub", "kind": "连接器（以账号目录为准）", "purpose": "为代码问答提供仓库和 issue 上下文；不要让模型替代代码审查。", "url": "https://github.com/"}
+    ],
+    "paid": [
+      {"name": "Linear", "kind": "连接器（若方案提供）", "purpose": "汇总 issue、项目状态和待办，帮助把讨论转成可跟踪任务。", "url": "https://linear.app/"},
+      {"name": "Notion", "kind": "连接器（若方案提供）", "purpose": "查询团队知识库并整理项目笔记；先检查页面权限和共享范围。", "url": "https://www.notion.so/"}
+    ]
+  },
+  "gemini": {
+    "note": "Gemini 将此类功能称为 Connected Apps（已连接应用）。Google 官方说明，可用应用会因 Gemini 入口、设备、国家/地区和账号类型变化；免费或订阅账号都应以自身目录为准。",
+    "source": {
+      "label": "Google Gemini Connected Apps 官方说明",
+      "url": "https://support.google.com/gemini/answer/13695044?hl=zh-Hans"
+    },
+    "free": [
+      {"name": "Gmail", "kind": "官方连接应用", "purpose": "查找和归纳邮件内容、提取需要跟进的信息；发送前人工核对收件人和正文。", "url": "https://mail.google.com/"},
+      {"name": "Google Drive", "kind": "官方连接应用", "purpose": "查找个人云端文件并整理资料；连接前确认共享权限。", "url": "https://drive.google.com/"},
+      {"name": "Google Calendar", "kind": "官方连接应用", "purpose": "查日程或辅助安排时间；创建、修改事件时确认日期和参与者。", "url": "https://calendar.google.com/"}
+    ],
+    "paid": [
+      {"name": "Google Workspace 应用", "kind": "工作/学校账号连接", "purpose": "在管理员允许的范围内处理 Gmail、Drive 或 Calendar 工作资料；先核实组织的数据政策。", "url": "https://workspace.google.com/"},
+      {"name": "YouTube", "kind": "官方连接应用（若账号可见）", "purpose": "围绕视频内容做查找和摘要，适合学习资料整理；重要信息回到原视频核对。", "url": "https://www.youtube.com/"}
+    ]
+  },
+  "deepseek": {
+    "note": "目前未找到可稳定确认的 DeepSeek 网页端官方插件商店。以下是可与 DeepSeek 工作流搭配的独立工具，不是 DeepSeek 原生插件；使用 API 的客户端通常还需单独配置并按 API 规则计费。",
+    "free": [
+      {"name": "Zotero", "kind": "独立搭配工具", "purpose": "管理论文、网页来源和引用；把公开资料交给 DeepSeek 总结后，仍用原始文献核对。", "url": "https://www.zotero.org/"},
+      {"name": "Obsidian", "kind": "独立搭配工具", "purpose": "在本地整理提示词、摘要和学习笔记；粘贴前移除敏感信息。", "url": "https://obsidian.md/"},
+      {"name": "沉浸式翻译", "kind": "浏览器扩展（第三方）", "purpose": "辅助阅读外文网页；翻译结果用于理解，不替代原文核实。", "url": "https://immersivetranslate.com/"}
+    ],
+    "paid": [
+      {"name": "Cherry Studio", "kind": "第三方客户端", "purpose": "在桌面集中管理多个模型；接 DeepSeek API 时需自行保管密钥并承担 API 用量费用。", "url": "https://cherry-ai.com/"},
+      {"name": "Continue", "kind": "编辑器扩展（第三方）", "purpose": "将兼容模型用于代码问答或补全；需自行配置模型服务，生成代码必须审查和测试。", "url": "https://www.continue.dev/"}
+    ]
+  },
+  "kimi": {
+    "note": "目前未找到可稳定确认的 Kimi 网页端官方插件商店。以下是文档阅读和知识整理的独立搭配工具，不是 Kimi 原生插件；Kimi 是否能直接连接外部应用以账号内实际功能为准。",
+    "free": [
+      {"name": "Zotero", "kind": "独立搭配工具", "purpose": "整理论文和资料来源，再让 Kimi 基于选定材料做摘要或比较。", "url": "https://www.zotero.org/"},
+      {"name": "Obsidian", "kind": "独立搭配工具", "purpose": "保存长文档摘要、项目知识和提示词；敏感材料尽量留在本地。", "url": "https://obsidian.md/"},
+      {"name": "XMind", "kind": "独立搭配工具", "purpose": "把 Kimi 生成的提纲整理成思维导图，便于复习和汇报。", "url": "https://xmind.com/"}
+    ],
+    "paid": [
+      {"name": "Notion", "kind": "独立知识库", "purpose": "把已核实的摘要整理为团队知识库；付费权限和 AI 功能由 Notion 单独计费。", "url": "https://www.notion.so/"},
+      {"name": "Readwise Reader", "kind": "独立阅读工具", "purpose": "集中保存文章和标注，再将获准分享的摘录交给 Kimi 整理；订阅规则以官方页面为准。", "url": "https://readwise.io/read"}
+    ]
+  },
+  "doubao": {
+    "note": "目前未找到稳定公开、可按免费/付费账号区分的豆包原生插件目录。以下是可配合写作、协作和短视频制作的工具；它们不是豆包内安装的插件，功能和价格由各自服务商决定。",
+    "free": [
+      {"name": "飞书文档", "kind": "独立搭配工具", "purpose": "整理豆包生成的会议提纲、文案和团队反馈；分享前检查文档权限。", "url": "https://www.feishu.cn/product/docs"},
+      {"name": "剪映", "kind": "独立搭配工具", "purpose": "将豆包整理的脚本和字幕草稿用于短视频剪辑，最终逐句校对字幕。", "url": "https://www.capcut.cn/"},
+      {"name": "Canva", "kind": "独立搭配工具", "purpose": "把豆包生成的标题和文案做成海报或演示初稿；核对模板和素材授权。", "url": "https://www.canva.com/"}
+    ],
+    "paid": [
+      {"name": "Canva Pro", "kind": "独立搭配工具", "purpose": "适合需要品牌素材、团队协作和更多设计资源的持续创作；订阅另计。", "url": "https://www.canva.com/pro/"},
+      {"name": "Adobe Express Premium", "kind": "独立搭配工具", "purpose": "把豆包产出的文案继续制作成品牌化社交内容；检查素材和商用授权。", "url": "https://www.adobe.com/express/"}
+    ]
+  },
+  "jianying": {
+    "note": "剪映是剪辑应用，不是提供通用插件商店的 AI 助手。下面按剪辑工作流推荐独立搭配工具；它们不是剪映插件，需分别安装或使用。",
+    "free": [
+      {"name": "Audacity", "kind": "独立搭配工具", "purpose": "处理旁白音量、裁剪和基础降噪，再导入剪映；保留原始音频备份。", "url": "https://www.audacityteam.org/"},
+      {"name": "Subtitle Edit", "kind": "独立搭配工具", "purpose": "检查或整理字幕文件；导入前确认剪映当前版本支持的格式。", "url": "https://www.nikse.dk/subtitleedit"},
+      {"name": "Canva", "kind": "独立搭配工具", "purpose": "制作封面、标题卡和简单图形，再作为素材导入剪映。", "url": "https://www.canva.com/"}
+    ],
+    "paid": [
+      {"name": "Adobe Premiere Pro", "kind": "独立专业剪辑工具", "purpose": "需要更复杂的多轨剪辑、色彩和后期协作时使用；与剪映是替代/互补工作流，不是插件。", "url": "https://www.adobe.com/products/premiere.html"},
+      {"name": "Epidemic Sound", "kind": "独立音频素材服务", "purpose": "为视频寻找授权音乐和音效；使用前核对订阅期间、平台和商业用途条款。", "url": "https://www.epidemicsound.com/"}
+    ]
+  },
+  "cursor": {
+    "note": "Cursor 本身是 AI 编辑器；推荐的是编辑器扩展，不是 Cursor 专属 AI 插件。扩展与 AI 账户是两套产品，安装前核对扩展来源和项目兼容性。",
+    "source": {
+      "label": "Cursor 官方网站",
+      "url": "https://cursor.com/"
+    },
+    "free": [
+      {"name": "Prettier", "kind": "编辑器扩展", "purpose": "统一代码格式，减少格式差异；按项目配置运行，不要覆盖团队规则。", "url": "https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode"},
+      {"name": "ESLint", "kind": "编辑器扩展", "purpose": "在编辑器中提示 JavaScript/TypeScript 规则问题；遵守仓库已有配置。", "url": "https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint"},
+      {"name": "GitLens", "kind": "编辑器扩展", "purpose": "查看代码历史和 blame 信息，帮助理解修改背景；扩展的高级功能可能另收费。", "url": "https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens"}
+    ],
+    "paid": [
+      {"name": "Snyk Security", "kind": "安全扩展/服务", "purpose": "辅助发现依赖或代码风险；结果需由开发者确认，计划和扫描额度另行核对。", "url": "https://marketplace.visualstudio.com/items?itemName=snyk-security.snyk-vulnerability-scanner"},
+      {"name": "SonarQube for IDE", "kind": "代码质量扩展", "purpose": "在编辑器里提示代码质量和常见缺陷；团队版分析能力及授权以 Sonar 官方方案为准。", "url": "https://marketplace.visualstudio.com/items?itemName=SonarSource.sonarlint-vscode"}
+    ]
+  },
+  "copilot": {
+    "note": "GitHub Copilot 可集成到多个编辑器，但不是所有编辑器扩展都属于 Copilot 插件。下面推荐的是配合代码助手使用的 IDE 扩展；Copilot 计划和扩展自身许可分别核对。",
+    "source": {
+      "label": "GitHub Copilot 官方入口",
+      "url": "https://github.com/features/copilot"
+    },
+    "free": [
+      {"name": "GitHub Pull Requests", "kind": "VS Code 扩展", "purpose": "在编辑器查看 issue 和 pull request，减少切换窗口；具体功能以当前扩展说明为准。", "url": "https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-pull-request-github"},
+      {"name": "Prettier", "kind": "编辑器扩展", "purpose": "自动格式化生成或修改的代码，避免风格不一致。", "url": "https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode"},
+      {"name": "Error Lens", "kind": "编辑器扩展", "purpose": "把诊断信息显示在代码附近，快速发现 Copilot 生成代码的编译或 lint 问题。", "url": "https://marketplace.visualstudio.com/items?itemName=usernamehw.errorlens"}
+    ],
+    "paid": [
+      {"name": "GitLens Pro", "kind": "编辑器扩展（含付费功能）", "purpose": "团队需要时查看进阶 Git 历史和协作信息；免费功能与付费范围以扩展页面为准。", "url": "https://www.gitkraken.com/gitlens"},
+      {"name": "Snyk Security", "kind": "安全扩展/服务", "purpose": "辅助发现依赖和代码风险；付费扫描能力、仓库范围和数据政策需单独确认。", "url": "https://marketplace.visualstudio.com/items?itemName=snyk-security.snyk-vulnerability-scanner"}
+    ]
+  },
+  "midjourney": {
+    "note": "目前未找到 Midjourney 官方通用插件商店。以下是图像生成后的编辑和排版搭配工具，不是 Midjourney 内安装的插件；请确认素材授权和商用范围。",
+    "free": [
+      {"name": "Photopea", "kind": "独立图像编辑器", "purpose": "在浏览器中裁切、合成和添加文字，适合轻量后期。", "url": "https://www.photopea.com/"},
+      {"name": "Krita", "kind": "独立绘画软件", "purpose": "绘制、修补和分层编辑图像；适合手动完善生成图。", "url": "https://krita.org/"},
+      {"name": "Canva", "kind": "独立设计工具", "purpose": "把生成图排成社交媒体海报或演示页面；检查模板和素材许可。", "url": "https://www.canva.com/"}
+    ],
+    "paid": [
+      {"name": "Adobe Photoshop", "kind": "独立图像编辑器", "purpose": "进行精细修图、图层合成和版面处理；生成式功能与订阅额度以 Adobe 方案为准。", "url": "https://www.adobe.com/products/photoshop.html"},
+      {"name": "Topaz Photo", "kind": "独立图像增强工具", "purpose": "为需要放大或降噪的成图做后期；先用样张检查细节是否被错误重建。", "url": "https://www.topazlabs.com/topaz-photo"}
+    ]
+  },
+  "jimeng": {
+    "note": "目前未找到即梦 AI 的公开通用插件商店。下面是生成图片后的排版、修图和绘画搭配工具，不是即梦原生插件；即梦内置能力和权益以账号界面为准。",
+    "free": [
+      {"name": "Photopea", "kind": "独立图像编辑器", "purpose": "裁切、合成和添加准确文字，弥补生成图中文字不稳定的问题。", "url": "https://www.photopea.com/"},
+      {"name": "Krita", "kind": "独立绘画软件", "purpose": "用图层和画笔手动修整局部、补充插画细节。", "url": "https://krita.org/"},
+      {"name": "Canva", "kind": "独立设计工具", "purpose": "将图片和经核实的文案制作成封面、海报或演示初稿。", "url": "https://www.canva.com/"}
+    ],
+    "paid": [
+      {"name": "Adobe Photoshop", "kind": "独立图像编辑器", "purpose": "精细修图、图层合成和专业输出；订阅与生成式额度另计。", "url": "https://www.adobe.com/products/photoshop.html"},
+      {"name": "Adobe Express Premium", "kind": "独立设计工具", "purpose": "快速制作品牌化社交内容和多尺寸版本；商用素材许可按 Adobe 条款确认。", "url": "https://www.adobe.com/express/"}
+    ]
+  },
+  "kling": {
+    "note": "目前未找到可稳定确认的可灵 AI 原生插件市场。以下是生成短片后的剪辑、音频处理和配乐搭配，不是可灵内插件；另行确认素材授权和平台发布规则。",
+    "free": [
+      {"name": "剪映", "kind": "独立剪辑工具", "purpose": "拼接生成片段、校对字幕和导出短视频；自动字幕仍需人工检查。", "url": "https://www.capcut.cn/"},
+      {"name": "DaVinci Resolve", "kind": "独立剪辑工具", "purpose": "免费版可做多轨剪辑、基础调色和音频整理；硬件要求较高。", "url": "https://www.blackmagicdesign.com/products/davinciresolve"},
+      {"name": "Audacity", "kind": "独立音频工具", "purpose": "编辑旁白、裁剪音频和调整音量；保留原始录音。", "url": "https://www.audacityteam.org/"}
+    ],
+    "paid": [
+      {"name": "Adobe Premiere Pro", "kind": "独立剪辑工具", "purpose": "用于复杂剪辑、字幕和团队后期；与可灵是前后期搭配，不是插件。", "url": "https://www.adobe.com/products/premiere.html"},
+      {"name": "Epidemic Sound", "kind": "独立音频素材服务", "purpose": "寻找适合短片的授权音乐和音效；核对订阅、频道和商业使用范围。", "url": "https://www.epidemicsound.com/"}
+    ]
+  },
+  "runway": {
+    "note": "Runway 的创作能力主要在产品内提供；未找到可稳定确认、适用于所有账号的通用插件市场。下面是生成视频后的剪辑和素材搭配，不是 Runway 原生插件。",
+    "free": [
+      {"name": "DaVinci Resolve", "kind": "独立剪辑工具", "purpose": "剪辑多个生成片段、做基础调色和混音；免费版能力以官方说明为准。", "url": "https://www.blackmagicdesign.com/products/davinciresolve"},
+      {"name": "Audacity", "kind": "独立音频工具", "purpose": "清理旁白、调整音量并导出音轨，适合轻量配音处理。", "url": "https://www.audacityteam.org/"},
+      {"name": "Canva", "kind": "独立设计工具", "purpose": "制作片头卡、字幕版式和封面；检查模板与素材许可。", "url": "https://www.canva.com/"}
+    ],
+    "paid": [
+      {"name": "Adobe Premiere Pro", "kind": "独立剪辑工具", "purpose": "用于更复杂的视频剪辑、调色和交付；服务单独订阅。", "url": "https://www.adobe.com/products/premiere.html"},
+      {"name": "Artlist", "kind": "独立素材服务", "purpose": "查找音乐、音效和视频素材；购买前核对适用平台、客户项目和授权期限。", "url": "https://artlist.io/"}
+    ]
+  },
+  "perplexity": {
+    "note": "Perplexity 的核心是搜索与研究体验；可用连接器或浏览器功能会因方案和地区变化。下面提供资料管理搭配，不把第三方工具误称为 Perplexity 原生插件。",
+    "source": {
+      "label": "Perplexity 官方产品与平台页面",
+      "url": "https://www.perplexity.ai/platforms"
+    },
+    "free": [
+      {"name": "Zotero", "kind": "独立资料管理工具", "purpose": "保存论文和网页引用，便于把搜索答案追溯到原始来源。", "url": "https://www.zotero.org/"},
+      {"name": "Obsidian", "kind": "独立笔记工具", "purpose": "整理搜索主题、来源链接和研究结论；将事实与 AI 摘要分开记录。", "url": "https://obsidian.md/"},
+      {"name": "SingleFile", "kind": "浏览器扩展", "purpose": "把网页保存为便于归档的单文件，供后续人工复核引用上下文。", "url": "https://singlefilez.com/"}
+    ],
+    "paid": [
+      {"name": "Elicit", "kind": "独立研究工具", "purpose": "辅助筛选和比较学术论文；关键结论仍要读论文原文及研究局限。", "url": "https://elicit.com/"},
+      {"name": "Readwise Reader", "kind": "独立阅读工具", "purpose": "集中保存文章和高亮，建立长期研究阅读库；订阅规则以官方页面为准。", "url": "https://readwise.io/read"}
+    ]
+  },
+  "metaso": {
+    "note": "目前未找到秘塔 AI 搜索的公开通用插件商店。以下是搜索之后用于保存、管理和核对资料的独立搭配工具，不是秘塔原生插件。",
+    "free": [
+      {"name": "Zotero", "kind": "独立资料管理工具", "purpose": "保存论文、网页和引文，方便回到原始材料核实搜索结论。", "url": "https://www.zotero.org/"},
+      {"name": "Obsidian", "kind": "独立笔记工具", "purpose": "在本地建立主题笔记，记录搜索关键词、来源和待核实问题。", "url": "https://obsidian.md/"},
+      {"name": "Google Scholar", "kind": "独立学术搜索工具", "purpose": "补充查找论文与引用信息；是否能获取全文由出版方决定。", "url": "https://scholar.google.com/"}
+    ],
+    "paid": [
+      {"name": "Elicit", "kind": "独立研究工具", "purpose": "帮助筛选论文和提取研究信息；重要结论必须回到论文原文。", "url": "https://elicit.com/"},
+      {"name": "Readwise Reader", "kind": "独立阅读工具", "purpose": "归档网页、论文和高亮，适合持续性调研；订阅和导入限制以官方说明为准。", "url": "https://readwise.io/read"}
+    ]
+  },
+  "deepl": {
+    "note": "DeepL 有官方浏览器扩展和工作区集成。免费账户可以先看所用浏览器的扩展；Microsoft 365 和 Google Workspace 的可用功能、授权和价格要按服务计划核实。",
+    "source": {
+      "label": "DeepL 官方集成目录",
+      "url": "https://www.deepl.com/en/integrations"
+    },
+    "free": [
+      {"name": "DeepL for Chrome", "kind": "官方浏览器扩展", "purpose": "在网页阅读和输入时快速翻译选中文本；使用前检查扩展权限。", "url": "https://www.deepl.com/en/chrome-extension"},
+      {"name": "DeepL for Edge", "kind": "官方浏览器扩展", "purpose": "在 Edge 浏览网页时调用翻译；避免对含敏感资料的页面直接使用。", "url": "https://www.deepl.com/en/edge-extension"},
+      {"name": "DeepL for Firefox", "kind": "官方浏览器扩展", "purpose": "在 Firefox 中辅助翻译网页内容；核对术语和重要句子的原意。", "url": "https://www.deepl.com/en/firefox-extension"}
+    ],
+    "paid": [
+      {"name": "DeepL for Microsoft 365", "kind": "官方工作区集成", "purpose": "在 Microsoft 365 工作流中翻译内容；确认组织管理员许可和数据处理设置。", "url": "https://www.deepl.com/en/microsoft-365"},
+      {"name": "DeepL for Google Workspace", "kind": "官方工作区集成", "purpose": "在 Google Workspace 协作中辅助翻译；核对管理员授权和工作区方案。", "url": "https://www.deepl.com/en/google-workspace"}
+    ]
+  }
+}

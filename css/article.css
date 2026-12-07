@@ -40,3 +40,13 @@ code{background:#e9ede5;padding:1px 6px;border-radius:5px;font-size:.9em}
 article .guide-box{margin:16px 0;padding:14px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--ln);border-left:4px solid var(--accent);font-size:15px;line-height:1.8}
 article .guide-box strong{margin-right:6px}
 article a{text-decoration:underline;text-underline-offset:3px}
+.plugin-recommendations>p{color:var(--mu)}
+.plugin-group{margin:28px 0}
+.plugin-group h3{font-size:20px;margin:0 0 12px}
+.plugin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plugin-card{display:block;padding:16px;border:1px solid var(--ln);border-radius:12px;background:var(--panel);text-decoration:none!important}
+.plugin-card>span{display:inline-block;margin-bottom:8px;font-size:11px;color:var(--mu)}
+.plugin-card strong{display:block;font-size:16px}
+.plugin-card p{margin:8px 0 0;font-size:14px;line-height:1.7;color:var(--mu)}
+.plugin-card:hover{border-color:var(--accent)}
+@media(max-width:860px){.plugin-grid{grid-template-columns:1fr}}

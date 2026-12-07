@@ -12,5 +12,5 @@
    >do 练习内容          带勾选框的动手练习（勾选状态保存在访客本机）
    >ck 自测项           自测清单
 4. 在 js/data.js 的 GUIDES 里加一项，例如 kimi:'/tutorials/kimi'；工具页和「场景教程」入口会自动显示该教程
-5. 不需要再手动修改 js/app.js 的教程入口卡片
-6. Push 到 GitHub，Cloudflare 自动构建，教程页和 sitemap.xml 会自动生成
+5. 如需补充该工具的插件与搭配建议，在 content/plugins.json 添加同 ID 条目：free 恰好 3 项、paid 恰好 2 项；没有原生插件生态时，明确标注为独立搭配工具
+6. 不需要再手动修改 js/app.js 的教程入口卡片。Push 到 GitHub 后，Cloudflare 自动构建教程页和 sitemap.xml

@@ -73,9 +73,37 @@ function render(src) {
   return { html: out.join("\n"), toc };
 }
 
+function renderRecommendations(data, name) {
+  if (!data) throw new Error(`${name}: 缺少插件推荐数据`);
+  for (const [group, count] of [["free", 3], ["paid", 2]]) {
+    if (!Array.isArray(data[group]) || data[group].length !== count) {
+      throw new Error(`${name}: ${group} 推荐必须恰好有 ${count} 项`);
+    }
+  }
+  const link = ({ label, url }) => {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") throw new Error(`${name}: 推荐来源必须使用 HTTPS`);
+    return `<a href="${esc(parsed.href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  };
+  const card = item => {
+    const parsed = new URL(item.url);
+    if (parsed.protocol !== "https:") throw new Error(`${name}: 插件链接必须使用 HTTPS`);
+    return `<a class="plugin-card" href="${esc(parsed.href)}" target="_blank" rel="noopener"><span>${esc(item.kind)}</span><strong>${esc(item.name)}</strong><p>${esc(item.purpose)}</p></a>`;
+  };
+  const group = (title, items) => `<div class="plugin-group"><h3>${title}</h3><div class="plugin-grid">${items.map(card).join("")}</div></div>`;
+  return `<section id="s-plugin" class="plugin-recommendations">
+<h2>插件与实用搭配</h2>
+<p>${esc(data.note)}</p>
+${group("免费版优先推荐", data.free)}
+${group("付费版优先推荐", data.paid)}
+<div class="guide-box"><strong>使用说明</strong>“免费版 / 付费版”按 AI 工具账户方案分组，不代表第三方服务免费或包含在 AI 订阅中。没有官方插件生态时，卡片会标为独立搭配工具；实际可用性、权限和价格请以服务商当前说明为准。${data.source ? ` 官方依据：${link(data.source)}。` : ""}</div>
+</section>`;
+}
+
 const files = (await readdir("content/tutorials").catch(() => [])).filter(f => f.endsWith(".md")).sort();
 const pages = [];
 for (const f of files) pages.push({ slug: f.slice(0, -3), ...parse(await readFile(`content/tutorials/${f}`, "utf8"), f) });
+const pluginRecommendations = JSON.parse(await readFile("content/plugins.json", "utf8"));
 
 if (pages.length) {
   await mkdir("dist/tutorials", { recursive: true });
@@ -85,6 +113,8 @@ if (pages.length) {
   const assets = ["css/style.css", "css/article.css", "js/article.js"];
   for (const p of pages) {
     const { meta } = p, { html, toc } = render(p.body), url = `${SITE}/tutorials/${p.slug}`;
+    const recommendations = renderRecommendations(pluginRecommendations[meta.tool], `${p.slug}.md`);
+    toc.push({ id: "s-plugin", t: "插件与实用搭配", cls: "" });
     const next = pages.find(x => x.slug === meta.next);
     const ld = JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: meta.title, description: meta.desc, inLanguage: "zh-CN", dateModified: meta.updated, mainEntityOfPage: url }).replaceAll("<", "\\u003c");
     let page = `<!DOCTYPE html>
@@ -112,6 +142,7 @@ ${head}
 <div class="toc" role="navigation" aria-label="目录">${toc.map(t => `<a href="#${t.id}" class="${t.cls}">${esc(t.t)}</a>`).join("")}<div id="done"></div></div>
 <article>
 ${html}
+${recommendations}
 <div class="nx2"><a href="/#/tool/${esc(meta.tool)}">← 返回 ${esc(meta.toolname)}</a>${next ? `<a href="/tutorials/${next.slug}">下一篇：${esc(next.meta.title)} →</a>` : ""}</div>
 </article>
 </div>
