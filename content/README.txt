@@ -14,3 +14,4 @@
 4. 在 js/data.js 的 GUIDES 里加一项，例如 kimi:'/tutorials/kimi'；工具页和「场景教程」入口会自动显示该教程
 5. 如需补充该工具的插件与搭配建议，在 content/plugins.json 添加同 ID 条目：free 恰好 3 项、paid 恰好 2 项；没有原生插件生态时，明确标注为独立搭配工具
 6. 不需要再手动修改 js/app.js 的教程入口卡片。Push 到 GitHub 后，Cloudflare 自动构建教程页和 sitemap.xml
+7. Agent Skills 推荐维护在对应教程 Markdown 中；标注 Skills.sh 安装量榜单日期，并说明非原生兼容的工具（如 Midjourney）只能通过其他兼容 Agent 辅助，不能称为原生 Skills

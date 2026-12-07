@@ -48,6 +48,21 @@ outcomes:
 - 不把生成图冒充真实新闻、事件或人物影像。
 - 重要产品图、广告或事实说明由人工复核准确性。
 
+## [进阶] 8 个高安装量视觉设计类 Agent Skills
+
+Midjourney 没有可安装 `SKILL.md` 的 Agent Skills 入口，因此以下不是 Midjourney 插件或原生技能，而是从 [Skills.sh 公开安装量榜单](https://skills.sh/)挑出的高安装量视觉设计类工作流。可在兼容的 Agent 客户端中辅助设计、构思或生成其他类型的素材，再由你决定是否把创意改写成 Midjourney 提示词。榜单统计截至 2026-12-07，不能代表 Midjourney 用户的使用量；部分技能面向网页/应用设计或其他生成服务。
+
+1. [design-mobile-apps](https://skills.sh/designed-by-ai/skills/design-mobile-apps)（约 190 万次安装）：规划移动应用界面的视觉与交互，不是图像生成插件。
+2. [frontend-design](https://skills.sh/anthropics/skills/frontend-design)（约 120 万次）：为前端项目建立明确的视觉方向并实现界面。
+3. [ai-video-generation](https://skills.sh/101-skills/superpowers/ai-video-generation)（约 110 万次）：通过其依赖的外部命令行服务生成视频，不接入 Midjourney。
+4. [web-design-guidelines](https://skills.sh/vercel-labs/agent-skills/web-design-guidelines)（约 95.2 万次）：检查网页设计、可访问性和交互细节。
+5. [design-taste-frontend](https://skills.sh/leonxlnx/taste-skill/design-taste-frontend)（约 87.3 万次）：改善网页和作品集的视觉方向，主要面向前端项目。
+6. [ui-ux-pro-max](https://skills.sh/nextlevelbuilder/ui-ux-pro-max-skill/ui-ux-pro-max)（约 49.54 万次）：提供界面设计系统、风格和组件建议。
+7. [high-end-visual-design](https://skills.sh/leonxlnx/taste-skill/high-end-visual-design)（约 45.9 万次）：探索更精致的视觉设计方向，主要用于数字产品界面。
+8. [redesign-existing-projects](https://skills.sh/leonxlnx/taste-skill/redesign-existing-projects)（约 45.88 万次）：分析并改进现有网页项目的视觉表达。
+
+安装前阅读技能的来源、脚本、外部服务依赖和权限需求；不要把第三方技能误当成 Midjourney 官方功能。
+
 ## 自测清单
 
 >ck 我把提示词拆成主体、构图、光线和氛围

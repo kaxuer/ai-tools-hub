@@ -52,6 +52,21 @@ outcomes:
 - 文件或服务联动完成后，按需要撤销不再使用的授权。
 - 只通过官方支持的方式和地区使用服务。
 
+## [进阶] 8 个高安装量 Agent Skills
+
+以下按 [Skills.sh 的 Anthropic Skills 安装量榜单](https://skills.sh/anthropics/skills) 选取，截至 2026-12-07；这是第三方安装统计，不是 Gemini 用户的实际使用量排名。Agent Skills 可用于支持该开放标准的客户端；目前 [Gemini CLI](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md) 支持 Skills，不能据此推断 Gemini 网页或手机应用也能加载。请先确认使用的是兼容客户端。
+
+1. [frontend-design](https://skills.sh/anthropics/skills/frontend-design)（约 120 万次安装）：创建有明确视觉方向的前端界面。
+2. [skill-creator](https://skills.sh/anthropics/skills/skill-creator)（约 45.36 万次）：将重复任务整理成可复用的 Skill。
+3. [pptx](https://skills.sh/anthropics/skills/pptx)（约 27.26 万次）：生成和编辑 PowerPoint 演示文稿。
+4. [pdf](https://skills.sh/anthropics/skills/pdf)（约 24.6 万次）：提取、整理和处理 PDF 内容。
+5. [docx](https://skills.sh/anthropics/skills/docx)（约 23.37 万次）：创建、编辑和检查 Word 文档。
+6. [webapp-testing](https://skills.sh/anthropics/skills/webapp-testing)（约 22.54 万次）：按步骤测试网页应用并整理发现的问题。
+7. [xlsx](https://skills.sh/anthropics/skills/xlsx)（约 21.35 万次）：创建、读取和分析 Excel 工作簿。
+8. [mcp-builder](https://skills.sh/anthropics/skills/mcp-builder)（约 15.38 万次）：辅助设计和构建 MCP 服务。
+
+安装前先阅读 Skill 的说明、脚本和权限需求；只从可信来源获取，并在自己的兼容客户端中测试。
+
 ## 自测清单
 
 >ck 我明确了 Gemini 应依据哪些材料回答
