@@ -23,11 +23,20 @@ const T=[
 
 // 独立详细教程页（对应 content/tutorials/ 下的文件名）：工具 id → 地址
 const GUIDES={
+  chatgpt:'/tutorials/chatgpt',
+  claude:'/tutorials/claude',
+  gemini:'/tutorials/gemini',
   deepseek:'/tutorials/deepseek',
   kimi:'/tutorials/kimi',
   doubao:'/tutorials/doubao',
+  cursor:'/tutorials/cursor',
+  copilot:'/tutorials/copilot',
+  midjourney:'/tutorials/midjourney',
   jimeng:'/tutorials/jimeng',
   kling:'/tutorials/kling',
+  runway:'/tutorials/runway',
+  perplexity:'/tutorials/perplexity',
   jianying:'/tutorials/jianying',
-  metaso:'/tutorials/metaso'
+  metaso:'/tutorials/metaso',
+  deepl:'/tutorials/deepl'
 };
