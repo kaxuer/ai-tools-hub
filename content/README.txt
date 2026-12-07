@@ -11,6 +11,6 @@
    >tip 提示            高亮提示框
    >do 练习内容          带勾选框的动手练习（勾选状态保存在访客本机）
    >ck 自测项           自测清单
-4. 在 js/data.js 的 GUIDES 里加一项，例如 kimi:'/tutorials/kimi'，工具页就会出现「详细教程」按钮
-5. 在 js/app.js 的 tutorials() 里照 DeepSeek 那张卡片加一张入口卡片（可选）
+4. 在 js/data.js 的 GUIDES 里加一项，例如 kimi:'/tutorials/kimi'；工具页和「场景教程」入口会自动显示该教程
+5. 不需要再手动修改 js/app.js 的教程入口卡片
 6. Push 到 GitHub，Cloudflare 自动构建，教程页和 sitemap.xml 会自动生成

@@ -22,4 +22,12 @@ const T=[
 ];
 
 // 独立详细教程页（对应 content/tutorials/ 下的文件名）：工具 id → 地址
-const GUIDES={deepseek:'/tutorials/deepseek'};
+const GUIDES={
+  deepseek:'/tutorials/deepseek',
+  kimi:'/tutorials/kimi',
+  doubao:'/tutorials/doubao',
+  jimeng:'/tutorials/jimeng',
+  kling:'/tutorials/kling',
+  jianying:'/tutorials/jianying',
+  metaso:'/tutorials/metaso'
+};

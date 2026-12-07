@@ -30,7 +30,7 @@
 
 | 现象 | 常见原因 | 处理 |
 | --- | --- | --- |
-| 提示“账号服务尚未配置完成” | 缺少 `BETTER_AUTH_SECRET` 或 `RESEND_API_KEY` | 在 Cloudflare Worker 的 Variables and Secrets 中添加 Secret，然后重新部署 |
+| 登录或注册提示“账号服务尚未配置完成” | `/api/health` 和 `npm run doctor` 会列出缺少的配置项 | 在 Cloudflare Worker 的 Variables and Secrets 中补齐 health 检查列出的 Secret 或变量，然后重新运行 `npm run doctor` 确认就绪并重新测试 |
 | 提示“账号服务暂不可用” | D1 里没有数据表 | 运行 `npm run db:apply:remote` |
 | 提示“请求来源不受信任” | 不是通过 `https://ai.zezhi.work` 访问 | 用正式域名访问，不要用 workers.dev 预览地址或 http |
 | 页面显示已发送但收不到邮件 | Resend 拒绝发送（域名未验证、Key 无效、发件地址与已验证域名不一致） | 在 Cloudflare Logs 里查找 `Resend rejected the email`，按其中的原因处理；同时检查垃圾箱 |

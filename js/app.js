@@ -62,7 +62,7 @@ function tutorials(){
   <p class="lead">教程以具体任务为单位，涵盖如何判断需求、选择工具、注册安装、完成操作、检查结果和建立可复用流程。</p>
   <div class="guide-box"><strong>按职业开始</strong>查看文秘、程序员和外贸工作者的工具组合与日常工作流。<a href="#/careers">打开职业指南 →</a></div>
   <div class="tutorial-grid">
-    <a class="tutorial-card" href="/tutorials/deepseek"><span class="eyebrow">工具详解 · 新手 + 进阶</span><h3>DeepSeek 完整上手指南</h3><p>三个开关怎么用、提示词怎么写，进阶讲如何通过 API 接入客户端、编辑器和翻译插件。</p><span class="tag">约 12 分钟 · 含练习与自测 →</span></a>
+    ${T.filter(t=>GUIDES[t.id]).map(t=>`<a class="tutorial-card" href="${GUIDES[t.id]}"><span class="eyebrow">工具详解 · 新手 + 进阶</span><h3>${t.n} 完整上手指南</h3><p>${t.d} 从入门流程、提示词练习到结果核验。</p><span class="tag">含练习与自测 →</span></a>`).join('')}
     <a class="tutorial-card" href="#/tutorial/creator"><span class="eyebrow">短视频创作 · 抖音</span><h3>从原始素材到发布</h3><p>为每天制作短视频的创作者，完整走一遍 AI 辅助剪辑流程，并说明发布自动化的适用边界。</p><span class="tag">单条视频试跑 · 含检查清单 →</span></a>
   </div>
   <div class="notice">教程会随工具版本和平台规则变化而更新。开始前请先核实所在地区可用性、官方功能说明、素材授权和隐私条款。</div>
@@ -229,7 +229,7 @@ function member(){
     <article class="member-card"><span class="status-tag">课程规划中</span><h3>AI 工具组合工作流</h3><p>学习如何在研究、内容创作和开发任务中组合工具，并理解自动化的适用边界。</p><ul><li>项目式案例拆解</li><li>隐私与安全检查清单</li></ul></article>
     <article class="member-card"><span class="status-tag">课程规划中</span><h3>开发者与创作者进阶</h3><p>探索官方 API、编辑器助手和创作工具的使用方式，比较成本、能力和数据处理规则。</p><ul><li>官方文档导读</li><li>按地区核对服务支持</li></ul></article>
   </div>
-  <div class="notice"><strong>当前状态：</strong>账号后端正在接入 Cloudflare D1 与邮件服务；配置完成后可启用邮箱验证、登录和学习进度。会员付费与课程权限尚未开放，以上进阶课程仍为内容规划。本站不提供网络中转、访问限制绕过或账号代购服务。</div>
+  <div class="notice"><strong>账号服务：</strong>邮箱注册、登录和学习进度依赖 Cloudflare D1、Better Auth 密钥及邮件服务配置；若暂不可用，请联系站点管理员检查服务状态。会员付费与课程权限尚未开放，以上进阶课程仍为内容规划。本站不提供网络中转、访问限制绕过或账号代购服务。</div>
   <div class="nx"><a href="#/learn">← 公开学习路径</a><a href="#/">继续探索工具 →</a></div></section>`;
 }
 async function requestApi(url, options={}){
@@ -246,8 +246,11 @@ async function requestApi(url, options={}){
   }
   if(!response.ok){
     console.warn('[API]',url,response.status,data.code||data.message||data.error||'');
-    const known={INVALID_ORIGIN:'请求来源不受信任，请通过 https://ai.zezhi.work 访问本站后重试。',AUTH_NOT_CONFIGURED:'账号服务尚未配置完成，请联系站点管理员。'};
-    const message=known[data.code]||(response.status===429?'操作太频繁，请稍后再试。':response.status>=500?'账号服务暂不可用，请检查服务配置后重试。':(data.message||data.error||'请求未完成，请检查输入后重试。'));
+    const known={INVALID_ORIGIN:'请求来源不受信任，请通过 https://ai.zezhi.work 访问本站后重试。'};
+    const missing=Array.isArray(data.missing)?data.missing:[];
+    const message=data.code==='AUTH_NOT_CONFIGURED'
+      ?`账号服务尚未配置完成${missing.length?`（缺少：${missing.join('、')}）`:''}，请联系站点管理员检查 /api/health。`
+      :known[data.code]||(response.status===429?'操作太频繁，请稍后再试。':response.status>=500?'账号服务暂不可用，请检查服务配置后重试。':(data.message||data.error||'请求未完成，请检查输入后重试。'));
     const failure=new Error(message);
     failure.status=response.status;
     throw failure;
