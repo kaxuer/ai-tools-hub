@@ -35,3 +35,18 @@
 | 提示“请求来源不受信任” | 不是通过 `https://ai.zezhi.work` 访问 | 用正式域名访问，不要用 workers.dev 预览地址或 http |
 | 页面显示已发送但收不到邮件 | Resend 拒绝发送（域名未验证、Key 无效、发件地址与已验证域名不一致） | 在 Cloudflare Logs 里查找 `Resend rejected the email`，按其中的原因处理；同时检查垃圾箱 |
 | 提示“操作太频繁” | 触发限流：验证码每分钟 2 次，注册每小时 5 次 | 等待后再试；调试时可运行 `npx wrangler d1 execute ai-tools-hub-db --remote --command "DELETE FROM rateLimit"` 清空限流记录 |
+!-- 触发部署 --
+
+## 项目文件结构
+
+```
+index.html          页面外壳（导航、页脚、引用 css/js）
+css/style.css       全站样式
+js/data.js          数据区：工具、分类等（新增或修改工具只改这里）
+js/app.js           页面逻辑：路由、各页面渲染、登录注册界面
+src/                Cloudflare Worker 后端（认证、邮件）
+functions/api/      接口处理函数
+scripts/build.mjs   构建：复制到 dist/ 并给 css/js 加版本指纹
+```
+
+修改 `css/`、`js/` 里的文件后，Push 到 GitHub 即可，Cloudflare 会自动构建部署。
