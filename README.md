@@ -35,21 +35,24 @@
 | 提示“请求来源不受信任” | 不是通过 `https://ai.zezhi.work` 访问 | 用正式域名访问，不要用 workers.dev 预览地址或 http |
 | 页面显示已发送但收不到邮件 | Resend 拒绝发送（域名未验证、Key 无效、发件地址与已验证域名不一致） | 在 Cloudflare Logs 里查找 `Resend rejected the email`，按其中的原因处理；同时检查垃圾箱 |
 | 提示“操作太频繁” | 触发限流：验证码每分钟 2 次，注册每小时 5 次 | 等待后再试；调试时可运行 `npx wrangler d1 execute ai-tools-hub-db --remote --command "DELETE FROM rateLimit"` 清空限流记录 |
-!-- 触发部署 --
-<<<<<<< HEAD
 
 ## 项目文件结构
 
 ```
-index.html          页面外壳（导航、页脚、引用 css/js）
-css/style.css       全站样式
-js/data.js          数据区：工具、分类等（新增或修改工具只改这里）
-js/app.js           页面逻辑：路由、各页面渲染、登录注册界面
-src/                Cloudflare Worker 后端（认证、邮件）
-functions/api/      接口处理函数
-scripts/build.mjs   构建：复制到 dist/ 并给 css/js 加版本指纹
+index.html                 页面外壳与导航
+css/                       全站样式
+js/data.js                 工具目录、分类和教程入口
+js/app.js                  单页路由、页面渲染与账号交互
+js/article.js              教程页交互与学习进度
+content/tutorials/         工具教程源文件（Markdown）
+content/plugins.json       教程页中的插件与搭配推荐
+src/worker.js              Cloudflare Worker 入口与 API 路由
+src/auth.js                Better Auth、验证码邮件与限流配置
+functions/api/             Worker 调用的 API 处理模块
+migrations/                D1 数据库迁移
+scripts/build.mjs          生成 dist/ 首页、教程页、站点地图和资源指纹
+scripts/doctor.mjs         检查线上或本地账号服务配置
+wrangler.toml              Worker、静态资源与 D1 配置
 ```
 
-修改 `css/`、`js/` 里的文件后，Push 到 GitHub 即可，Cloudflare 会自动构建部署。
-=======
->>>>>>> 5328178cc0be1e07b16c41d1624c8316004ec3e5
+`npm run build` 会重建 `dist/`。部署到 Cloudflare Workers 时，Worker 入口为 `src/worker.js`，静态资源由 `dist/` 提供；若使用 Workers Builds，构建命令设为 `npm run build`，部署命令设为 `npx wrangler deploy`。
