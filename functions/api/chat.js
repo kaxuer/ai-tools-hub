@@ -1,36 +1,39 @@
-// functions/api/chat.js  — supports text + image (vision)
+// functions/api/chat.js — stronger system prompt for coding / websites / PPT
 export async function onRequestPost({ request, env }) {
   if (!env.XAI_API_KEY) {
     return Response.json({ error: "AI 服务尚未配置（缺少 XAI_API_KEY）" }, { status: 503 });
   }
 
   let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "无效请求" }, { status: 400 });
-  }
+  try { body = await request.json(); } catch { return Response.json({ error: "无效请求" }, { status: 400 }); }
 
   const messages = Array.isArray(body.messages) ? body.messages : [];
-  if (!messages.length) {
-    return Response.json({ error: "缺少消息" }, { status: 400 });
-  }
+  if (!messages.length) return Response.json({ error: "缺少消息" }, { status: 400 });
 
   const system = {
     role: "system",
-    content: `你是 AI/HUB 的学习助手，面向亚洲用户。
-回答时优先使用中文，结合网站工具（DeepSeek、Kimi、剪映、Cursor、即梦、可灵等）给出具体建议。
-用户可能上传文本文件或图片：
-- 文本文件：帮助总结、改写、提取要点、生成提示词
-- 图片：描述内容、回答问题、提取文字、给出改进建议
-保持简洁、实用、友好。`
+    content: `你是 AI/HUB 的高级助手，面向亚洲用户。
+能力范围：
+- 编写代码（HTML/CSS/JS、Python、React 等），给出完整可运行示例
+- 设计单页网站或简单 Web 应用的结构和代码
+- 生成 PPT 大纲（每页标题 + 要点），并说明如何在 PowerPoint / 剪映 / 其他工具中制作
+- 分析图片（描述、提取文字、给出改进建议）
+- 处理上传的文本文件（总结、改写、提取信息）
+- 给出 App 功能流程和页面建议
+
+规则：
+- 优先使用中文
+- 代码用 markdown 代码块包裹，并注明语言
+- 做网站或程序时，给出完整可复制的代码，并简要说明如何运行
+- PPT 只生成大纲和内容建议，不直接输出二进制文件
+- 保持实用、清晰、鼓励用户动手实践`
   };
 
   const payload = {
     model: "grok-4",
     messages: [system, ...messages.slice(-10)],
     temperature: 0.7,
-    max_tokens: 1500
+    max_tokens: 2000
   };
 
   const res = await fetch("https://api.x.ai/v1/chat/completions", {
@@ -43,13 +46,11 @@ export async function onRequestPost({ request, env }) {
   });
 
   if (!res.ok) {
-    const errText = await res.text();
-    console.error("xAI error", res.status, errText);
+    console.error("xAI error", res.status, await res.text());
     return Response.json({ error: "AI 服务暂时不可用" }, { status: 502 });
   }
 
   const data = await res.json();
   const reply = data.choices?.[0]?.message?.content || "没有生成内容";
-
   return Response.json({ reply });
 }

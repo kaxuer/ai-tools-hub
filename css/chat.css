@@ -1,51 +1,78 @@
-/* AI/HUB Grok Chat Widget — with upload & quick actions */
+/* AI/HUB — high-tech multi-layer floating button */
 .chat-fab {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
+  right: 20px;
+  bottom: 20px;
   z-index: 999;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
+  width: 72px;
+  height: 72px;
   border: none;
-  background: conic-gradient(from 180deg, #b9f278, #7ee0ff, #c084fc, #ff9ec8, #b9f278);
-  color: #18211c;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  background: transparent;
   cursor: pointer;
-  box-shadow: 0 0 0 4px rgba(185,242,120,.25), 0 8px 28px rgba(126,224,255,.35);
+  padding: 0;
+  filter: drop-shadow(0 0 12px rgba(126,224,255,.6));
+}
+.chat-fab .core {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e8ffe0, #7ee0ff 40%, #18211c 70%);
+  box-shadow: inset 0 0 12px rgba(185,242,120,.8), 0 0 20px rgba(126,224,255,.5);
   display: grid;
   place-items: center;
-  transition: transform .2s;
-  animation: fab-float 3.2s ease-in-out infinite;
+  color: #18211c;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.05em;
+  z-index: 2;
 }
-.chat-fab::before {
-  content: "";
+.chat-fab .ring {
   position: absolute;
-  inset: 3px;
+  inset: 0;
   border-radius: 50%;
-  background: #18211c;
-  z-index: -1;
+  border: 2px solid transparent;
+  background: conic-gradient(from 0deg, #b9f278, #7ee0ff, #c084fc, #ff9ec8, #b9f278) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin 6s linear infinite;
 }
-.chat-fab:hover { transform: translateY(-3px) scale(1.05); }
+.chat-fab .ring2 {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(185,242,120,.4);
+  animation: spin-reverse 8s linear infinite;
+}
+.chat-fab .pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(126,224,255,.25), transparent 70%);
+  animation: pulse 2.4s ease-in-out infinite;
+  z-index: 0;
+}
+.chat-fab:hover { filter: drop-shadow(0 0 18px rgba(185,242,120,.8)); }
+.chat-fab:hover .core { transform: scale(1.06); }
 
-@keyframes fab-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin-reverse { to { transform: rotate(-360deg); } }
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: .6; }
+  50% { transform: scale(1.15); opacity: 1; }
 }
 
 .chat-panel {
   position: fixed;
-  right: 22px;
-  bottom: 98px;
+  right: 20px;
+  bottom: 104px;
   z-index: 998;
-  width: min(400px, calc(100vw - 32px));
-  height: min(600px, calc(100vh - 140px));
+  width: min(420px, calc(100vw - 28px));
+  height: min(640px, calc(100vh - 140px));
   background: #fff;
   border: 1px solid #dce1da;
   border-radius: 18px;
-  box-shadow: 0 16px 48px rgba(24,33,28,.16);
+  box-shadow: 0 16px 48px rgba(24,33,28,.18);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -63,7 +90,7 @@
 }
 .chat-header strong { font-size: 15px; letter-spacing: -.02em; }
 .chat-header span { font-size: 12px; opacity: .7; }
-.chat-close { background: none; border: 0; color: #fff; font-size: 20px; cursor: pointer; padding: 0 4px; }
+.chat-close { background: none; border: 0; color: #fff; font-size: 20px; cursor: pointer; }
 
 .chat-quick {
   display: flex;
@@ -104,6 +131,15 @@
 .chat-msg.bot { align-self: flex-start; background: #fff; border: 1px solid #e4e8e3; border-bottom-left-radius: 4px; }
 .chat-msg.thinking { opacity: .6; font-style: italic; }
 .chat-msg img { max-width: 100%; border-radius: 8px; margin-top: 6px; }
+.chat-msg pre {
+  background: #18211c;
+  color: #e8ffe0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 12px;
+  margin: 6px 0 0;
+}
 
 .chat-input-area {
   display: flex;
@@ -150,9 +186,9 @@
   align-items: center;
   gap: 8px;
 }
-.file-preview button { border: 0; background: none; color: #a23f32; cursor: pointer; font-size: 14px; }
+.file-preview button { border: 0; background: none; color: #a23f32; cursor: pointer; }
 
 @media (max-width: 480px) {
-  .chat-panel { right: 8px; bottom: 84px; width: calc(100vw - 16px); height: calc(100vh - 120px); }
-  .chat-fab { right: 12px; bottom: 12px; }
+  .chat-panel { right: 8px; bottom: 90px; width: calc(100vw - 16px); height: calc(100vh - 120px); }
+  .chat-fab { right: 10px; bottom: 10px; }
 }
