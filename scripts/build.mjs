@@ -104,9 +104,105 @@ const files = (await readdir("content/tutorials").catch(() => [])).filter(f => f
 const pages = [];
 for (const f of files) pages.push({ slug: f.slice(0, -3), ...parse(await readFile(`content/tutorials/${f}`, "utf8"), f) });
 const pluginRecommendations = JSON.parse(await readFile("content/plugins.json", "utf8"));
+const caseData = JSON.parse(await readFile("content/cases.json", "utf8"));
+const casesByTool = new Map();
+const caseSlugs = new Set();
+for (const item of caseData) {
+  if (!/^[a-z0-9-]+$/.test(item.slug) || caseSlugs.has(item.slug)) {
+    throw new Error(`案例 slug 无效或重复：${item.slug}`);
+  }
+  caseSlugs.add(item.slug);
+  if (!item.tool || !item.title || !item.summary || !item.scenario || !item.goal ||
+      !Array.isArray(item.materials) || !item.materials.length ||
+      !Array.isArray(item.steps) || !item.steps.length ||
+      item.steps.some(step => !step.title || !step.body) ||
+      !Array.isArray(item.review) || !item.review.length || !item.deliverable) {
+    throw new Error(`${item.slug}: 案例内容字段不完整`);
+  }
+  const toolCases = casesByTool.get(item.tool) || [];
+  toolCases.push(item);
+  casesByTool.set(item.tool, toolCases);
+}
+const guideByTool = new Map(pages.map(page => [page.meta.tool, page]));
+const videoCaseTools = new Set(["jianying", "jimeng", "kling", "runway"]);
+for (const tool of guideByTool.keys()) {
+  const expected = videoCaseTools.has(tool) ? 2 : 1;
+  const actual = (casesByTool.get(tool) || []).length;
+  if (actual !== expected) {
+    throw new Error(`${tool}: 需要 ${expected} 个实战案例，当前为 ${actual} 个`);
+  }
+}
+for (const tool of casesByTool.keys()) {
+  if (!guideByTool.has(tool)) throw new Error(`案例对应的工具没有教程：${tool}`);
+}
+
+const renderCaseIndex = items => `<section id="s-cases" class="case-index">
+<h2>实战案例</h2>
+<p>从真实任务出发，跟着案例准备材料、操作工具并完成结果核验。</p>
+<div class="case-grid">${items.map(item => `<a class="case-card" href="/cases/${esc(item.slug)}"><span>动手案例</span><strong>${esc(item.title)}</strong><p>${esc(item.summary)}</p><b>打开案例教程 →</b></a>`).join("")}</div>
+</section>`;
+
+async function renderCasePage(item, guide, head, foot) {
+  const { meta, slug } = guide;
+  const sectionData = [
+    { title: "案例背景与目标", html: `<p>${esc(item.scenario)}</p><p><strong>本案例目标：</strong>${esc(item.goal)}</p><h3>准备材料</h3><ul>${item.materials.map(text => `<li>${esc(text)}</li>`).join("")}</ul>` },
+    ...item.steps.map(step => ({
+      title: step.title,
+      html: `<p>${esc(step.body)}</p>${step.prompt ? `<div class="pr">${esc(step.prompt).replace(/\n/g, "<br>")}</div>` : ""}`
+    })),
+    { title: "完成前核对", html: `<ul>${item.review.map(text => `<li>${esc(text)}</li>`).join("")}</ul>` },
+    { title: "本案例产出", html: `<p>${esc(item.deliverable)}</p>` }
+  ];
+  const sections = sectionData.map((section, index) =>
+    `<section id="s${index + 1}"><h2>${esc(section.title)}</h2>${section.html}</section>`
+  ).join("\n");
+  const toc = sectionData.map((section, index) =>
+    `<a href="#s${index + 1}">${esc(section.title)}</a>`
+  ).join("");
+  const url = `${SITE}/cases/${item.slug}`;
+  const description = esc(item.summary);
+  const title = esc(item.title);
+  let page = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title} · ${esc(meta.toolname)}实战案例 · AI/HUB</title>
+<meta name="description" content="${description}">
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="article"><meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:url" content="${url}">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/article.css">
+</head>
+<body data-lv="all">
+<div class="progress"></div>
+${head}
+<main class="art">
+<div class="ah"><span class="eyebrow">${esc(meta.toolname)} · 实战案例</span><h1>${title}</h1><p class="lead">${description}</p>
+<div class="chips"><span>案例教程</span><span>工具：${esc(meta.toolname)}</span><span>按步骤练习</span></div></div>
+<div class="gain"><span class="eyebrow">案例目标</span><p>${esc(item.goal)}</p></div>
+<div class="wrap">
+<div class="toc" role="navigation" aria-label="案例步骤">${toc}<a href="/tutorials/${esc(slug)}">返回${esc(meta.toolname)}工具教程</a></div>
+<article>
+${sections}
+<div class="nx2"><a href="/tutorials/${esc(slug)}">← 返回${esc(meta.toolname)}工具教程</a><a href="/#/tool/${esc(item.tool)}">工具介绍 →</a></div>
+</article>
+</div>
+</main>
+${foot}
+<script src="/js/article.js"></script>
+</body>
+</html>
+`;
+  for (const asset of ["css/style.css", "css/article.css", "js/article.js"]) {
+    page = page.replaceAll(`"/${asset}"`, `"/${asset}?v=${await hashOf(asset)}"`);
+  }
+  return page;
+}
 
 if (pages.length) {
   await mkdir("dist/tutorials", { recursive: true });
+  await mkdir("dist/cases", { recursive: true });
   // 页头页脚直接取自 index.html，保证导航与首页一致
   const head = index.match(/<header class="top">[\s\S]*?<\/header>/)[0].replaceAll('href="#/', 'href="/#/');
   const foot = index.match(/<footer class="ft">[\s\S]*?<\/footer>/)[0];
@@ -114,6 +210,10 @@ if (pages.length) {
   for (const p of pages) {
     const { meta } = p, { html, toc } = render(p.body), url = `${SITE}/tutorials/${p.slug}`;
     const recommendations = renderRecommendations(pluginRecommendations[meta.tool], `${p.slug}.md`);
+    const toolCases = casesByTool.get(meta.tool);
+    if (!toolCases) throw new Error(`${p.slug}.md: 缺少实战案例`);
+    const caseIndex = renderCaseIndex(toolCases);
+    toc.push({ id: "s-cases", t: "实战案例", cls: "" });
     toc.push({ id: "s-plugin", t: "插件与实用搭配", cls: "" });
     const next = pages.find(x => x.slug === meta.next);
     const ld = JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: meta.title, description: meta.desc, inLanguage: "zh-CN", dateModified: meta.updated, mainEntityOfPage: url }).replaceAll("<", "\\u003c");
@@ -142,6 +242,7 @@ ${head}
 <div class="toc" role="navigation" aria-label="目录">${toc.map(t => `<a href="#${t.id}" class="${t.cls}">${esc(t.t)}</a>`).join("")}<div id="done"></div></div>
 <article>
 ${html}
+${caseIndex}
 ${recommendations}
 <div class="nx2"><a href="/#/tool/${esc(meta.tool)}">← 返回 ${esc(meta.toolname)}</a>${next ? `<a href="/tutorials/${next.slug}">下一篇：${esc(next.meta.title)} →</a>` : ""}</div>
 </article>
@@ -155,10 +256,14 @@ ${foot}
     for (const a of assets) page = page.replaceAll(`"/${a}"`, `"/${a}?v=${await hashOf(a)}"`);
     await writeFile(`dist/tutorials/${p.slug}.html`, page);
   }
+  for (const item of caseData) {
+    const guide = guideByTool.get(item.tool);
+    await writeFile(`dist/cases/${item.slug}.html`, await renderCasePage(item, guide, head, foot));
+  }
 }
 
 // ---------- 站点地图和 robots ----------
-const urls = [`${SITE}/`, ...pages.map(p => `${SITE}/tutorials/${p.slug}`)];
+const urls = [`${SITE}/`, ...pages.map(p => `${SITE}/tutorials/${p.slug}`), ...caseData.map(item => `${SITE}/cases/${item.slug}`)];
 await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`build ok: 首页 + ${pages.length} 个教程页`);
+console.log(`build ok: 首页 + ${pages.length} 个教程页 + ${caseData.length} 个实战案例`);
