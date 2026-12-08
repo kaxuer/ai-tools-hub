@@ -177,4 +177,35 @@
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return el;
   }
+
+  // PWA install
+  let deferredPrompt = null;
+  const installBtn = document.createElement('button');
+  installBtn.className = 'chat-install';
+  installBtn.textContent = '安装到手机';
+  installBtn.style.cssText = 'margin:8px 12px 0;padding:8px 14px;border-radius:999px;border:1px solid #b9f278;background:#18211c;color:#b9f278;font-size:13px;font-weight:650;cursor:pointer;align-self:flex-start;';
+  installBtn.hidden = true;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.hidden = false;
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) {
+      // iOS fallback
+      alert('在 Safari 中：点击底部分享按钮 → 添加到主屏幕');
+      return;
+    }
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') installBtn.hidden = true;
+    deferredPrompt = null;
+  });
+
+  // Insert install button into panel after quick actions
+  const quick = panel.querySelector('.chat-quick');
+  if (quick) quick.after(installBtn);
+
 })();
