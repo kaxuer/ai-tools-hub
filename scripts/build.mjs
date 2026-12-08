@@ -8,6 +8,10 @@ await rm("dist", { recursive: true, force: true });
 await mkdir("dist", { recursive: true });
 await cp("css", "dist/css", { recursive: true });
 await cp("js", "dist/js", { recursive: true });
+// PWA files
+try { await cp("manifest.json", "dist/manifest.json"); } catch {}
+try { await cp("sw.js", "dist/sw.js"); } catch {}
+try { await cp("icons", "dist/icons", { recursive: true }); } catch {}
 
 // ---------- 首页 ----------
 // 给 css/js 地址加内容指纹（?v=xxxx），更新后访客不会被旧缓存卡住；引用的文件不存在时直接让构建失败
