@@ -14,13 +14,15 @@ export class AuthConfigError extends Error {
 
 export const missingConfig = env => REQUIRED_CONFIG.filter(key => !env[key]);
 
-function sendEmail(env, { email, otp, type }) {
+function sendEmail(env, { email, otp, type, url }) {
   const purpose = {
-    "email-verification": "验证你的 AI/HUB 邮箱",
+    "email-verification": "激活你的 AI/HUB 账号",
     "forget-password": "重置你的 AI/HUB 密码",
     "sign-in": "登录 AI/HUB"
   }[type] ?? "AI/HUB 验证码";
-  const text = `你的验证码是 ${otp}。验证码 10 分钟内有效，请勿转发给任何人。若非本人操作，请忽略此邮件。`;
+  const text = url
+    ? `请点击以下链接激活你的 AI/HUB 账号：\n${url}\n\n如果这不是你的操作，请忽略此邮件。`
+    : `你的验证码是 ${otp}。验证码 10 分钟内有效，请勿转发给任何人。若非本人操作，请忽略此邮件。`;
 
   return fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -66,7 +68,15 @@ export function createAuth(env) {
     },
     emailVerification: {
       sendOnSignUp: true,
-      autoSignInAfterVerification: true
+      sendOnSignIn: true,
+      autoSignInAfterVerification: true,
+      async sendVerificationEmail({ user, url }) {
+        await sendEmail(env, {
+          email: user.email,
+          type: "email-verification",
+          url
+        });
+      }
     },
     rateLimit: {
       enabled: true,
@@ -74,14 +84,14 @@ export function createAuth(env) {
       window: 60,
       max: 30,
       customRules: {
-        "/email-otp/send-verification-otp": { window: 60, max: 2 },
+        "/email-otp/request-password-reset": { window: 60, max: 2 },
         "/sign-up/email": { window: 3600, max: 5 },
         "/sign-in/email": { window: 60, max: 5 }
       }
     },
     advanced: {
       // Cloudflare Workers 在返回响应后会终止未等待的任务；
-      // 交给 waitUntil，验证码邮件才不会被中途丢弃
+      // 交给 waitUntil，认证邮件才不会被中途丢弃
       backgroundTasks: { handler: waitUntil },
       ipAddress: {
         ipAddressHeaders: ["cf-connecting-ip"]
@@ -89,8 +99,8 @@ export function createAuth(env) {
     },
     plugins: [
       emailOTP({
-        overrideDefaultEmailVerification: true,
-        sendVerificationOnSignUp: true,
+        overrideDefaultEmailVerification: false,
+        sendVerificationOnSignUp: false,
         otpLength: 6,
         expiresIn: 600,
         allowedAttempts: 5,

@@ -246,13 +246,23 @@ async function requestApi(url, options={}){
   }
   if(!response.ok){
     console.warn('[API]',url,response.status,data.code||data.message||data.error||'');
-    const known={INVALID_ORIGIN:'请求来源不受信任，请通过 https://ai.zezhi.work 访问本站后重试。'};
+    const known={INVALID_ORIGIN:'请求来源不受信任，请通过 https://ai.zezhi.work 访问本站后重试。',
+      INVALID_EMAIL_OR_PASSWORD:'邮箱或密码不正确，请检查后重试。',
+      EMAIL_NOT_VERIFIED:'该邮箱还没有完成验证。',
+      USER_ALREADY_EXISTS:'该邮箱已经注册。请直接登录；如果尚未激活，登录时会尝试重发激活邮件。',
+      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:'该邮箱已经注册。请直接登录；如果尚未激活，登录时会尝试重发激活邮件。',
+      INVALID_OTP:'验证码不正确，请重新输入。',
+      OTP_EXPIRED:'验证码已过期，请重新发送。',
+      TOO_MANY_ATTEMPTS:'验证码输错次数过多，请重新发送验证码。',
+      PASSWORD_TOO_SHORT:'密码至少需要 8 位。',
+      INVALID_EMAIL:'邮箱格式不正确。'};
     const missing=Array.isArray(data.missing)?data.missing:[];
     const message=data.code==='AUTH_NOT_CONFIGURED'
       ?`账号服务尚未配置完成${missing.length?`（缺少：${missing.join('、')}）`:''}，请联系站点管理员检查 /api/health。`
       :known[data.code]||(response.status===429?'操作太频繁，请稍后再试。':response.status>=500?'账号服务暂不可用，请检查服务配置后重试。':(data.message||data.error||'请求未完成，请检查输入后重试。'));
     const failure=new Error(message);
     failure.status=response.status;
+    failure.code=data.code;
     throw failure;
   }
   return data;
@@ -276,11 +286,10 @@ function auth(mode='login'){
       ${resetting?'<label>邮箱验证码<input name="emailCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="输入 6 位验证码" required></label><label>新密码<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="至少 8 位" required></label><label>确认新密码<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="再次输入新密码" required></label><button class="btn" id="send-reset-code" type="button">发送重置验证码</button>':''}
       ${!resetting?`<label>密码<input name="password" type="password" autocomplete="${registering?'new-password':'current-password'}" minlength="8" maxlength="128" placeholder="${registering?'至少 8 位':'请输入密码'}" required></label>`:''}
       ${registering?'<label>确认密码<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="再次输入密码" required></label>':''}
-      <button class="btn" type="submit">${registering?'创建账号并发送验证码':resetting?'确认重置密码':'登录'}</button>
-      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      <button class="btn" type="submit">${registering?'注册并发送激活邮件':resetting?'确认重置密码':'登录'}</button>
     </form>
-    ${registering?'<p id="verify-email" hidden></p><form class="auth-form" id="verify-form" hidden><label>邮箱验证码<input name="emailCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="输入 6 位验证码" required></label><button class="btn" type="submit">验证邮箱并继续</button><button class="btn" id="resend-code" type="button">重新发送验证码</button><p class="auth-message" id="verify-message" role="status" aria-live="polite"></p></form>':''}
-    ${!registering&&!resetting?'<button class="l" id="resend-code" type="button" style="margin-top:12px">未收到验证邮件？重新发送</button><p><a class="l" href="#/auth/reset">忘记密码？</a></p>':''}
+    <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+    ${!registering&&!resetting?'<p><a class="l" href="#/auth/reset">忘记密码？</a></p>':''}
     <div class="notice"><strong>部署要求：</strong>实际使用需配置 Cloudflare D1、Better Auth 密钥，以及已验证发件域名的邮件服务。未配置时账号接口不会完成注册或发送验证码。</div>
   </div></section>`;
   const form=$('#auth-form');
@@ -294,52 +303,40 @@ function auth(mode='login'){
       if(resetting&&password!==form.elements.confirmPassword.value)throw new Error('两次输入的新密码不一致，请检查后重试。');
       message.textContent='正在处理…';
       if(registering){
-        await requestApi('/api/auth/sign-up/email',{method:'POST',data:{name:form.elements.name.value.trim(),email,password}});
-        $('#verify-email').textContent=email;
+        await requestApi('/api/auth/sign-up/email',{method:'POST',data:{
+          name:form.elements.name.value.trim(),
+          email,
+          password,
+          callbackURL:`${location.origin}/#/account`
+        }});
         form.hidden=true;
-        $('#verify-form').hidden=false;
-        $('#verify-message').textContent='如果邮箱可用，验证码已发送，请查收邮件。';
+        message.textContent='注册信息已提交。请查收激活邮件并点击链接完成验证；如果没有收到，请检查垃圾邮件。';
       }else if(resetting){
         await requestApi('/api/auth/email-otp/reset-password',{method:'POST',data:{email,otp:form.elements.emailCode.value.trim(),password}});
         message.textContent='密码已重置，请使用新密码登录。';
         setTimeout(()=>location.hash='#/auth/login',900);
       }else{
-        await requestApi('/api/auth/sign-in/email',{method:'POST',data:{email,password}});
+        try{
+          await requestApi('/api/auth/sign-in/email',{method:'POST',data:{email,password}});
+        }catch(error){
+          if(error.code==='EMAIL_NOT_VERIFIED'){
+            message.textContent='邮箱尚未激活。系统会尝试重发激活邮件，请查收邮件并点击链接后再登录。';
+            return;
+          }
+          throw error;
+        }
         location.hash='#/account';
       }
     };
     run().catch(error=>showRequestError(message,error));
   });
-  if(registering){
-    $('#verify-form').addEventListener('submit',e=>{
-      e.preventDefault();
-      const message=$('#verify-message');
-      requestApi('/api/auth/email-otp/verify-email',{method:'POST',data:{email:$('#verify-email').textContent,otp:e.currentTarget.elements.emailCode.value.trim()}})
-        .then(()=>{message.textContent='邮箱已验证，正在进入账号中心…';location.hash='#/account'})
-        .catch(error=>showRequestError(message,error));
-    });
-    $('#resend-code').addEventListener('click',()=>{
-      const message=$('#verify-message');
-      requestApi('/api/auth/email-otp/send-verification-otp',{method:'POST',data:{email:$('#verify-email').textContent,type:'email-verification'}})
-        .then(()=>{message.textContent='如果账号待验证，验证码已重新发送。'})
-        .catch(error=>showRequestError(message,error));
-    });
-  }else if(resetting){
+  if(resetting){
     $('#send-reset-code').addEventListener('click',()=>{
       const email=form.elements.email;
       if(!email.checkValidity()){email.reportValidity();return}
       const message=$('#auth-message');
       requestApi('/api/auth/email-otp/request-password-reset',{method:'POST',data:{email:email.value.trim()}})
         .then(()=>{message.textContent='如果该邮箱已注册，重置验证码将发送到邮箱。'})
-        .catch(error=>showRequestError(message,error));
-    });
-  }else{
-    $('#resend-code').addEventListener('click',()=>{
-      const email=form.elements.email;
-      if(!email.checkValidity()){email.reportValidity();return}
-      const message=$('#auth-message');
-      requestApi('/api/auth/email-otp/send-verification-otp',{method:'POST',data:{email:email.value.trim(),type:'email-verification'}})
-        .then(()=>{message.textContent='如果该邮箱需要验证，验证码已发送。'})
         .catch(error=>showRequestError(message,error));
     });
   }

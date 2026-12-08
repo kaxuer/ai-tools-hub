@@ -20,11 +20,11 @@
 - 工具目录维护在 `js/data.js`；详细教程维护在 `content/tutorials/`；插件与搭配推荐维护在 `content/plugins.json`，由构建脚本生成教程页。
 - 新手入口包含从明确需求、选择工具、注册安装到练习和复盘的步骤；职业指南目前涵盖文秘、程序员、外贸工作者和抖音短视频创作者。
 - 外贸指南提供翻译、公开来源调研、产品资料整理和客户跟进的 AI 辅助流程，并要求人工核验交易与合规信息。
-- 账号功能通过邮箱验证码注册、邮箱密码登录、密码重置、昵称管理和课程完成进度保存；需要完成 Cloudflare D1 与 Resend 配置后才能使用。
+- 账号功能通过邮箱密码注册并发送激活链接、邮箱密码登录、邮箱验证码重置密码、昵称管理和课程完成进度保存；需要完成 Cloudflare D1 与 Resend 配置后才能使用。
 - 会员区展示规划中的进阶课程；付费和课程权限尚未开放。当前不接入手机/微信登录，也不提供网络中转或访问限制绕过服务。
 - 服务价格、地区支持、工具功能和平台发布能力可能变化，请以各服务商官方说明为准。教程不承诺自动发布；仅建议通过平台或工具明确支持的官方授权方式操作。本站不提供网络中转或访问限制绕过服务。
 
-## 注册验证码排查
+## 账号注册与邮件排查
 
 部署后先运行 `npm run doctor`（默认检查 `https://ai.zezhi.work`），它会通过 `/api/health` 告诉你缺少哪些 Secrets、数据库表是否已创建。常见现象与处理：
 
@@ -34,7 +34,7 @@
 | 提示“账号服务暂不可用” | D1 里没有数据表 | 运行 `npm run db:apply:remote` |
 | 提示“请求来源不受信任” | 不是通过 `https://ai.zezhi.work` 访问 | 用正式域名访问，不要用 workers.dev 预览地址或 http |
 | 页面显示已发送但收不到邮件 | Resend 拒绝发送（域名未验证、Key 无效、发件地址与已验证域名不一致） | 在 Cloudflare Logs 里查找 `Resend rejected the email`，按其中的原因处理；同时检查垃圾箱 |
-| 提示“操作太频繁” | 触发限流：验证码每分钟 2 次，注册每小时 5 次 | 等待后再试；调试时可运行 `npx wrangler d1 execute ai-tools-hub-db --remote --command "DELETE FROM rateLimit"` 清空限流记录 |
+| 提示“操作太频繁” | 触发限流：密码重置验证码每分钟 2 次，注册每小时 5 次，登录每分钟 5 次 | 等待后再试；调试时可运行 `npx wrangler d1 execute ai-tools-hub-db --remote --command "DELETE FROM rateLimit"` 清空限流记录 |
 
 ## 项目文件结构
 
@@ -47,7 +47,7 @@ js/article.js              教程页交互与学习进度
 content/tutorials/         工具教程源文件（Markdown）
 content/plugins.json       教程页中的插件与搭配推荐
 src/worker.js              Cloudflare Worker 入口与 API 路由
-src/auth.js                Better Auth、验证码邮件与限流配置
+src/auth.js                Better Auth、激活邮件、重置验证码与限流配置
 functions/api/             Worker 调用的 API 处理模块
 migrations/                D1 数据库迁移
 scripts/build.mjs          生成 dist/ 首页、教程页、站点地图和资源指纹
