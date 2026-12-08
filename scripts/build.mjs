@@ -17,10 +17,10 @@ try { await cp("icons", "dist/icons", { recursive: true }); } catch {}
 // 给 css/js 地址加内容指纹（?v=xxxx），更新后访客不会被旧缓存卡住；引用的文件不存在时直接让构建失败
 let index = await readFile("index.html", "utf8");
 for (const file of ["css/style.css", "js/data.js", "js/app.js"]) {
-  // 兼容已有 ?v= 或没有的情况
-  const re = new RegExp(`((?:href|src)="${file})(?:\?v=[^"]*)?"`);
-  if (!re.test(index)) throw new Error(`index.html 中没有引用 ${file}`);
-  index = index.replace(re, `$1?v=${await hashOf(file)}"`);
+  const re = new RegExp('((?:href|src)="' + file.replace(/\./g, '\\.') + ')(?:\\?v=[^"]*)?"');
+  if (!re.test(index)) throw new Error("index.html 中没有引用 " + file);
+  const hash = await hashOf(file);
+  index = index.replace(re, "$1?v=" + hash + '"');
 }
 await writeFile("dist/index.html", index);
 
