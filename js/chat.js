@@ -14,8 +14,8 @@
   panel.innerHTML = `
     <div class="chat-header">
       <div>
-        <strong>AI/HUB 助手</strong><br>
-        <span>写代码 · 做网站 · PPT 大纲 · 图片分析</span>
+        <strong>AI/HUB 高级助手（佛晓）</strong><br>
+        <span>写代码 · 做网站 · PPT 大纲 · 视频剪辑......</span>
       </div>
       <button class="chat-close" aria-label="关闭">×</button>
     </div>
@@ -30,7 +30,7 @@
     <div class="chat-messages" id="chat-messages">
       <div class="chat-welcome">
         <strong>需要我帮你做什么？</strong>
-        可写代码、搭网站框架、生成 PPT 大纲、分析图片或文本。
+        可写代码、搭网站框架、生成 PPT 大纲、分析图片或文本等等。
       </div>
     </div>
     <div class="file-preview" id="file-preview" hidden></div>
