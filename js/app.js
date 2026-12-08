@@ -12,7 +12,7 @@ function home(){
   A.innerHTML=`<section class="hero"><canvas id="dz"></canvas>
   <span class="eyebrow" style="position:relative;color:var(--accent)">AI TOOLKIT FOR ASIA · 学会用好每一个工具</span>
   <h1><span class="ln"><span>把 AI，</span></span><span class="ln"><span>变成你的能力。</span></span></h1>
-  <div class="meta"><p>从选对工具到真正会用。用清晰的教程、真实场景和地区信息，陪你把 AI 融入学习与工作。</p>
+  <div class="meta"><p>从选对工具到真正会用。清晰教程、真实场景与地区可用性说明，帮你把 AI 稳定用进学习与工作。</p>
   <div><a class="btn" href="#tools">探索工具库 ↓</a><a class="btn" href="#/start">新手完整路径 →</a></div></div>
   <div class="meta"><span class="mono">${T.length} 款精选工具 · ${Object.keys(C).length} 个实用分类</span><span class="mono">持续更新 · 中文指南</span></div></section>
   <div class="feature-grid">
@@ -39,7 +39,7 @@ function home(){
 function list(){
   $('#cats').innerHTML=[['all','全部'],...Object.entries(C)].map(([k,v])=>`<button class="${cat===k?'on':''}" data-c="${k}">${v}</button>`).join('');
   const l=T.filter(t=>(cat==='all'||t.c===cat)&&(!kw||(t.n+t.co+t.d).toLowerCase().includes(kw)));
-  $('#ix').innerHTML=l.length?l.map(t=>row(t)).join(''):'<p class="mu" style="color:var(--mu);padding:30px 0">没有找到相关工具</p>';
+  $('#ix').innerHTML=l.length?l.map(t=>row(t)).join(''):'<div class="empty-state"><strong>没有找到相关工具</strong>试试换个关键词，或切换分类查看全部工具。</div>';
   reveal();
 }
 function start(){
@@ -268,33 +268,65 @@ async function requestApi(url, options={}){
   return data;
 }
 function showRequestError(element,error){
-  element.textContent=error instanceof TypeError?'无法连接账号服务，请检查网络或稍后重试。':error.message;
+  if(element){element.dataset.error='1';element.textContent=error instanceof TypeError?'无法连接账号服务，请检查网络或稍后重试。':error.message}
 }
 let authNavigationVersion=0;
-function setAuthNavigation(signedIn){
+function ensureAuthUserChip(){
+  let chip=$('#nav-user');
+  if(chip)return chip;
+  const nav=$('.top nav');
+  if(!nav)return null;
+  chip=document.createElement('a');
+  chip.id='nav-user';
+  chip.className='auth-user';
+  chip.href='#/account';
+  chip.hidden=true;
+  chip.setAttribute('aria-label','我的账号');
+  nav.appendChild(chip);
+  return chip;
+}
+function setAuthNavigation(signedIn,user){
   authNavigationVersion++;
-  const link=$('.auth-link');
-  if(link)link.hidden=signedIn;
+  const link=$('.auth-link')||$('#nav-auth');
+  const chip=ensureAuthUserChip();
+  if(link)link.hidden=!!signedIn;
+  if(chip){
+    if(signedIn&&user){
+      const name=(user.name||user.email||'账号').trim();
+      const initial=(name[0]||'A').toUpperCase();
+      const short=name.length>12?name.slice(0,12)+'…':name;
+      chip.innerHTML=`<span class="avatar" aria-hidden="true">${esc(initial)}</span><span>${esc(short)}</span>`;
+      chip.hidden=false;
+      chip.title=user.email||name;
+    }else if(signedIn){
+      chip.innerHTML=`<span class="avatar" aria-hidden="true">A</span><span>我的账号</span>`;
+      chip.hidden=false;
+    }else{
+      chip.hidden=true;
+      chip.removeAttribute('title');
+      chip.innerHTML='';
+    }
+  }
 }
 async function refreshAuthNavigation(){
-  const link=$('.auth-link');
-  if(!link)return;
+  const link=$('.auth-link')||$('#nav-auth');
   const version=authNavigationVersion;
   try{
     const result=await requestApi('/api/account');
     if(version!==authNavigationVersion)return;
     if(!result.user)throw new Error('账号状态响应缺少用户信息。');
-    link.hidden=true;
-    link.removeAttribute('title');
+    setAuthNavigation(true,result.user);
   }catch(error){
     if(version!==authNavigationVersion)return;
     if(error.status===401){
-      link.hidden=false;
-      link.removeAttribute('title');
+      setAuthNavigation(false);
       return;
     }
-    link.hidden=false;
-    link.title=`无法确认登录状态：${error.message}`;
+    setAuthNavigation(false);
+    if(link){
+      link.hidden=false;
+      link.title=`无法确认登录状态：${error.message}`;
+    }
     console.error('Unable to refresh authentication navigation:',error);
   }
 }
@@ -318,7 +350,7 @@ function auth(mode='login'){
     </form>
     <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
     ${!registering&&!resetting?'<p><a class="l" href="#/auth/reset">忘记密码？</a></p>':''}
-    <div class="notice"><strong>部署要求：</strong>实际使用需配置 Cloudflare D1、Better Auth 密钥，以及已验证发件域名的邮件服务。未配置时账号接口不会完成注册或发送验证码。</div>
+    <div class="notice"><strong>说明：</strong>注册需验证邮箱。若长时间未收到邮件，请检查垃圾箱，或稍后再试。账号仅用于保存学习进度与个人资料。</div>
   </div></section>`;
   const form=$('#auth-form');
   form.addEventListener('submit',e=>{
@@ -329,7 +361,7 @@ function auth(mode='login'){
     const run=async()=>{
       if(registering&&password!==form.elements.confirmPassword.value)throw new Error('两次输入的密码不一致，请检查后重试。');
       if(resetting&&password!==form.elements.confirmPassword.value)throw new Error('两次输入的新密码不一致，请检查后重试。');
-      message.textContent='正在处理…';
+      message.dataset.error='0';message.textContent='正在处理…';
       if(registering){
         await requestApi('/api/auth/sign-up/email',{method:'POST',data:{
           name:form.elements.name.value.trim(),
@@ -353,7 +385,7 @@ function auth(mode='login'){
           }
           throw error;
         }
-        setAuthNavigation(true);
+        await refreshAuthNavigation();
         location.hash='#/account';
       }
     };
@@ -386,11 +418,11 @@ async function account(){
       {id:'creator',name:'抖音短视频创作指南',href:'#/tutorial/creator'}
     ];
     status.textContent='账号已登录';
-    setAuthNavigation(true);
+    setAuthNavigation(true,user);
     content.innerHTML=`<section class="account-card"><h2>个人资料</h2><p>邮箱：<strong id="account-email"></strong></p><p id="account-verified"></p><form class="account-form" id="profile-form"><label>昵称<input name="name" maxlength="80" required></label><button class="btn" type="submit">保存资料</button></form><p id="profile-message" class="auth-message" role="status"></p><button class="btn" id="sign-out" type="button">退出登录</button></section>
       <section class="account-card"><h2>我的学习进度</h2><div class="progress-list" id="progress-list"></div><p id="progress-message" class="auth-message" role="status"></p></section>`;
     $('#account-email').textContent=user.email;
-    $('#account-verified').textContent=user.emailVerified?'邮箱已验证':'邮箱尚未验证';
+    $('#account-verified').className=user.emailVerified?'account-status-ok':'account-status-warn';$('#account-verified').textContent=user.emailVerified?'邮箱已验证':'邮箱尚未验证';
     $('#profile-form').elements.name.value=user.name||'';
     $('#progress-list').innerHTML=courses.map(course=>`<div class="progress-item"><a href="${course.href}">${course.name}</a><button type="button" data-progress="${course.id}" aria-pressed="${progressById[course.id]?'true':'false'}">${progressById[course.id]?'已完成 ✓':'标记为已完成'}</button></div>`).join('');
     $('#profile-form').addEventListener('submit',e=>{
@@ -440,14 +472,19 @@ function pick(){
   <div id="res" style="margin-top:50px;border-top:1px solid var(--ln)"></div></section>`;
   const go=()=>{const c=$('#pc').value,fr=$('#pb').value==='free',cn=$('#pn').value==='cn';
     const l=T.filter(t=>t.c===c&&(!fr||t.f)&&(!cn||t.cn===1)).sort((a,b)=>b.r-a.r);
-    $('#res').innerHTML=l.length?l.map(t=>row(t,'推荐理由：'+t.pro.split('|')[0])).join(''):'<p style="color:var(--mu);padding:30px 0">没有符合条件的工具，试试放宽条件</p>';reveal()};
+    $('#res').innerHTML=l.length?l.map(t=>row(t,'推荐理由：'+t.pro.split('|')[0])).join(''):'<div class="empty-state"><strong>没有符合条件的工具</strong>试试放宽预算或网络条件，或换一个分类。</div>';reveal()};
   document.querySelectorAll('select').forEach(s=>s.onchange=go); go();
 }
 function route(){
   cancelAnimationFrame(raf); scrollTo(0,0);
   const [,p,id]=(location.hash.slice(1)||'/').split('/');
-  const activePath=p==='tutorial'?'tutorials':p==='role'?'careers':p;
-  document.querySelectorAll('.top .l').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#/'+(activePath||'')));
+  const activePath=p==='tutorial'?'tutorials':p==='role'?'careers':(p==='auth'?'account':p);
+  document.querySelectorAll('.top .l').forEach(a=>{
+    const href=a.getAttribute('href')||'';
+    const target='#/'+(activePath||'');
+    const on=href===target||(activePath==='account'&&(href==='#/account'||href==='#/auth/login'));
+    a.classList.toggle('on',!!on);
+  });
   ({tool:()=>tool(id),role:()=>roleGuide(id),careers,tutorial:()=>id==='creator'?creatorTutorial():tutorials(),tutorials,start,compare,pick,learn,member,account,auth:()=>auth(id)}[p]||home)();
 }
 document.addEventListener('click',e=>{
