@@ -1,32 +1,63 @@
-/* AI/HUB Grok Chat Widget
-   Drop this file into css/chat.css and include it in index.html
-*/
+/* AI/HUB Grok Chat Widget — CSS 3D version */
 .chat-fab {
   position: fixed;
   right: 22px;
   bottom: 22px;
   z-index: 999;
-  width: 58px;
-  height: 58px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   border: none;
-  background: #18211c;
-  color: #b9f278;
-  font-size: 22px;
-  font-weight: 700;
+  background: linear-gradient(145deg, #b9f278, #7ee0ff 40%, #c084fc 70%, #ff9ec8);
+  color: #18211c;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(24,33,28,.18);
   display: grid;
   place-items: center;
-  transition: transform .2s, box-shadow .2s;
+  /* 开启 3D 空间 */
+  transform-style: preserve-3d;
+  perspective: 600px;
+  transition: transform .4s cubic-bezier(.2,.8,.2,1);
+  animation: fab-3d-float 4s ease-in-out infinite;
+  box-shadow:
+    0 10px 30px rgba(24,33,28,.25),
+    inset 0 -4px 12px rgba(0,0,0,.15);
 }
-.chat-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(24,33,28,.22); }
-.chat-fab:focus-visible { outline: 2px solid #b9f278; outline-offset: 3px; }
+.chat-fab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(255,255,255,.35), transparent 50%);
+  transform: translateZ(8px);
+  pointer-events: none;
+}
+.chat-fab:hover {
+  transform: translateY(-8px) rotateX(12deg) rotateY(-8deg) scale(1.08);
+  box-shadow:
+    0 20px 40px rgba(126,224,255,.4),
+    0 0 40px rgba(192,132,252,.35);
+}
+.chat-fab:active {
+  transform: translateY(-2px) rotateX(4deg) scale(0.96);
+}
+.chat-fab:focus-visible {
+  outline: 2px solid #b9f278;
+  outline-offset: 4px;
+}
 
+@keyframes fab-3d-float {
+  0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
+  50% { transform: translateY(-8px) rotateX(6deg) rotateY(4deg); }
+}
+
+/* 其余聊天面板样式保持不变 */
 .chat-panel {
   position: fixed;
   right: 22px;
-  bottom: 92px;
+  bottom: 102px;
   z-index: 998;
   width: min(380px, calc(100vw - 32px));
   height: min(560px, calc(100vh - 140px));
@@ -136,6 +167,6 @@
 .chat-welcome strong { display: block; color: #18211c; margin-bottom: 6px; font-size: 15px; }
 
 @media (max-width: 480px) {
-  .chat-panel { right: 8px; bottom: 78px; width: calc(100vw - 16px); height: calc(100vh - 120px); }
+  .chat-panel { right: 8px; bottom: 88px; width: calc(100vw - 16px); height: calc(100vh - 120px); }
   .chat-fab { right: 12px; bottom: 12px; }
 }
