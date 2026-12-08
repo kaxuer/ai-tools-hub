@@ -2,6 +2,7 @@ import { onRequest as handleAuth } from "../functions/api/auth/[[path]].js";
 import * as account from "../functions/api/account.js";
 import * as progress from "../functions/api/progress.js";
 import * as health from "../functions/api/health.js";
+import * as chat from "../functions/api/chat.js";
 import { AuthConfigError } from "./auth.js";
 
 function methodNotAllowed(allowed) {
@@ -34,6 +35,10 @@ async function route(request, env) {
 
   if (pathname === "/api/progress") {
     return handleEndpoint(progress, request, env);
+  }
+
+  if (pathname === "/api/chat") {
+    return handleEndpoint(chat, request, env);
   }
 
   if (pathname === "/api" || pathname.startsWith("/api/")) {
