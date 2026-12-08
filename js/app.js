@@ -270,6 +270,34 @@ async function requestApi(url, options={}){
 function showRequestError(element,error){
   element.textContent=error instanceof TypeError?'无法连接账号服务，请检查网络或稍后重试。':error.message;
 }
+let authNavigationVersion=0;
+function setAuthNavigation(signedIn){
+  authNavigationVersion++;
+  const link=$('.auth-link');
+  if(link)link.hidden=signedIn;
+}
+async function refreshAuthNavigation(){
+  const link=$('.auth-link');
+  if(!link)return;
+  const version=authNavigationVersion;
+  try{
+    const result=await requestApi('/api/account');
+    if(version!==authNavigationVersion)return;
+    if(!result.user)throw new Error('账号状态响应缺少用户信息。');
+    link.hidden=true;
+    link.removeAttribute('title');
+  }catch(error){
+    if(version!==authNavigationVersion)return;
+    if(error.status===401){
+      link.hidden=false;
+      link.removeAttribute('title');
+      return;
+    }
+    link.hidden=false;
+    link.title=`无法确认登录状态：${error.message}`;
+    console.error('Unable to refresh authentication navigation:',error);
+  }
+}
 function auth(mode='login'){
   const registering=mode==='register';
   const resetting=mode==='reset';
@@ -325,6 +353,7 @@ function auth(mode='login'){
           }
           throw error;
         }
+        setAuthNavigation(true);
         location.hash='#/account';
       }
     };
@@ -357,6 +386,7 @@ async function account(){
       {id:'creator',name:'抖音短视频创作指南',href:'#/tutorial/creator'}
     ];
     status.textContent='账号已登录';
+    setAuthNavigation(true);
     content.innerHTML=`<section class="account-card"><h2>个人资料</h2><p>邮箱：<strong id="account-email"></strong></p><p id="account-verified"></p><form class="account-form" id="profile-form"><label>昵称<input name="name" maxlength="80" required></label><button class="btn" type="submit">保存资料</button></form><p id="profile-message" class="auth-message" role="status"></p><button class="btn" id="sign-out" type="button">退出登录</button></section>
       <section class="account-card"><h2>我的学习进度</h2><div class="progress-list" id="progress-list"></div><p id="progress-message" class="auth-message" role="status"></p></section>`;
     $('#account-email').textContent=user.email;
@@ -382,11 +412,12 @@ async function account(){
     });
     $('#sign-out').addEventListener('click',()=>{
       requestApi('/api/auth/sign-out',{method:'POST'})
-        .then(()=>{location.hash='#/auth/login'})
+        .then(()=>{setAuthNavigation(false);location.hash='#/auth/login'})
         .catch(error=>{status.textContent='退出登录失败：'+error.message});
     });
   }catch(error){
     if(error.status===401){
+      setAuthNavigation(false);
       status.textContent='请先登录后查看账号与学习进度。';
       content.innerHTML='<a class="btn" href="#/auth/login">登录</a><a class="btn" href="#/auth/register">注册</a>';
     }else{
@@ -443,3 +474,4 @@ function dither(ms){
   if(!still)raf=requestAnimationFrame(dither);
 }
 route();
+refreshAuthNavigation();
