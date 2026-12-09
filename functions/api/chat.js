@@ -1,5 +1,9 @@
 // functions/api/chat.js — stronger system prompt for coding / websites / PPT
+import { sameOrigin } from "../_lib/guard.js";
+
 export async function onRequestPost({ request, env }) {
+  if (!sameOrigin(request)) return Response.json({ error: "请求来源不被允许" }, { status: 403 });
+  if (Number(request.headers.get("Content-Length") || 0) > 6_000_000) return Response.json({ error: "内容过大" }, { status: 413 });
   if (!env.XAI_API_KEY) {
     return Response.json({ error: "AI 服务尚未配置（缺少 XAI_API_KEY）" }, { status: 503 });
   }
@@ -7,7 +11,7 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return Response.json({ error: "无效请求" }, { status: 400 }); }
 
-  const messages = Array.isArray(body.messages) ? body.messages : [];
+  const messages = (Array.isArray(body.messages) ? body.messages : []).filter(m => m && (m.role === "user" || m.role === "assistant"));
   if (!messages.length) return Response.json({ error: "缺少消息" }, { status: 400 });
 
   const system = {

@@ -15,10 +15,12 @@
   panel.innerHTML = `
     <button class="chat-sidebar-toggle" type="button" aria-label="展开功能栏">☰</button>
     <aside class="chat-sidebar">
-      <div class="section-title">功能</div>
-      <button type="button" data-view="chat" class="active">对话</button>
-      <button type="button" data-view="plugins">插件</button>
-      <button type="button" data-view="skills">Skill</button>
+      <button type="button" class="new-chat" id="new-chat">＋ 新对话</button>
+      <div class="section-title">最近对话</div>
+      <div class="session-list" id="session-list"></div>
+      <div class="section-title">工具</div>
+      <button type="button" data-view="prompts">提示词模板</button>
+      <button type="button" data-view="nav">站内导航</button>
       <button type="button" data-view="settings">设置</button>
     </aside>
     <div class="chat-main">
@@ -29,6 +31,7 @@
         </div>
         <button class="chat-close" aria-label="关闭">×</button>
       </div>
+      <div class="chat-view" id="chat-view" hidden></div>
       <div class="chat-quick" id="chat-quick">
         <button type="button" data-prompt="请用 HTML+CSS+JS 写一个简单的单页网站，主题是：">做网站</button>
         <button type="button" data-prompt="请用 Python 写一个小程序，功能是：">写程序</button>
@@ -47,7 +50,7 @@
       <div class="file-preview" id="file-preview" hidden></div>
       <form class="chat-input-area" id="chat-form">
         <button class="chat-mic" type="button" id="chat-mic" title="语音输入">🎤</button>
-        <textarea id="chat-input" rows="1" placeholder="输入问题或按麦克风说话…" aria-label="输入消息"></textarea>
+        <textarea id="chat-input" rows="1" placeholder="输入问题…" aria-label="输入消息"></textarea>
         <button class="chat-upload" type="button" id="chat-upload-btn" title="上传文件">上传</button>
         <button class="chat-send" type="submit">发送</button>
         <input type="file" id="chat-file" accept=".txt,.md,.json,.csv,image/png,image/jpeg,image/webp" hidden>
@@ -68,31 +71,55 @@
   const quickBtns = panel.querySelectorAll('#chat-quick button');
   const sidebarBtns = panel.querySelectorAll('.chat-sidebar button');
 
-  let history = [];
+  const SKEY = 'aihub-chat-sessions-v2';
+  const SETKEY = 'aihub-chat-settings-v1';
+  const LANG_MAP = { zh: 'zh-CN', en: 'en-US', ja: 'ja-JP', ko: 'ko-KR' };
+  let settings = { voiceLang: 'zh', speak: false };
+  try { settings = Object.assign(settings, JSON.parse(localStorage.getItem(SETKEY) || '{}')); } catch (e) {}
+  const saveSettings = () => { try { localStorage.setItem(SETKEY, JSON.stringify(settings)); } catch (e) {} };
+
+  let store = { cur: null, list: [] };
   let pendingFile = null;
   let recognition = null;
   let isRecording = false;
-
-  // Load history from localStorage
+  const cur = () => store.list.find(x => x.id === store.cur);
+  const flat = (m) => Array.isArray(m.content)
+    ? m.content.filter(x => x.type === 'text').map(x => x.text).join('\n') + (m.content.some(x => x.type === 'image_url') ? '\n[图片]' : '')
+    : m.content;
+  function newSession(msgs) {
+    const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: '新对话', t: Date.now(), msgs: msgs || [] };
+    store.list.unshift(x); store.cur = x.id; return x;
+  }
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      history = JSON.parse(saved);
-      if (Array.isArray(history) && history.length) {
-        messagesEl.innerHTML = '';
-        history.forEach(msg => {
-          if (msg.role === 'user' || msg.role === 'assistant') {
-            addMessage(msg.role === 'user' ? 'user' : 'bot', typeof msg.content === 'string' ? msg.content : '[多媒体消息]', null);
-          }
-        });
-      }
-    }
-  } catch (e) { console.warn('load history failed', e); }
+    const saved = JSON.parse(localStorage.getItem(SKEY) || 'null');
+    if (saved && Array.isArray(saved.list)) store = saved;
+  } catch (e) { console.warn('load sessions failed', e); }
+  if (!store.list.length) {                       // 把旧版的单条对话记录迁移过来
+    let old = [];
+    try { old = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) {}
+    newSession(Array.isArray(old) ? old.map(m => ({ role: m.role, content: flat(m) })) : []);
+  }
+  if (!cur()) store.cur = store.list[0].id;
+  store.list.forEach(x => { x.msgs = (x.msgs || []).map(m => ({ role: m.role, content: flat(m) })); });
+  let history = cur().msgs;
+  store.list.forEach(x => {                         // 给迁移来的旧对话补上标题
+    if (x.title === '新对话') { const f = x.msgs.find(m => m.role === 'user'); if (f) x.title = String(flat(f)).replace(/\s+/g, ' ').trim().slice(0, 18) || '新对话'; }
+  });
 
   function saveHistory() {
+    store.list.forEach(x => {
+      if (x.msgs.length > 60) x.msgs.splice(0, x.msgs.length - 60);
+      if (x.title === '新对话') {
+        const f = x.msgs.find(m => m.role === 'user');
+        if (f) x.title = String(flat(f)).replace(/\s+/g, ' ').trim().slice(0, 18) || '新对话';
+      }
+    });
+    const c = cur(); c.t = Date.now();
+    const keep = store.list.slice(0, 30); if (!keep.includes(c)) keep.push(c); store.list = keep;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-40)));
+      localStorage.setItem(SKEY, JSON.stringify(store, (k, v) => k === 'content' && Array.isArray(v) ? flat({ content: v }) : v));
     } catch (e) { console.warn('save history failed', e); }
+    renderSessions();
   }
 
   fab.addEventListener('click', () => {
@@ -115,31 +142,105 @@
   });
 
   const toggleBtn = panel.querySelector('.chat-sidebar-toggle');
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', () => {
-      panel.classList.toggle('sidebar-collapsed');
-      toggleBtn.textContent = panel.classList.contains('sidebar-collapsed') ? '☰' : '×';
+  const isMobile = () => window.innerWidth < 640;
+  const collapseOnMobile = () => { if (isMobile()) { panel.classList.add('sidebar-collapsed'); toggleBtn.textContent = '☰'; } };
+  toggleBtn.addEventListener('click', () => {
+    panel.classList.toggle('sidebar-collapsed');
+    toggleBtn.textContent = panel.classList.contains('sidebar-collapsed') ? '☰' : '×';
+  });
+  if (isMobile()) panel.classList.add('sidebar-collapsed');
+
+  const listEl = panel.querySelector('#session-list');
+  const viewEl = panel.querySelector('#chat-view');
+  const toolBtns = panel.querySelectorAll('.chat-sidebar [data-view]');
+
+  function renderMessages() {
+    messagesEl.innerHTML = '';
+    if (!history.length) {
+      messagesEl.innerHTML = '<div class="chat-welcome"><strong>需要我帮你做什么？</strong>支持语音输入、文件上传、代码生成。对话会自动保存在本机。</div>';
+      return;
+    }
+    history.forEach(m => { if (m.role === 'user' || m.role === 'assistant') addMessage(m.role === 'user' ? 'user' : 'bot', String(m.content || ''), null); });
+  }
+  function renderSessions() {
+    listEl.innerHTML = '';
+    store.list.forEach(x => {
+      const row = document.createElement('div');
+      row.className = 'session' + (x.id === store.cur ? ' active' : '');
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = x.title; b.title = x.title;
+      b.onclick = () => { store.cur = x.id; history = x.msgs; closeView(); renderMessages(); renderSessions(); collapseOnMobile(); };
+      const d = document.createElement('button');
+      d.type = 'button'; d.className = 'del'; d.textContent = '×'; d.setAttribute('aria-label', '删除这条对话');
+      d.onclick = (ev) => {
+        ev.stopPropagation();
+        if (!confirm('删除这条对话？')) return;
+        store.list = store.list.filter(i => i.id !== x.id);
+        if (!store.list.length) newSession([]);
+        if (!cur()) store.cur = store.list[0].id;
+        history = cur().msgs; saveHistory(); renderMessages();
+      };
+      row.append(b, d); listEl.appendChild(row);
     });
   }
-  // default collapsed on mobile
-  if (window.innerWidth < 640) panel.classList.add('sidebar-collapsed');
+  function startNew() {
+    if (history.length) { newSession([]); history = cur().msgs; saveHistory(); renderMessages(); }
+    closeView(); collapseOnMobile(); input.focus();
+  }
+  panel.querySelector('#new-chat').addEventListener('click', startNew);
 
-  sidebarBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      sidebarBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const view = btn.dataset.view;
-      if (view === 'settings') {
-        if (confirm('确定要清除所有对话记录吗？')) {
-          history = [];
-          localStorage.removeItem(STORAGE_KEY);
-          messagesEl.innerHTML = '<div class="chat-welcome"><strong>记录已清除</strong>可以开始新的对话了。</div>';
-        }
-      } else if (view === 'plugins' || view === 'skills') {
-        alert('此功能正在开发中，敬请期待。');
-      }
+  function closeView() { panel.classList.remove('view-open'); viewEl.hidden = true; toolBtns.forEach(b => b.classList.remove('active')); }
+  const PROMPTS = {
+    '写代码': ['请检查下面这段代码有什么问题，并给出修改后的完整代码：', '请把下面的需求拆成开发步骤，并给出每一步的示例代码：', '请逐行解释下面这段代码是做什么的：', '请用 Python 写一个脚本，功能是：'],
+    '做网站': ['请用 HTML+CSS+JS 做一个响应式单页网站，风格是深色科技感，主题是：', '请为我的网站写 SEO 标题、描述和关键词，网站内容是：', '请帮我设计这个网站的页面结构和导航：'],
+    'PPT 与文档': ['请生成一份 PPT 大纲（每页标题加 3 个要点），主题是：', '请把下面内容整理成会议纪要（结论、待办、负责人）：', '请把下面内容改写成给领导看的汇报版本：'],
+    '学习': ['请用通俗的话解释下面的概念，并举 3 个生活中的例子：', '请为我制定一个 7 天学习计划，目标是：', '请出 5 道选择题，检验我对下面内容的理解：'],
+    '翻译': ['请把下面内容翻译成地道的英文，并说明用词理由：', '请把下面内容翻译成日语，语气礼貌：', '请把下面内容翻译成中文，保持原文格式：']
+  };
+  const NAV = [['工具库', '#/'], ['新手入门', '#/start'], ['按职业找工具', '#/careers'], ['场景教程', '#/tutorials'], ['工具对比', '#/compare'], ['帮我选', '#/pick'], ['我的账号', '#/account']];
+  const esc = (t) => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  function openView(name) {
+    let html = '';
+    if (name === 'prompts') {
+      html = '<h3>提示词模板</h3><p class="hint">点一下就会填进输入框，补全冒号后面的内容再发送。</p>' +
+        Object.entries(PROMPTS).map(([cat, arr]) => `<div class="pcat">${cat}</div>` + arr.map(t => `<button type="button" class="ptpl" data-p="${esc(t)}">${esc(t)}</button>`).join('')).join('');
+    } else if (name === 'nav') {
+      html = '<h3>站内导航</h3><p class="hint">不用关掉助手就能跳到网站的其他页面。</p>' +
+        NAV.map(([t, h]) => `<button type="button" class="ptpl" data-go="${h}">${t} →</button>`).join('');
+    } else {
+      html = `<h3>设置</h3>
+        <label class="srow">语音输入语言<select id="set-lang">${[['zh', '中文'], ['en', 'English'], ['ja', '日本語'], ['ko', '한국어']].map(([v, t]) => `<option value="${v}"${settings.voiceLang === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label class="srow"><input type="checkbox" id="set-speak"${settings.speak ? ' checked' : ''}> 朗读 AI 的回复</label>
+        <p class="hint">语音输入：录音只用于本次转写，本站不保存录音。</p>
+        <div class="sbtns"><button type="button" id="set-copy">复制当前对话（Markdown）</button><button type="button" id="set-clear">清空当前对话</button><button type="button" id="set-clearall" class="danger">删除全部对话</button></div>
+        <p class="hint" id="set-msg" role="status"></p>`;
+    }
+    viewEl.innerHTML = html;
+    panel.classList.add('view-open'); viewEl.hidden = false;
+    toolBtns.forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    viewEl.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+      input.value = b.dataset.p + (input.value ? '\n' + input.value : '');
+      closeView(); input.focus(); input.dispatchEvent(new Event('input'));
     });
-  });
+    viewEl.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; panel.hidden = true; });
+    if (name === 'settings') {
+      const msg = viewEl.querySelector('#set-msg');
+      viewEl.querySelector('#set-lang').onchange = (e) => { settings.voiceLang = e.target.value; saveSettings(); };
+      viewEl.querySelector('#set-speak').onchange = (e) => { settings.speak = e.target.checked; saveSettings(); if (!settings.speak && 'speechSynthesis' in window) speechSynthesis.cancel(); };
+      viewEl.querySelector('#set-copy').onclick = () => {
+        const md = '# ' + cur().title + '\n\n' + history.filter(m => m.role !== 'system').map(m => (m.role === 'user' ? '**我：**' : '**AI：**') + '\n\n' + flat(m)).join('\n\n');
+        (navigator.clipboard ? navigator.clipboard.writeText(md) : Promise.reject()).then(() => { msg.textContent = '已复制到剪贴板。'; }).catch(() => { msg.textContent = '复制失败，请长按对话内容手动复制。'; });
+      };
+      viewEl.querySelector('#set-clear').onclick = () => { if (confirm('清空当前这条对话？')) { history.length = 0; cur().title = '新对话'; saveHistory(); renderMessages(); closeView(); } };
+      viewEl.querySelector('#set-clearall').onclick = () => {
+        if (!confirm('确定删除全部对话记录吗？此操作无法恢复。')) return;
+        store.list = []; newSession([]); history = cur().msgs; saveHistory(); renderMessages(); closeView();
+      };
+    }
+  }
+  toolBtns.forEach(b => b.addEventListener('click', () => { openView(b.dataset.view); collapseOnMobile(); }));
+  renderMessages(); renderSessions();
 
   uploadBtn.addEventListener('click', () => fileInput.click());
 
@@ -160,65 +261,128 @@
     else reader.readAsText(file);
   });
 
-  // Voice input
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SpeechRecognition) {
-    recognition = new SpeechRecognition();
-    recognition.lang = 'zh-CN';
-    recognition.interimResults = true;
-    recognition.continuous = false;
+  // ---- 语音输入：录音 → 本站 /api/transcribe（Whisper）→ 文字；云端不可用时回退到浏览器自带识别 ----
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && AC);
+  const MAX_SEC = 60;
+  let serverSttOk = true, rec = null;
+  const say = (t) => { voiceStatus.textContent = t; };
+  const setMic = (on) => { isRecording = on; micBtn.classList.toggle('recording', on); micBtn.textContent = on ? '⏹' : '🎤'; };
+  const micError = (err) => {
+    const n = err && err.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError') return '麦克风权限被拒绝。请在手机「设置」里允许本应用或浏览器使用麦克风，然后完全关闭并重新打开应用。';
+    if (n === 'NotFoundError') return '没有找到麦克风设备。';
+    if (n === 'NotReadableError') return '麦克风正被其他应用占用，请关闭后重试。';
+    return '无法使用麦克风：' + ((err && err.message) || n || '未知错误');
+  };
 
-    recognition.onresult = (e) => {
-      let interim = '';
-      let final = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const transcript = e.results[i][0].transcript;
-        if (e.results[i].isFinal) final += transcript;
-        else interim += transcript;
-      }
-      if (final) {
-        input.value = (input.value + ' ' + final).trim();
-        input.dispatchEvent(new Event('input'));
-      }
-      voiceStatus.textContent = interim ? '识别中：' + interim : '';
-    };
-
-    recognition.onerror = () => {
-      voiceStatus.textContent = '语音识别出错，请重试';
-      stopRecording();
-    };
-
-    recognition.onend = () => {
-      stopRecording();
-      voiceStatus.textContent = '';
-    };
-  } else {
-    micBtn.disabled = true;
-    micBtn.title = '当前浏览器不支持语音输入';
-  }
-
-  function stopRecording() {
-    isRecording = false;
-    micBtn.classList.remove('recording');
-    micBtn.textContent = '🎤';
-  }
-
-  micBtn.addEventListener('click', () => {
-    if (!recognition) return;
-    if (isRecording) {
-      recognition.stop();
-      stopRecording();
-    } else {
-      isRecording = true;
-      micBtn.classList.add('recording');
-      micBtn.textContent = '⏹';
-      voiceStatus.textContent = '正在听…';
-      recognition.start();
+  function encodeWav(chunks, inRate) {              // 16kHz 单声道 16 位 WAV，所有设备通用
+    let len = 0; chunks.forEach(c => { len += c.length; });
+    if (!len) return null;
+    const all = new Float32Array(len); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+    const outRate = 16000, ratio = inRate / outRate, n = Math.floor(len / ratio), pcm = new Int16Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = Math.floor(i * ratio), b = Math.min(len, Math.floor((i + 1) * ratio));
+      let sum = 0; for (let j = a; j < b; j++) sum += all[j];
+      const v = Math.max(-1, Math.min(1, sum / Math.max(1, b - a)));
+      pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
     }
+    const buf = new ArrayBuffer(44 + pcm.length * 2), dv = new DataView(buf);
+    const w = (pos, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(pos + i, str.charCodeAt(i)); };
+    w(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, outRate, true); dv.setUint32(28, outRate * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, pcm.length * 2, true);
+    new Int16Array(buf, 44).set(pcm);
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  async function startRecording() {
+    if (!window.isSecureContext) { say('语音输入需要通过 https 访问。'); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (err) { say(micError(err)); return; }
+    const ctx = new AC();
+    try { await ctx.resume(); } catch (e) {}
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const mute = ctx.createGain(); mute.gain.value = 0;      // 不回放，避免啸叫
+    const chunks = []; let level = 0;
+    proc.onaudioprocess = (e) => {
+      const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
+      let m = 0; for (let i = 0; i < d.length; i += 64) m = Math.max(m, Math.abs(d[i])); level = m;
+    };
+    src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+    const t0 = Date.now(); setMic(true);
+    const tick = setInterval(() => {
+      const sec = Math.floor((Date.now() - t0) / 1000);
+      say('正在录音 ' + sec + ' 秒（再点一次结束）' + (level < 0.01 && sec >= 2 ? ' · 没听到声音，请靠近麦克风' : ''));
+      if (sec >= MAX_SEC) stopRecording();
+    }, 300);
+    rec = { stream, ctx, src, proc, mute, chunks, tick, rate: ctx.sampleRate };
+  }
+
+  async function stopRecording() {
+    if (!rec) return;
+    const r = rec; rec = null; clearInterval(r.tick); setMic(false);
+    try { r.proc.disconnect(); r.src.disconnect(); r.mute.disconnect(); } catch (e) {}
+    r.stream.getTracks().forEach(t => t.stop());
+    try { await r.ctx.close(); } catch (e) {}
+    const wav = encodeWav(r.chunks, r.rate);
+    if (!wav || wav.size < 8000) { say('录音太短，没有识别到内容。'); return; }
+    say('识别中…');
+    try {
+      const res = await fetch('/api/transcribe?lang=' + encodeURIComponent(settings.voiceLang), { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: wav });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { const e = new Error(data.error || '识别失败'); e.status = res.status; throw e; }
+      if (!data.text) { say('没有听清，请再说一次。'); return; }
+      input.value = (input.value + ' ' + data.text).trim();
+      input.dispatchEvent(new Event('input')); input.focus(); say('');
+    } catch (err) {
+      if ((err.status === 503 || err.status === 404) && SR) { serverSttOk = false; say('云端识别暂不可用，已切换为浏览器自带识别，请再点一次麦克风。'); }
+      else say(err.message || '识别失败，请重试');
+    }
+  }
+
+  function startBrowserRecognition() {
+    if (!SR) { say('当前浏览器不支持语音输入。'); return; }
+    recognition = new SR();
+    recognition.lang = LANG_MAP[settings.voiceLang] || 'zh-CN';
+    recognition.interimResults = true; recognition.continuous = false;
+    recognition.onresult = (e) => {
+      let interim = '', fin = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) fin += t; else interim += t;
+      }
+      if (fin) { input.value = (input.value + ' ' + fin).trim(); input.dispatchEvent(new Event('input')); }
+      say(interim ? '识别中：' + interim : '');
+    };
+    recognition.onerror = (e) => {
+      const m = { 'not-allowed': '麦克风权限被拒绝，请在系统设置里允许后重试。', 'service-not-allowed': '系统不允许使用语音识别，请在设置里开启。', network: '浏览器自带的语音识别连不上服务（它依赖 Google 服务）。', 'no-speech': '没有听到声音，请靠近麦克风再试。', 'audio-capture': '没有找到麦克风设备。' };
+      say(m[e.error] || '语音识别出错：' + e.error); setMic(false);
+    };
+    recognition.onend = () => { setMic(false); recognition = null; };
+    setMic(true); say('正在听…');
+    try { recognition.start(); } catch (err) { setMic(false); recognition = null; say('无法启动语音识别，请重试。'); }
+  }
+
+  if (!canRecord && !SR) { micBtn.disabled = true; micBtn.title = '当前浏览器不支持语音输入'; }
+  micBtn.addEventListener('click', () => {
+    if (isRecording) { if (recognition) recognition.stop(); else stopRecording(); return; }
+    if (canRecord && serverSttOk) startRecording(); else startBrowserRecognition();
   });
+
+  function speakText(t) {
+    if (!settings.speak || !('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(t).replace(/```[\s\S]*?```/g, '（代码略）').slice(0, 500));
+    u.lang = LANG_MAP[settings.voiceLang] || 'zh-CN'; speechSynthesis.speak(u);
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const mine = history;
     const text = input.value.trim();
     if (!text && !pendingFile) return;
 
@@ -263,8 +427,8 @@
       if (!res.ok) throw new Error(data.error || '请求失败');
       const reply = data.reply || data.content || '没有收到回复';
       thinking.remove();
-      addMessage('bot', reply);
-      history.push({ role: 'assistant', content: reply });
+      if (mine === history) { addMessage('bot', reply); speakText(reply); }
+      mine.push({ role: 'assistant', content: reply });
       saveHistory();
     } catch (err) {
       thinking.remove();

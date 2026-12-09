@@ -18,3 +18,6 @@ migrations_dir = "./migrations"
 [vars]
 BETTER_AUTH_URL = "https://ai.zezhi.work"
 EMAIL_FROM = "AI/HUB <no-reply@ai.zezhi.work>"
+
+[ai]
+binding = "AI"
