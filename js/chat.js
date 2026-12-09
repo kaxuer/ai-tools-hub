@@ -13,6 +13,7 @@
   panel.className = 'chat-panel';
   panel.hidden = true;
   panel.innerHTML = `
+    <button class="chat-sidebar-toggle" type="button" aria-label="展开功能栏">☰</button>
     <aside class="chat-sidebar">
       <div class="section-title">功能</div>
       <button type="button" data-view="chat" class="active">对话</button>
@@ -112,6 +113,14 @@
       input.dispatchEvent(new Event('input'));
     });
   });
+
+  const toggleBtn = panel.querySelector('.chat-sidebar-toggle');
+  toggleBtn.addEventListener('click', () => {
+    panel.classList.toggle('sidebar-collapsed');
+    toggleBtn.textContent = panel.classList.contains('sidebar-collapsed') ? '☰' : '×';
+  });
+  // default collapsed on mobile
+  if (window.innerWidth < 640) panel.classList.add('sidebar-collapsed');
 
   sidebarBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -291,4 +300,39 @@
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return el;
   }
+
+  // PWA install button (more reliable)
+  let deferredPrompt = null;
+  const installBtn = document.createElement('button');
+  installBtn.className = 'chat-install';
+  installBtn.textContent = '安装到手机';
+  installBtn.style.cssText = 'margin:8px 12px 4px;padding:8px 14px;border-radius:999px;border:1px solid #b9f278;background:#18211c;color:#b9f278;font-size:13px;font-weight:650;cursor:pointer;align-self:flex-start;';
+  installBtn.hidden = false; // always show
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.hidden = false;
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') installBtn.hidden = true;
+      deferredPrompt = null;
+    } else {
+      // iOS or already handled
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      if (isIOS) {
+        alert('在 Safari 中：点击底部分享按钮 → 添加到主屏幕');
+      } else {
+        alert('如果之前安装过，请先完全卸载，再刷新页面后重试。\n或在浏览器菜单里寻找「安装应用」选项。');
+      }
+    }
+  });
+
+  const quick = panel.querySelector('.chat-quick');
+  if (quick) quick.after(installBtn);
+
 })();
