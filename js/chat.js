@@ -46,8 +46,8 @@
       <div class="voice-status" id="voice-status"></div>
       <div class="file-preview" id="file-preview" hidden></div>
       <form class="chat-input-area" id="chat-form">
-        <textarea id="chat-input" rows="1" placeholder="输入问题或按麦克风说话…" aria-label="输入消息"></textarea>
         <button class="chat-mic" type="button" id="chat-mic" title="语音输入">🎤</button>
+        <textarea id="chat-input" rows="1" placeholder="输入问题或按麦克风说话…" aria-label="输入消息"></textarea>
         <button class="chat-upload" type="button" id="chat-upload-btn" title="上传文件">上传</button>
         <button class="chat-send" type="submit">发送</button>
         <input type="file" id="chat-file" accept=".txt,.md,.json,.csv,image/png,image/jpeg,image/webp" hidden>
@@ -115,10 +115,12 @@
   });
 
   const toggleBtn = panel.querySelector('.chat-sidebar-toggle');
-  toggleBtn.addEventListener('click', () => {
-    panel.classList.toggle('sidebar-collapsed');
-    toggleBtn.textContent = panel.classList.contains('sidebar-collapsed') ? '☰' : '×';
-  });
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      panel.classList.toggle('sidebar-collapsed');
+      toggleBtn.textContent = panel.classList.contains('sidebar-collapsed') ? '☰' : '×';
+    });
+  }
   // default collapsed on mobile
   if (window.innerWidth < 640) panel.classList.add('sidebar-collapsed');
 
@@ -301,38 +303,46 @@
     return el;
   }
 
-  // PWA install button (more reliable)
+  
+
+
+  // PWA install — only show if not already installed
   let deferredPrompt = null;
   const installBtn = document.createElement('button');
   installBtn.className = 'chat-install';
   installBtn.textContent = '安装到手机';
   installBtn.style.cssText = 'margin:8px 12px 4px;padding:8px 14px;border-radius:999px;border:1px solid #b9f278;background:#18211c;color:#b9f278;font-size:13px;font-weight:650;cursor:pointer;align-self:flex-start;';
-  installBtn.hidden = false; // always show
+  installBtn.hidden = true;
+
+  // Already installed? (standalone mode)
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (!isStandalone) {
+    installBtn.hidden = false;
+  }
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    installBtn.hidden = false;
+    if (!isStandalone) installBtn.hidden = false;
   });
 
   installBtn.addEventListener('click', async () => {
     if (deferredPrompt) {
       deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') installBtn.hidden = true;
+      const choice = await deferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') installBtn.hidden = true;
       deferredPrompt = null;
     } else {
-      // iOS or already handled
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
       if (isIOS) {
         alert('在 Safari 中：点击底部分享按钮 → 添加到主屏幕');
       } else {
-        alert('如果之前安装过，请先完全卸载，再刷新页面后重试。\n或在浏览器菜单里寻找「安装应用」选项。');
+        alert('请在浏览器菜单中寻找「安装应用」或「添加到主屏幕」。');
       }
     }
   });
 
   const quick = panel.querySelector('.chat-quick');
-  if (quick) quick.after(installBtn);
+  if (quick && !isStandalone) quick.after(installBtn);
 
 })();
