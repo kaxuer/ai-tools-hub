@@ -1,8 +1,10 @@
 // functions/api/chat.js — stronger system prompt for coding / websites / PPT
-import { sameOrigin } from "../_lib/guard.js";
+import { sameOrigin, guardApi } from "../_lib/guard.js";
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return Response.json({ error: "请求来源不被允许" }, { status: 403 });
+  const limited = await guardApi(request, env, env.CHAT_RATE_LIMITER, "chat");
+  if (limited) return limited;
   if (Number(request.headers.get("Content-Length") || 0) > 6_000_000) return Response.json({ error: "内容过大" }, { status: 413 });
   if (!env.XAI_API_KEY) {
     return Response.json({ error: "AI 服务尚未配置（缺少 XAI_API_KEY）" }, { status: 503 });

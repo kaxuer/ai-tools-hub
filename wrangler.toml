@@ -21,3 +21,21 @@ EMAIL_FROM = "AI/HUB <no-reply@ai.zezhi.work>"
 
 [ai]
 binding = "AI"
+
+# 按 IP 的每分钟限流（Workers Rate Limiting 绑定，period 只能是 10 或 60 秒）。
+# namespace_id 是账号内自定义的正整数标识，两个绑定用不同的 id，计数互不影响。
+[[ratelimits]]
+name = "CHAT_RATE_LIMITER"
+namespace_id = "2001"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[ratelimits]]
+name = "TRANSCRIBE_RATE_LIMITER"
+namespace_id = "2002"
+
+  [ratelimits.simple]
+  limit = 15
+  period = 60

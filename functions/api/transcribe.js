@@ -1,12 +1,14 @@
 // functions/api/transcribe.js — 语音转文字（Cloudflare Workers AI · Whisper）
 import { Buffer } from "node:buffer";
-import { sameOrigin } from "../_lib/guard.js";
+import { sameOrigin, guardApi } from "../_lib/guard.js";
 
 const MAX_BYTES = 2.5 * 1024 * 1024;           // 16kHz 单声道 WAV 约 80 秒
 const LANGS = new Set(["zh", "en", "ja", "ko"]);
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return Response.json({ error: "请求来源不被允许" }, { status: 403 });
+  const limited = await guardApi(request, env, env.TRANSCRIBE_RATE_LIMITER, "transcribe");
+  if (limited) return limited;
   if (!env.AI) return Response.json({ error: "语音识别服务尚未配置（缺少 AI 绑定）" }, { status: 503 });
   if (!(request.headers.get("Content-Type") || "").startsWith("audio/")) {
     return Response.json({ error: "不支持的音频类型" }, { status: 415 });
