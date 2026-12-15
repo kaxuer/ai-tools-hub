@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),A=$('#app'),pad=n=>String(n+1).padStart(2,'0');
 let cat='all',kw='',cmp=['deepseek','claude'],raf;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dot=t=>`<i class="dt d${t.cn}"></i>${CN[t.cn][1]}`;
+const dot=t=>(t.cn==null||!CN[t.cn])?'':`<i class="dt d${t.cn}"></i>${CN[t.cn][1]}`;
 const lis=s=>s.split('|').map(x=>`<li>${x}</li>`).join('');
 const row=(t,x)=>`<a class="rw" href="#/tool/${t.id}"><span class="mono">${pad(T.indexOf(t))}</span><span><b>${t.n}</b><small>${x||t.d}</small></span><span class="mono c">${C[t.c]}</span><span class="mono s">${dot(t)}</span><span>→</span></a>`;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
@@ -190,13 +190,22 @@ function creatorTutorial(){
 function tool(id){
   const i=T.findIndex(x=>x.id===id); if(i<0)return notFound();
   const t=T[i],nx=T[(i+1)%T.length],pv=T[(i+T.length-1)%T.length];
+  const free=t.f===1?'有':t.f===0?'无':t.freeNote||'';
+  const facts=[
+    `<div><span class="lb">厂商</span><a href="#/companies/${encodeURIComponent(t.co)}">${t.co}</a></div>`,
+    `<div><span class="lb">类别</span>${C[t.c]}</div>`,
+    t.p?`<div><span class="lb">价格</span>${t.p}</div>`:'',
+    t.cn!=null?`<div><span class="lb">中国大陆</span>${dot(t)}</div>`:'',
+    free?`<div><span class="lb">免费额度</span>${free}</div>`:''
+  ].join('');
+  const steps=t.st?`<div class="blk"><span class="lb">上手步骤</span>${t.st.split('|').map((s,k)=>`<div class="sp"><span class="n">${pad(k)}</span><p>${s}</p></div>`).join('')}</div>`:'';
+  const prompt=t.q?`<div class="blk"><span class="lb">提示词示例 · 点击复制</span><div class="pr">${t.q}</div></div>`:'';
+  const notes=(t.pro||t.con)?`<div class="two">${t.pro?`<div><span class="lb">优点</span><ul>${lis(t.pro)}</ul></div>`:''}${t.con?`<div><span class="lb">注意</span>${t.con}</div>`:''}</div>`:'';
   A.innerHTML=`<section class="pg"><a class="mono back" href="#/">← 索引</a>
   <h1 class="big">${t.n}</h1>
-  <div class="gr"><div><span class="lb">厂商</span><a href="#/companies/${encodeURIComponent(t.co)}">${t.co}</a></div><div><span class="lb">类别</span>${C[t.c]}</div><div><span class="lb">价格</span>${t.p}</div><div><span class="lb">中国大陆</span>${dot(t)}</div></div>
+  <div class="gr">${facts}</div>
   <p class="lead">${t.d}</p><a class="btn" target="_blank" rel="noopener" href="${t.u}">前往官网 ↗</a><a class="btn" href="#/compare">去对比 →</a>${GUIDES[t.id]?`<a class="btn" href="${GUIDES[t.id]}">详细教程 →</a>`:''}
-  <div class="blk"><span class="lb">上手步骤</span>${t.st.split('|').map((s,k)=>`<div class="sp"><span class="n">${pad(k)}</span><p>${s}</p></div>`).join('')}</div>
-  <div class="blk"><span class="lb">提示词示例 · 点击复制</span><div class="pr">${t.q}</div></div>
-  <div class="two"><div><span class="lb">优点</span><ul>${lis(t.pro)}</ul></div><div><span class="lb">注意</span>${t.con}</div></div>
+  ${steps}${prompt}${notes}
   <div class="nx"><a href="#/tool/${pv.id}">← ${pv.n}</a><a href="#/tool/${nx.id}">${nx.n} →</a></div></section>`;
 }
 function learn(){
@@ -459,7 +468,7 @@ async function account(){
 }
 function compare(){
   const sel=cmp.map(id=>T.find(x=>x.id===id)).filter(Boolean);
-  const rows=[['类别',t=>C[t.c]],['厂商',t=>t.co],['价格',t=>t.p],['免费额度',t=>t.f?'有':'无'],['中国大陆',t=>dot(t)],['优点',t=>t.pro.split('|').join('<br>')],['注意',t=>t.con]];
+  const rows=[['类别',t=>C[t.c]],['厂商',t=>t.co],['价格',t=>t.p||''],['免费额度',t=>t.f===1?'有':t.f===0?'无':(t.freeNote||'')],['中国大陆',t=>dot(t)],['优点',t=>t.pro?t.pro.split('|').join('<br>'):''],['注意',t=>t.con||'']];
   A.innerHTML=`<section class="pg"><h1 class="big" style="margin-bottom:24px">工具对比</h1><span class="lb">最多选 3 个</span>
   <div class="cats">${T.map(t=>`<button class="${cmp.includes(t.id)?'on':''}" data-m="${t.id}">${t.n}</button>`).join('')}</div>
   <div class="tb"><table><tr><th></th>${sel.map(t=>`<th class="h"><a href="#/tool/${t.id}">${t.n}</a></th>`).join('')}</tr>
@@ -471,8 +480,8 @@ function pick(){
   <h1 class="sent">我想找一款用于<select id="pc">${o(C)}</select>的工具，预算<select id="pb">${o({any:'可以付费',free:'只用免费'})}</select>，网络<select id="pn">${o({any:'不限',cn:'需大陆直接可用'})}</select>。</h1>
   <div id="res" style="margin-top:50px;border-top:1px solid var(--ln)"></div></section>`;
   const go=()=>{const c=$('#pc').value,fr=$('#pb').value==='free',cn=$('#pn').value==='cn';
-    const l=T.filter(t=>t.c===c&&(!fr||t.f)&&(!cn||t.cn===1)).sort((a,b)=>b.r-a.r);
-    $('#res').innerHTML=l.length?l.map(t=>row(t,'推荐理由：'+t.pro.split('|')[0])).join(''):'<div class="empty-state"><strong>没有符合条件的工具</strong>试试放宽预算或网络条件，或换一个分类。</div>';reveal()};
+    const l=T.filter(t=>t.c===c&&(!fr||t.f===1)&&(!cn||t.cn===1)).sort((a,b)=>(b.r||0)-(a.r||0));
+    $('#res').innerHTML=l.length?l.map(t=>row(t,t.pro?'推荐理由：'+t.pro.split('|')[0]:t.d)).join(''):'<div class="empty-state"><strong>没有符合条件的工具</strong>试试放宽预算或网络条件，或换一个分类。</div>';reveal()};
   document.querySelectorAll('select').forEach(s=>s.onchange=go); go();
 }
 let companyRegion='all';
@@ -482,9 +491,7 @@ function browseTabs(which){
   return `<div class="browse-tabs" role="navigation" aria-label="浏览方式">${tab('use','#/use','按用途浏览')}${tab('company','#/companies','按公司浏览')}</div>`;
 }
 function companyProducts(){
-  const site=T.map(t=>({id:t.id,n:t.n,co:t.co,c:t.c,d:t.d,u:t.u,cn:t.cn,f:t.f,old:FORMER[t.id]||'',src:'site',freeNote:''}));
-  const extra=EXTRA.map(p=>({id:'',src:'new',old:'',freeNote:'',cn:null,f:null,...p}));
-  return site.concat(extra);
+  return T.map(t=>({id:t.id,n:t.n,co:t.co,c:t.c,d:t.d,u:t.u,cn:t.cn==null?null:t.cn,f:t.f==null?null:t.f,old:t.old||FORMER[t.id]||'',src:t.added?'new':'site',freeNote:t.freeNote||''}));
 }
 function productsOf(co){return companyProducts().filter(p=>p.co===co)}
 function sortedCompanies(region){
@@ -569,8 +576,8 @@ function renderCompanyOverview(){
   ${browseTabs('company')}
   <div class="co-filters" role="group" aria-label="按公司所在地筛选">${filters}<span class="co-filter-note">产品多的公司排在前面。国内 / 海外按公司所在地划分，和「大陆可用」不是同一件事。</span></div>
   <div class="co-stage" id="co-stage"><svg class="co-links" id="co-links" aria-hidden="true"></svg><div class="co-canvas">${map}</div></div>
-  <p class="co-hint">点击任意公司查看它的产品 · 共 ${sortedCompanies('all').length} 家公司，${products.length} 款产品。工具库中的 ${T.length} 款都在其中，另有 ${EXTRA.length} 款同公司产品标为「新增」。</p>
-  <p class="co-hint">新增产品的大陆可用和免费额度，只在 2026-12-15 核对过官方页面时才标注。</p></section>`;
+  <p class="co-hint">点击任意公司查看它的产品 · 共 ${sortedCompanies('all').length} 家公司，${products.length} 款产品，与按用途浏览列出的是同一批。</p>
+  <p class="co-hint">标「新增」的产品也已收入工具库。大陆可用和免费额度只在 2026-12-15 核对过官方页面时才标注。</p></section>`;
   scheduleCompanyLinks();
 }
 function renderCompany(co){

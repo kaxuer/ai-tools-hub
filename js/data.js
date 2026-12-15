@@ -33,7 +33,18 @@ const T=[
 {id:'gamma',n:'Gamma',co:'Gamma',c:'office',cn:2,f:1,r:3,u:'https://gamma.app',p:'有免费额度，更多功能需订阅，以官网为准',d:'AI 制作演示文稿、文档和网页的工具，输入主题或大纲就能生成排好版的页面',st:'打开官网并登录|输入主题，或粘贴大纲让它生成|逐页检查内容，修改后导出或分享',q:'请为“团队季度复盘”生成 8 页演示文稿：目标回顾、数据、问题、经验、下季度计划，每页不超过 4 条要点。',pro:'出稿快，排版省心|适合做初稿',con:'生成的内容和数据需要自己逐页核对；导出与分享功能以官网为准'},
 {id:'canva',n:'Canva',co:'Canva',c:'office',cn:2,f:1,r:4,u:'https://www.canva.com',p:'有免费方案，更多功能需订阅，以官网为准',d:'在线设计工具，里面的 AI 功能可以辅助生成图片和文案，并排版海报和演示文稿',st:'打开官网并登录|选择海报、PPT 或社交图片模板|用 AI 功能生成内容，再调整排版和配色',q:'帮我做一张读书分享会的海报：标题“一起读书”，时间地点留空位，风格简洁温暖。',pro:'模板多，适合没有设计基础的人|可在线协作',con:'AI 功能的额度与可用范围以官网说明为准；商用素材请留意授权'},
 {id:'coze',n:'扣子 Coze',co:'字节跳动',c:'agent',cn:1,f:1,r:3,u:'https://www.coze.cn',p:'免费与付费方案以官网说明为准',d:'字节跳动的智能体搭建平台，不写代码也能做自己的聊天机器人和自动化工作流',st:'打开官网并登录|创建一个智能体，写清楚它的角色和规则|添加需要的插件或知识库，在预览里反复测试',q:'你是一名“新手 AI 学习助手”。只回答与 AI 入门有关的问题，用通俗的话回答，每次最后给出一个小练习。',pro:'上手门槛低，适合做第一个智能体|国内可直接使用',con:'复杂流程需要花时间调试；对外发布前要测试各种提问并检查回答是否可靠'},
-{id:'ollama',n:'Ollama',co:'Ollama',c:'agent',cn:2,f:1,r:3,u:'https://ollama.com',p:'软件免费，模型的使用条款以各模型说明为准',d:'在自己电脑上运行开源大模型的工具，数据留在本机，不依赖在线服务',st:'到官网下载安装|在命令行或客户端里选择并下载一个模型|在本机直接对话，或让其他软件连接它',q:'请用简单的话解释什么是提示词，并给我 3 个可以立刻练习的例子。',pro:'数据留在本机，便于处理敏感内容|可离线使用',con:'需要较好的电脑配置，效果取决于所选模型；下载模型需要较大空间和流量'}
+{id:'ollama',n:'Ollama',co:'Ollama',c:'agent',cn:2,f:1,r:3,u:'https://ollama.com',p:'软件免费，模型的使用条款以各模型说明为准',d:'在自己电脑上运行开源大模型的工具，数据留在本机，不依赖在线服务',st:'到官网下载安装|在命令行或客户端里选择并下载一个模型|在本机直接对话，或让其他软件连接它',q:'请用简单的话解释什么是提示词，并给我 3 个可以立刻练习的例子。',pro:'数据留在本机，便于处理敏感内容|可离线使用',con:'需要较好的电脑配置，效果取决于所选模型；下载模型需要较大空间和流量'},
+// 以下 9 款原只出现在按公司浏览。added 表示后来补进工具库。
+// cn / f / freeNote 只保留 2026-12-15 已核对的官方信息；没有核对的字段不写，页面上不标注。
+{id:'codex',n:'Codex',co:'OpenAI',c:'code',added:1,u:'https://openai.com/codex/',d:'OpenAI 的 AI 编程助手，可处理修 bug、重构、开发新功能等工程任务，支持多个智能体并行工作，也能自动审查代码改动；包含在 ChatGPT 套餐中'},
+{id:'antigravity',n:'Google Antigravity',co:'Google',c:'code',added:1,u:'https://antigravity.google/',d:'Google 的智能体开发平台，提供桌面应用、命令行和 AI 编程 IDE，可让多个编程智能体并行工作'},
+{id:'flow',n:'Flow',co:'Google',c:'vid',added:1,f:1,u:'https://labs.google/flow',d:'Google 的 AI 影片制作工具，基于 Veo 等模型，用文字描述生成和制作电影感的视频片段与场景'},
+{id:'kimicode',n:'Kimi Code',co:'月之暗面',c:'code',added:1,cn:1,f:0,u:'https://www.kimi.com/code/docs/',d:'面向开发者的编程助手套件，用于写代码、维护代码库，可在命令行（CLI）或 VS Code 插件中使用'},
+{id:'kimiwork',n:'Kimi Work',co:'月之暗面',c:'agent',added:1,cn:1,f:1,u:'https://www.kimi.com/products/kimi-work',d:'面向知识工作者的本地桌面智能体（Mac / Windows），可处理电脑本地文件、跨桌面应用自动化、完成长任务'},
+{id:'kimiclaw',n:'Kimi Claw',co:'月之暗面',c:'agent',added:1,cn:1,freeNote:'云端需会员，插件关联可免费',u:'https://www.kimi.com/bot',d:'零部署的云端自动化平台，可 7×24 常驻云端运行，并能接入飞书、微信等平台做机器人'},
+{id:'qoder',n:'Qoder CN',co:'阿里巴巴',c:'code',added:1,cn:1,f:1,old:'通义灵码',u:'https://qoder.cn/',d:'阿里云的智能编码助手，提供代码补全、智能问答、多文件修改和编程智能体，支持 IDE 及 VS Code、JetBrains 等插件'},
+{id:'ima',n:'ima',co:'腾讯',c:'office',added:1,cn:1,u:'https://ima.qq.com',d:'腾讯的 AI 知识管家：以个人或团队知识库为基础，导入文件、网页、音频等资料后，可基于知识库问答并溯源原文，辅助阅读和写作'},
+{id:'grokbuild',n:'Grok Build',co:'xAI',c:'code',added:1,u:'https://grok.com/product/build',d:'xAI 的自主 AI 编程智能体平台，供工程团队把编码任务交给智能体处理'}
 ];
 
 // 独立详细教程页（对应 content/tutorials/ 下的文件名）：工具 id → 地址
@@ -56,21 +67,6 @@ const GUIDES={
   deepl:'/tutorials/deepl'
 };
 
-// 按公司浏览补充的产品，不进入上面的工具库。产品集合与预览稿一致。
-// cn / f 只在 2026-12-15 能从官方页面确认时填写；确认不了就留空，页面上不标注。
-// cn：1 大陆可用，0 官方不开放。f：1 有免费额度，0 无免费额度。
-// freeNote：官方说明无法收成「有 / 无」时的短注。
-const EXTRA=[
-{n:'Codex',co:'OpenAI',c:'code',u:'https://openai.com/codex/',d:'OpenAI 的 AI 编程助手，可处理修 bug、重构、开发新功能等工程任务，支持多个智能体并行工作，也能自动审查代码改动；包含在 ChatGPT 套餐中'},
-{n:'Google Antigravity',co:'Google',c:'code',u:'https://antigravity.google/',d:'Google 的智能体开发平台，提供桌面应用、命令行和 AI 编程 IDE，可让多个编程智能体并行工作'},
-{n:'Flow',co:'Google',c:'vid',u:'https://labs.google/flow',d:'Google 的 AI 影片制作工具，基于 Veo 等模型，用文字描述生成和制作电影感的视频片段与场景',f:1},
-{n:'Kimi Code',co:'月之暗面',c:'code',u:'https://www.kimi.com/code/docs/',d:'面向开发者的编程助手套件，用于写代码、维护代码库，可在命令行（CLI）或 VS Code 插件中使用',cn:1,f:0},
-{n:'Kimi Work',co:'月之暗面',c:'agent',u:'https://www.kimi.com/products/kimi-work',d:'面向知识工作者的本地桌面智能体（Mac / Windows），可处理电脑本地文件、跨桌面应用自动化、完成长任务',cn:1,f:1},
-{n:'Kimi Claw',co:'月之暗面',c:'agent',u:'https://www.kimi.com/bot',d:'零部署的云端自动化平台，可 7×24 常驻云端运行，并能接入飞书、微信等平台做机器人',cn:1,freeNote:'云端需会员，插件关联可免费'},
-{n:'Qoder CN',co:'阿里巴巴',c:'code',u:'https://qoder.cn/',d:'阿里云的智能编码助手，提供代码补全、智能问答、多文件修改和编程智能体，支持 IDE 及 VS Code、JetBrains 等插件',cn:1,f:1,old:'通义灵码'},
-{n:'ima',co:'腾讯',c:'office',u:'https://ima.qq.com',d:'腾讯的 AI 知识管家：以个人或团队知识库为基础，导入文件、网页、音频等资料后，可基于知识库问答并溯源原文，辅助阅读和写作',cn:1},
-{n:'Grok Build',co:'xAI',c:'code',u:'https://grok.com/product/build',d:'xAI 的自主 AI 编程智能体平台，供工程团队把编码任务交给智能体处理'}
-];
 // 工具库里已有产品的曾用名，只在按公司浏览时标出
 const FORMER={
   gemini:'Bard',
