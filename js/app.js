@@ -31,6 +31,7 @@ function home(){
     <a class="tutorial-card" href="#/tutorial/creator"><span class="eyebrow">CREATOR WORKFLOW · 单条视频试跑</span><h3>我是抖音创作者，怎么让 AI 帮我剪视频？</h3><p>从挑选工具、注册安装、准备素材，到 AI 辅助剪辑、人工审核和发布，按步骤跑通第一条视频。</p><span class="tag">打开完整教程 →</span></a>
   </section>
   <section class="sec" id="tools"><div class="intro"><div><span class="eyebrow">THE TOOL DIRECTORY</span><h2>找到适合你的工具</h2></div><a class="l" href="#/pick">不知道选什么？帮我推荐 →</a></div>
+  ${browseTabs('use')}
   <div class="bar"><div class="cats" id="cats"></div><input id="q" aria-label="搜索 AI 工具" placeholder="搜索工具、厂商或用途…" value="${esc(kw)}"></div><div id="ix"></div></section>
   <section class="band"><div><span class="eyebrow">LEARN WITH AI/HUB</span><h2>不只是收藏工具，<br>更要学会用它。</h2><p>以场景为线索，逐步建立提示词、工作流和判断结果的能力。高级内容围绕官方工具与合规使用方式设计。</p></div><a class="btn" href="#/tutorials">浏览场景教程 →</a></section>`;
   $('#q').oninput=e=>{kw=e.target.value.trim().toLowerCase();list()};
@@ -191,7 +192,7 @@ function tool(id){
   const t=T[i],nx=T[(i+1)%T.length],pv=T[(i+T.length-1)%T.length];
   A.innerHTML=`<section class="pg"><a class="mono back" href="#/">← 索引</a>
   <h1 class="big">${t.n}</h1>
-  <div class="gr"><div><span class="lb">厂商</span>${t.co}</div><div><span class="lb">类别</span>${C[t.c]}</div><div><span class="lb">价格</span>${t.p}</div><div><span class="lb">中国大陆</span>${dot(t)}</div></div>
+  <div class="gr"><div><span class="lb">厂商</span><a href="#/companies/${encodeURIComponent(t.co)}">${t.co}</a></div><div><span class="lb">类别</span>${C[t.c]}</div><div><span class="lb">价格</span>${t.p}</div><div><span class="lb">中国大陆</span>${dot(t)}</div></div>
   <p class="lead">${t.d}</p><a class="btn" target="_blank" rel="noopener" href="${t.u}">前往官网 ↗</a><a class="btn" href="#/compare">去对比 →</a>${GUIDES[t.id]?`<a class="btn" href="${GUIDES[t.id]}">详细教程 →</a>`:''}
   <div class="blk"><span class="lb">上手步骤</span>${t.st.split('|').map((s,k)=>`<div class="sp"><span class="n">${pad(k)}</span><p>${s}</p></div>`).join('')}</div>
   <div class="blk"><span class="lb">提示词示例 · 点击复制</span><div class="pr">${t.q}</div></div>
@@ -474,6 +475,142 @@ function pick(){
     $('#res').innerHTML=l.length?l.map(t=>row(t,'推荐理由：'+t.pro.split('|')[0])).join(''):'<div class="empty-state"><strong>没有符合条件的工具</strong>试试放宽预算或网络条件，或换一个分类。</div>';reveal()};
   document.querySelectorAll('select').forEach(s=>s.onchange=go); go();
 }
+let companyRegion='all';
+const ORDER=['chat','code','img','vid','audio','office','search','translate','agent'];
+function browseTabs(which){
+  const tab=(id,href,label)=>`<a class="browse-tab${which===id?' on':''}" href="${href}"${which===id?' aria-current="page"':''}>${label}</a>`;
+  return `<div class="browse-tabs" role="navigation" aria-label="浏览方式">${tab('use','#/use','按用途浏览')}${tab('company','#/companies','按公司浏览')}</div>`;
+}
+function companyProducts(){
+  const site=T.map(t=>({id:t.id,n:t.n,co:t.co,c:t.c,d:t.d,u:t.u,cn:t.cn,f:t.f,old:FORMER[t.id]||'',src:'site',freeNote:''}));
+  const extra=EXTRA.map(p=>({id:'',src:'new',old:'',freeNote:'',cn:null,f:null,...p}));
+  return site.concat(extra);
+}
+function productsOf(co){return companyProducts().filter(p=>p.co===co)}
+function sortedCompanies(region){
+  const names=[...new Set(companyProducts().map(p=>p.co))];
+  return names.filter(co=>region==='all'||((DOMESTIC.has(co)?'cn':'os')===region)).sort((a,b)=>{
+    const diff=productsOf(b).length-productsOf(a).length;
+    if(diff) return diff;
+    const place=name=>DOMESTIC.has(name)?0:1;
+    if(place(a)!==place(b)) return place(a)-place(b);
+    return a.localeCompare(b,'zh');
+  });
+}
+function regionOf(co){return DOMESTIC.has(co)?'国内':'海外'}
+function productBadges(p){
+  let html='';
+  if(p.src==='new') html+=`<span class="co-badge co-new">新增</span>`;
+  if(p.old) html+=`<span class="co-badge co-old">原名 ${esc(p.old)}</span>`;
+  if(p.cn!=null&&CN[p.cn]) html+=`<span class="co-badge">${dot({cn:p.cn})}</span>`;
+  if(p.f===1) html+=`<span class="co-badge co-free">有免费额度</span>`;
+  else if(p.f===0) html+=`<span class="co-badge co-paid">无免费额度</span>`;
+  else if(p.freeNote) html+=`<span class="co-badge co-free">${esc(p.freeNote)}</span>`;
+  return html;
+}
+function officialLink(url){
+  if(!/^https:\/\//.test(url)) return esc(url);
+  return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`;
+}
+function productCard(p){
+  const title=p.id?`<a class="co-pn" href="#/tool/${p.id}">${esc(p.n)}</a>`:`<span class="co-pn">${esc(p.n)}</span>`;
+  const guide=p.id&&GUIDES[p.id]?`<p class="co-plinks"><a class="co-more" href="${GUIDES[p.id]}">详细教程</a></p>`:'';
+  return `<article class="co-prod"><div class="co-pn-row">${title}${productBadges(p)}</div><p class="co-pd">作用：${esc(p.d)}</p><p class="co-pu">官网：${officialLink(p.u)}</p>${guide}</article>`;
+}
+function companyCard(co){
+  const list=productsOf(co);
+  return `<a class="co-card" href="#/companies/${encodeURIComponent(co)}"><span><span class="co-nm">${esc(co)}</span><span class="co-meta">${regionOf(co)} · ${list.map(p=>esc(p.n)).join('、')}</span></span><span class="co-cnt">${list.length} 款</span></a>`;
+}
+function drawCompanyLinks(){
+  const svg=document.getElementById('co-links'),stage=document.getElementById('co-stage');
+  if(!svg||!stage) return;
+  if(innerWidth<=900){svg.innerHTML='';return}
+  const sr=stage.getBoundingClientRect();
+  if(!sr.width||!sr.height) return;
+  svg.setAttribute('viewBox','0 0 '+sr.width+' '+sr.height);
+  const pt=(el,side)=>{const r=el.getBoundingClientRect();const y=r.top+r.height/2-sr.top;const x=(side==='r'?r.right:side==='l'?r.left:r.left+r.width/2)-sr.left;return [x,y]};
+  const pairs=[];
+  const root=document.getElementById('co-root');
+  const node=document.getElementById('co-node');
+  if(node){
+    pairs.push([root,'r',node,'l']);
+    document.querySelectorAll('.co-cat').forEach(cat=>{
+      pairs.push([node,'r',cat,'l']);
+      cat.parentElement.querySelectorAll('.co-prod').forEach(prod=>pairs.push([cat,'r',prod,'l']));
+    });
+  }else{
+    document.querySelectorAll('#co-left .co-card').forEach(el=>pairs.push([root,'l',el,'r']));
+    document.querySelectorAll('#co-right .co-card').forEach(el=>pairs.push([root,'r',el,'l']));
+  }
+  svg.innerHTML=pairs.map(([a,sa,b,sb])=>{
+    const [x1,y1]=pt(a,sa),[x2,y2]=pt(b,sb),mx=(x1+x2)/2;
+    return `<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" fill="none" stroke="#9fb08f" stroke-width="1.6"/>`;
+  }).join('');
+}
+function scheduleCompanyLinks(){requestAnimationFrame(drawCompanyLinks)}
+function renderCompanyOverview(){
+  companyNarrow=innerWidth<=900;
+  document.title='按公司浏览 AI · AI/HUB';
+  const products=companyProducts();
+  const names=sortedCompanies(companyRegion);
+  const shown=names.reduce((sum,co)=>sum+productsOf(co).length,0);
+  const mobile=innerWidth<=900;
+  const filters=[['all','全部'],['cn','国内'],['os','海外']].map(([id,label])=>`<button type="button" class="browse-tab${companyRegion===id?' on':''}" data-co-region="${id}" aria-pressed="${companyRegion===id}">${label}</button>`).join('');
+  let map;
+  if(mobile){
+    map=`<div class="co-ov co-stack"><div class="co-root" id="co-root"><b>AI 公司</b><small>${names.length} 家公司 · ${shown} 款产品</small></div><div class="co-col">${names.map(companyCard).join('')}</div></div>`;
+  }else{
+    const left=[],right=[];
+    names.forEach((co,i)=>(i%2?right:left).push(co));
+    map=`<div class="co-ov"><div class="co-col co-left" id="co-left">${left.map(companyCard).join('')}</div><div class="co-root" id="co-root"><b>AI 公司</b><small>${names.length} 家公司 · ${shown} 款产品</small></div><div class="co-col co-right" id="co-right">${right.map(companyCard).join('')}</div></div>`;
+  }
+  A.innerHTML=`<section class="co-page"><div class="eyebrow">TOOLS / BY COMPANY</div><h1 class="co-title">按公司浏览 AI</h1>
+  <p class="co-sub">中心是「AI 公司」，外圈是各家公司。点开一家公司，会按对话、编程、绘图等用途列出它的 AI 产品。改过名的标出原名；工具库里已有介绍的，名称可以点进站内页面。</p>
+  ${browseTabs('company')}
+  <div class="co-filters" role="group" aria-label="按公司所在地筛选">${filters}<span class="co-filter-note">产品多的公司排在前面。国内 / 海外按公司所在地划分，和「大陆可用」不是同一件事。</span></div>
+  <div class="co-stage" id="co-stage"><svg class="co-links" id="co-links" aria-hidden="true"></svg><div class="co-canvas">${map}</div></div>
+  <p class="co-hint">点击任意公司查看它的产品 · 共 ${sortedCompanies('all').length} 家公司，${products.length} 款产品。工具库中的 ${T.length} 款都在其中，另有 ${EXTRA.length} 款同公司产品标为「新增」。</p>
+  <p class="co-hint">新增产品的大陆可用和免费额度，只在 2026-12-15 核对过官方页面时才标注。</p></section>`;
+  scheduleCompanyLinks();
+}
+function renderCompany(co){
+  companyNarrow=innerWidth<=900;
+  document.title=co+' 的 AI 产品 · AI/HUB';
+  const products=companyProducts();
+  const list=productsOf(co);
+  const cats=ORDER.filter(c=>list.some(p=>p.c===c));
+  const rows=cats.map(c=>{
+    const items=list.filter(p=>p.c===c);
+    return `<div class="co-catrow"><div class="co-cat">${C[c]}<small>${items.length} 款</small></div><div class="co-prods">${items.map(productCard).join('')}</div></div>`;
+  }).join('');
+  const chips=sortedCompanies('all').map(name=>`<a class="co-chip${name===co?' on':''}" href="#/companies/${encodeURIComponent(name)}"${name===co?' aria-current="page"':''}>${esc(name)}</a>`).join('');
+  const mobile=innerWidth<=900;
+  const body=mobile
+    ? `<div class="co-cv co-stack"><a class="co-root" id="co-root" href="#/companies"><b>${esc(co)}</b><small>返回全部公司</small></a><div class="co-cats">${rows}</div></div>`
+    : `<div class="co-cv"><a class="co-root" id="co-root" href="#/companies" title="返回全部公司"><b>AI 公司</b><small>点击返回</small></a><div class="co-node" id="co-node"><b>${esc(co)}</b><small>${list.length} 款产品 · ${cats.length} 个分类</small></div><div class="co-cats">${rows}</div></div>`;
+  A.innerHTML=`<section class="co-page"><div class="eyebrow">TOOLS / BY COMPANY</div><h1 class="co-title">${esc(co)} 的 AI 产品</h1>
+  <p class="co-sub">${regionOf(co)}公司 · ${esc(list.map(p=>p.n).join('、'))}。官网地址可以点击；已收入工具库的产品，名称链到站内介绍。</p>
+  ${browseTabs('company')}
+  <p class="co-back"><a class="browse-tab" href="#/companies">← 返回全部公司</a></p>
+  <div class="co-stage" id="co-stage"><svg class="co-links" id="co-links" aria-hidden="true"></svg><div class="co-canvas">${body}</div></div>
+  <div class="co-switch"><span>切换公司：</span>${chips}</div>
+  <p class="co-hint">共 ${sortedCompanies('all').length} 家公司，${products.length} 款产品</p></section>`;
+  scheduleCompanyLinks();
+}
+function scrollBelowHeader(el){
+  if(!el) return;
+  const header=document.querySelector('.top');
+  const sticky=header&&getComputedStyle(header).position==='sticky';
+  const offset=sticky?header.offsetHeight+16:12;
+  const top=Math.max(0, el.getBoundingClientRect().top+scrollY-offset);
+  try{scrollTo({top, left:0, behavior:'instant'})}catch(error){scrollTo(0, top)}
+}
+function openCompanies(name){
+  highlightNav('companies');
+  if(!name){renderCompanyOverview();return}
+  if(sortedCompanies('all').includes(name)){renderCompany(name);return}
+  notFound();
+}
 const PAGE_TITLE=document.title;
 function highlightNav(activePath){
   document.querySelectorAll('.top .l').forEach(a=>{
@@ -507,11 +644,13 @@ function route(){
     return;
   }
   scrollTo(0,0);
-  const parts=hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+  const parts=hash.replace(/^#\/?/,'').split('/').filter(Boolean).map(part=>{try{return decodeURIComponent(part)}catch(error){return part}});
   const [p,id,extra]=parts;
+  if(p==='companies'){if(extra!==undefined){notFound();return} openCompanies(id||'');return}
   if(extra!==undefined){notFound();return}
   const activePath=!p?'':p==='tutorial'?'tutorials':p==='role'?'careers':p==='auth'?'account':p;
   if(!p){highlightNav('');home();return}
+  if(p==='use'){highlightNav('');home();requestAnimationFrame(()=>{scrollTo({top:0,left:0,behavior:'instant'});scrollBelowHeader(document.getElementById('tools'))});return}
   if(p==='tool'){if(id&&T.some(t=>t.id===id)){highlightNav(activePath);tool(id)}else notFound();return}
   if(p==='role'){if(id){highlightNav(activePath);roleGuide(id)}else notFound();return}
   if(p==='tutorial'){if(id==='creator'){highlightNav(activePath);creatorTutorial()}else notFound();return}
@@ -521,12 +660,26 @@ function route(){
   notFound();
 }
 document.addEventListener('click',e=>{
+  const regionBtn=e.target.closest('[data-co-region]');
+  if(regionBtn){companyRegion=regionBtn.dataset.coRegion;renderCompanyOverview();return}
   const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]'),p=e.target.closest('.pr');
   if(c){cat=c.dataset.c;list()}
   else if(m){const id=m.dataset.m;cmp=cmp.includes(id)?cmp.filter(x=>x!==id):[...cmp,id].slice(-3);compare()}
   else if(p&&navigator.clipboard){const tx=p.textContent;navigator.clipboard.writeText(tx).then(()=>{p.textContent='已复制 ✓';setTimeout(()=>p.textContent=tx,1200)}).catch(()=>{})}
 });
 addEventListener('hashchange',route);
+let companyResize=0,companyNarrow=null;
+addEventListener('resize',()=>{
+  if(!location.hash.startsWith('#/companies')) return;
+  cancelAnimationFrame(companyResize);
+  companyResize=requestAnimationFrame(()=>{
+    const parts=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean).map(part=>{try{return decodeURIComponent(part)}catch(error){return part}});
+    if(parts[0]!=='companies'||parts.length>2) return;
+    const narrow=innerWidth<=900;
+    if(narrow!==companyNarrow){if(parts[1]) renderCompany(parts[1]); else renderCompanyOverview()}
+    else drawCompanyLinks();
+  });
+});
 
 // ===== 首页背景：抖动（dither）噪声场 =====
 const W=192,H=108,im=new ImageData(W,H),BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],still=matchMedia('(prefers-reduced-motion: reduce)').matches;

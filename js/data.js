@@ -55,3 +55,28 @@ const GUIDES={
   metaso:'/tutorials/metaso',
   deepl:'/tutorials/deepl'
 };
+
+// 按公司浏览补充的产品，不进入上面的工具库。产品集合与预览稿一致。
+// cn / f 只在 2026-12-15 能从官方页面确认时填写；确认不了就留空，页面上不标注。
+// cn：1 大陆可用，0 官方不开放。f：1 有免费额度，0 无免费额度。
+// freeNote：官方说明无法收成「有 / 无」时的短注。
+const EXTRA=[
+{n:'Codex',co:'OpenAI',c:'code',u:'https://openai.com/codex/',d:'OpenAI 的 AI 编程助手，可处理修 bug、重构、开发新功能等工程任务，支持多个智能体并行工作，也能自动审查代码改动；包含在 ChatGPT 套餐中'},
+{n:'Google Antigravity',co:'Google',c:'code',u:'https://antigravity.google/',d:'Google 的智能体开发平台，提供桌面应用、命令行和 AI 编程 IDE，可让多个编程智能体并行工作'},
+{n:'Flow',co:'Google',c:'vid',u:'https://labs.google/flow',d:'Google 的 AI 影片制作工具，基于 Veo 等模型，用文字描述生成和制作电影感的视频片段与场景',f:1},
+{n:'Kimi Code',co:'月之暗面',c:'code',u:'https://www.kimi.com/code/docs/',d:'面向开发者的编程助手套件，用于写代码、维护代码库，可在命令行（CLI）或 VS Code 插件中使用',cn:1,f:0},
+{n:'Kimi Work',co:'月之暗面',c:'agent',u:'https://www.kimi.com/products/kimi-work',d:'面向知识工作者的本地桌面智能体（Mac / Windows），可处理电脑本地文件、跨桌面应用自动化、完成长任务',cn:1,f:1},
+{n:'Kimi Claw',co:'月之暗面',c:'agent',u:'https://www.kimi.com/bot',d:'零部署的云端自动化平台，可 7×24 常驻云端运行，并能接入飞书、微信等平台做机器人',cn:1,freeNote:'云端需会员，插件关联可免费'},
+{n:'Qoder CN',co:'阿里巴巴',c:'code',u:'https://qoder.cn/',d:'阿里云的智能编码助手，提供代码补全、智能问答、多文件修改和编程智能体，支持 IDE 及 VS Code、JetBrains 等插件',cn:1,f:1,old:'通义灵码'},
+{n:'ima',co:'腾讯',c:'office',u:'https://ima.qq.com',d:'腾讯的 AI 知识管家：以个人或团队知识库为基础，导入文件、网页、音频等资料后，可基于知识库问答并溯源原文，辅助阅读和写作',cn:1},
+{n:'Grok Build',co:'xAI',c:'code',u:'https://grok.com/product/build',d:'xAI 的自主 AI 编程智能体平台，供工程团队把编码任务交给智能体处理'}
+];
+// 工具库里已有产品的曾用名，只在按公司浏览时标出
+const FORMER={
+  gemini:'Bard',
+  qwen:'通义（通义千问）',
+  ernie:'文心一言（中间曾用名文小言）',
+  mscopilot:'Bing Chat（必应聊天）'
+};
+// 公司所在地在中国大陆。按公司浏览用来区分国内 / 海外，不表示产品是否能在大陆打开。
+const DOMESTIC=new Set(['深度求索','月之暗面','字节跳动','快手','秘塔科技','阿里巴巴','腾讯','百度']);
