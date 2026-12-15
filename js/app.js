@@ -187,6 +187,17 @@ function creatorTutorial(){
   <div class="notice"><strong>隐私与版权提醒：</strong>上传他人肖像、客户素材、未公开信息或受版权保护的内容前，先获得必要授权并阅读工具的数据处理条款。不同服务和地区的功能、价格及发布接口会变化，以官方页面和平台规则为准。</div>
   <div class="nx"><a href="#/tutorials">← 更多场景教程</a><a href="#/tool/jianying">开始看剪映上手说明 →</a></div></section>`;
 }
+// 没有独立教程页时，介绍页补出「教程」栏。文案保持原文，点击后打开已有的右下角高级助手。
+const GUIDE_ASK='该工具的详细教程请直接点击本站右下角（AI）高级助手索取该工具的教程';
+function toolGuideBlock(id){
+  if(GUIDES[id]) return '';
+  return `<div class="blk tool-guide"><span class="lb">教程</span><button type="button" class="tool-guide-open">${GUIDE_ASK}</button></div>`;
+}
+function openHubAssistant(){
+  const panel=document.querySelector('.chat-panel');
+  const fab=document.querySelector('.chat-fab');
+  if(fab&&(!panel||panel.hidden)) fab.click();
+}
 function tool(id){
   const i=T.findIndex(x=>x.id===id); if(i<0)return notFound();
   const t=T[i],nx=T[(i+1)%T.length],pv=T[(i+T.length-1)%T.length];
@@ -205,7 +216,7 @@ function tool(id){
   <h1 class="big">${t.n}</h1>
   <div class="gr">${facts}</div>
   <p class="lead">${t.d}</p><a class="btn" target="_blank" rel="noopener" href="${t.u}">前往官网 ↗</a><a class="btn" href="#/compare">去对比 →</a>${GUIDES[t.id]?`<a class="btn" href="${GUIDES[t.id]}">详细教程 →</a>`:''}
-  ${steps}${prompt}${notes}
+  ${toolGuideBlock(t.id)}${steps}${prompt}${notes}
   <div class="nx"><a href="#/tool/${pv.id}">← ${pv.n}</a><a href="#/tool/${nx.id}">${nx.n} →</a></div></section>`;
 }
 function learn(){
@@ -667,6 +678,7 @@ function route(){
   notFound();
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('.tool-guide-open')){openHubAssistant();return}
   const regionBtn=e.target.closest('[data-co-region]');
   if(regionBtn){companyRegion=regionBtn.dataset.coRegion;renderCompanyOverview();return}
   const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]'),p=e.target.closest('.pr');

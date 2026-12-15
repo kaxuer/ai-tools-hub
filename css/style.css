@@ -350,6 +350,10 @@ a.co-pn{text-decoration:underline;text-underline-offset:3px}
   .browse-tab{padding:8px 12px}
 }
 
+.tool-guide .tool-guide-open{display:block;width:100%;margin:0;padding:18px 20px;border:1px solid var(--ln);border-left:3px solid #91ad72;border-radius:14px;background:#eef2e9;color:#18211c;font:inherit;font-size:clamp(16px,2vw,18px);line-height:1.7;text-align:left;cursor:pointer}
+.tool-guide .tool-guide-open:hover{background:#e7efe0}
+.tool-guide .tool-guide-open:focus-visible{outline:2px solid #739351;outline-offset:2px}
+
 /* Reduce motion already handled; ensure canvas respects it */
 @media(prefers-reduced-motion:reduce){
   .rw,.tutorial-card,.feature{transition:none}
