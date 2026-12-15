@@ -1,6 +1,9 @@
-// 用法：npm run doctor            检查 https://ai.zezhi.work
+// 用法：npm run doctor                 检查 https://toai.work
+//       node scripts/doctor.mjs https://ai.zezhi.work
 //       node scripts/doctor.mjs http://localhost:8788   检查本地
-const base = (process.argv[2] ?? "https://ai.zezhi.work").replace(/\/$/, "");
+import { CANONICAL_ORIGIN } from "../src/site.js";
+
+const base = (process.argv[2] ?? CANONICAL_ORIGIN).replace(/\/$/, "");
 const fix = {
   BETTER_AUTH_SECRET: "在 Cloudflare：Workers & Pages → ai-tools-hub → Settings → Variables and Secrets，添加 Secret BETTER_AUTH_SECRET（32 位以上随机字符串）",
   RESEND_API_KEY: "在同一位置添加 Secret RESEND_API_KEY（Resend 后台创建的 API Key）",

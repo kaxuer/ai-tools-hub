@@ -1,6 +1,6 @@
 # 给 AI 助手
 
-这个仓库是 AI/HUB（<https://ai.zezhi.work>）。开始任何修改之前，请先完整阅读：
+这个仓库是 AI/HUB（规范地址 <https://toai.work>，`www.toai.work` 会跳到该地址；<https://ai.zezhi.work> 仍是同一站点的附加主机名）。开始任何修改之前，请先完整阅读：
 
 1. [`docs/协作说明.md`](docs/协作说明.md)：项目结构、部署方式、安全红线、检查清单
 2. [`content/README.txt`](content/README.txt)：教程和案例的写法与校验规则

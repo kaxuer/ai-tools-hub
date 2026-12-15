@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { emailOTP } from "better-auth/plugins";
 import { waitUntil } from "cloudflare:workers";
+import { authBaseConfig } from "./site.js";
 
 export const REQUIRED_CONFIG = ["DB", "BETTER_AUTH_URL", "BETTER_AUTH_SECRET", "RESEND_API_KEY", "EMAIL_FROM"];
 
@@ -54,14 +55,13 @@ export function createAuth(env) {
   const missing = missingConfig(env);
   if (missing.length) throw new AuthConfigError(missing);
 
-  const baseURL = new URL(env.BETTER_AUTH_URL).origin;
   return betterAuth({
     appName: "AI/HUB",
-    baseURL,
+    // allowedHosts 会同时成为受信任来源。发信地址仍是 EMAIL_FROM（no-reply@toai.work）。
+    baseURL: authBaseConfig(env.BETTER_AUTH_URL),
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,
     database: env.DB,
-    trustedOrigins: [baseURL],
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true

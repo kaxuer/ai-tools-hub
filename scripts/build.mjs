@@ -1,7 +1,8 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { CANONICAL_ORIGIN } from "../src/site.js";
 
-const SITE = "https://ai.zezhi.work";
+const SITE = CANONICAL_ORIGIN;
 const hashOf = async file => createHash("sha1").update(await readFile(file)).digest("hex").slice(0, 8);
 
 await rm("dist", { recursive: true, force: true });
