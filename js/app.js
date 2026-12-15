@@ -193,10 +193,16 @@ function toolGuideBlock(id){
   if(GUIDES[id]) return '';
   return `<div class="blk tool-guide"><span class="lb">教程</span><button type="button" class="tool-guide-open">${GUIDE_ASK}</button></div>`;
 }
-function openHubAssistant(){
+function tutorialRequest(name){return `请给我${name}的详细教程。`}
+function openHubAssistant(text){
   const panel=document.querySelector('.chat-panel');
   const fab=document.querySelector('.chat-fab');
   if(fab&&(!panel||panel.hidden)) fab.click();
+  const input=document.querySelector('#chat-input');
+  if(!input||!text) return;
+  input.value=text;
+  input.dispatchEvent(new Event('input'));
+  input.focus();
 }
 function tool(id){
   const i=T.findIndex(x=>x.id===id); if(i<0)return notFound();
@@ -530,10 +536,14 @@ function officialLink(url){
   if(!/^https:\/\//.test(url)) return esc(url);
   return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`;
 }
+function productGuide(p){
+  if(!p.id) return '';
+  if(GUIDES[p.id]) return `<p class="co-plinks"><a class="co-more" href="${GUIDES[p.id]}">详细教程</a></p>`;
+  return `<p class="co-plinks"><button type="button" class="co-more co-ask" data-tool="${esc(p.n)}">详细教程</button></p>`;
+}
 function productCard(p){
   const title=p.id?`<a class="co-pn" href="#/tool/${p.id}">${esc(p.n)}</a>`:`<span class="co-pn">${esc(p.n)}</span>`;
-  const guide=p.id&&GUIDES[p.id]?`<p class="co-plinks"><a class="co-more" href="${GUIDES[p.id]}">详细教程</a></p>`:'';
-  return `<article class="co-prod"><div class="co-pn-row">${title}${productBadges(p)}</div><p class="co-pd">作用：${esc(p.d)}</p><p class="co-pu">官网：${officialLink(p.u)}</p>${guide}</article>`;
+  return `<article class="co-prod"><div class="co-pn-row">${title}${productBadges(p)}</div><p class="co-pd">作用：${esc(p.d)}</p><p class="co-pu">官网：${officialLink(p.u)}</p>${productGuide(p)}</article>`;
 }
 function companyCard(co){
   const list=productsOf(co);
@@ -678,6 +688,8 @@ function route(){
   notFound();
 }
 document.addEventListener('click',e=>{
+  const ask=e.target.closest('.co-ask');
+  if(ask){openHubAssistant(tutorialRequest(ask.dataset.tool));return}
   if(e.target.closest('.tool-guide-open')){openHubAssistant();return}
   const regionBtn=e.target.closest('[data-co-region]');
   if(regionBtn){companyRegion=regionBtn.dataset.coRegion;renderCompanyOverview();return}

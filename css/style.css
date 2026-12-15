@@ -326,6 +326,7 @@ a.co-pn{text-decoration:underline;text-underline-offset:3px}
 .co-pd{color:#3d4940;font-size:14px;margin:4px 0 0}
 .co-pu,.co-plinks{font-size:12px;color:var(--mu);margin:4px 0 0;word-break:break-all}
 .co-pu a,.co-more{color:#2f6b45;text-decoration:underline;text-underline-offset:2px}
+button.co-more{background:none;border:0;padding:0;font:inherit;cursor:pointer}
 .co-plinks{display:flex;gap:12px;flex-wrap:wrap}
 .co-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#ece9df;color:#4d5a50;border:1px solid var(--ln);white-space:normal}
 .co-new{background:var(--accent);color:var(--dark);border-color:transparent}
