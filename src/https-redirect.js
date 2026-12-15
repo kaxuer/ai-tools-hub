@@ -1,4 +1,7 @@
-const PRODUCTION_HOST = "ai.zezhi.work";
+import { ADDITIONAL_HOSTS, ALIAS_HOSTS, CANONICAL_HOST } from "./site.js";
+
+const HTTPS_HOSTS = new Set([CANONICAL_HOST, ...ADDITIONAL_HOSTS]);
+const ALIASES = new Set(ALIAS_HOSTS);
 
 function clientScheme(request) {
   const url = new URL(request.url);
@@ -18,9 +21,12 @@ function clientScheme(request) {
 
 export function httpsRedirect(request) {
   const url = new URL(request.url);
-  if (url.hostname !== PRODUCTION_HOST) return null;
-  if (clientScheme(request) !== "http") return null;
-  if (url.port === "80") url.port = "";
+  const host = url.hostname.toLowerCase();
+  const alias = ALIASES.has(host);
+  const needsHttps = HTTPS_HOSTS.has(host) && clientScheme(request) === "http";
+  if (!alias && !needsHttps) return null;
+  if (alias) url.hostname = CANONICAL_HOST;
+  if (url.port === "80" || url.port === "443") url.port = "";
   url.protocol = "https:";
   const status = request.method === "GET" || request.method === "HEAD" ? 301 : 308;
   return Response.redirect(url.href, status);

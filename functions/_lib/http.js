@@ -1,3 +1,5 @@
+import { isAllowedSiteOrigin } from "../../src/site.js";
+
 export function json(data, status = 200) {
   return Response.json(data, {
     status,
@@ -7,7 +9,13 @@ export function json(data, status = 200) {
 
 export function isSameOrigin(request, env) {
   const origin = request.headers.get("Origin");
-  return origin === new URL(env.BETTER_AUTH_URL).origin;
+  if (!origin) return false;
+  if (isAllowedSiteOrigin(origin)) return true;
+  try {
+    return origin === new URL(env.BETTER_AUTH_URL).origin;
+  } catch {
+    return false;
+  }
 }
 
 export async function readJson(request) {

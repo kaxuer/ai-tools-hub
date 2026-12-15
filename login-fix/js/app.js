@@ -246,7 +246,7 @@ async function requestApi(url, options={}){
   }
   if(!response.ok){
     console.warn('[API]',url,response.status,data.code||data.message||data.error||'');
-    const known={INVALID_ORIGIN:'请求来源不受信任，请通过 https://ai.zezhi.work 访问本站后重试。',
+    const known={INVALID_ORIGIN:'请求来源不受信任，请通过 https://toai.work 打开本站后重试。',
       INVALID_EMAIL_OR_PASSWORD:'邮箱或密码不正确，请检查后重试。',
       EMAIL_NOT_VERIFIED:'该邮箱还没有完成验证。',
       USER_ALREADY_EXISTS:'该邮箱已经注册。请直接登录；如果还没验证邮箱，请在登录页点“还没验证邮箱”。',
