@@ -184,7 +184,7 @@
     "free": [
       {"name": "Zotero", "kind": "独立资料管理工具", "purpose": "保存论文和网页引用，便于把搜索答案追溯到原始来源。", "url": "https://www.zotero.org/"},
       {"name": "Obsidian", "kind": "独立笔记工具", "purpose": "整理搜索主题、来源链接和研究结论；将事实与 AI 摘要分开记录。", "url": "https://obsidian.md/"},
-      {"name": "SingleFile", "kind": "浏览器扩展", "purpose": "把网页保存为便于归档的单文件，供后续人工复核引用上下文。", "url": "https://singlefilez.com/"}
+      {"name": "SingleFile", "kind": "浏览器扩展", "purpose": "把网页保存为便于归档的单文件，供后续人工复核引用上下文。", "url": "https://www.getsinglefile.com/"}
     ],
     "paid": [
       {"name": "Elicit", "kind": "独立研究工具", "purpose": "辅助筛选和比较学术论文；关键结论仍要读论文原文及研究局限。", "url": "https://elicit.com/"},

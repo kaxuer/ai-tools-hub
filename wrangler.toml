@@ -6,8 +6,11 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
-run_worker_first = ["/api", "/api/*"]
+# 未知文档路径返回 dist/404.html，状态码 404。页面路由在 #/ 上，不把缺失路径回退成首页。
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"
+# 所有请求先进入 Worker，才能把 http://ai.zezhi.work 转到 https。静态文件仍由 ASSETS 提供。
+run_worker_first = true
 
 [[d1_databases]]
 binding = "DB"
@@ -39,3 +42,11 @@ namespace_id = "2002"
   [ratelimits.simple]
   limit = 15
   period = 60
+
+# 非 main 分支的 Cloudflare 构建会执行 wrangler preview。缺少这个表时，检查会在部署前失败。
+# 预览不继承上面的生产绑定。这里不接线上 D1，避免预览里的注册写进生产数据库。
+[previews]
+
+[previews.vars]
+BETTER_AUTH_URL = "https://ai.zezhi.work"
+EMAIL_FROM = "AI/HUB <no-reply@ai.zezhi.work>"
