@@ -42,3 +42,11 @@ namespace_id = "2002"
   [ratelimits.simple]
   limit = 15
   period = 60
+
+# 非 main 分支的 Cloudflare 构建会执行 wrangler preview。缺少这个表时，检查会在部署前失败。
+# 预览不继承上面的生产绑定。这里不接线上 D1，避免预览里的注册写进生产数据库。
+[previews]
+
+[previews.vars]
+BETTER_AUTH_URL = "https://ai.zezhi.work"
+EMAIL_FROM = "AI/HUB <no-reply@ai.zezhi.work>"
