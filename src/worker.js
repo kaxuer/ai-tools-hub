@@ -5,6 +5,7 @@ import * as health from "../functions/api/health.js";
 import * as chat from "../functions/api/chat.js";
 import * as transcribe from "../functions/api/transcribe.js";
 import { AuthConfigError } from "./auth.js";
+import { httpsRedirect } from "./https-redirect.js";
 
 function methodNotAllowed(allowed) {
   return new Response("Method Not Allowed", {
@@ -56,6 +57,8 @@ async function route(request, env) {
 export default {
   async fetch(request, env) {
     try {
+      const redirected = httpsRedirect(request);
+      if (redirected) return redirected;
       return await route(request, env);
     } catch (error) {
       // 缺少 Secrets/绑定时返回明确的 JSON，而不是让 Cloudflare 显示一个无法识别的 500 页面

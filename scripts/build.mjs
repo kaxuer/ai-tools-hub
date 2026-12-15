@@ -12,6 +12,7 @@ await cp("js", "dist/js", { recursive: true });
 try { await cp("manifest.json", "dist/manifest.json"); } catch {}
 try { await cp("sw.js", "dist/sw.js"); } catch {}
 try { await cp("icons", "dist/icons", { recursive: true }); } catch {}
+await cp("assets/og.png", "dist/og.png");
 
 // ---------- 首页 ----------
 // 给 css/js 地址加内容指纹（?v=xxxx），更新后访客不会被旧缓存卡住；引用的文件不存在时直接让构建失败
@@ -205,12 +206,16 @@ ${foot}
   return page;
 }
 
+const headMatch = index.match(/<header class="top">[\s\S]*?<\/header>/);
+const footMatch = index.match(/<footer class="ft">[\s\S]*?<\/footer>/);
+if (!headMatch || !footMatch) throw new Error("index.html 缺少页头或页脚，无法生成教程页和 404 页");
+// 页头页脚直接取自 index.html，保证导航与首页一致
+const head = headMatch[0].replaceAll('href="#/', 'href="/#/');
+const foot = footMatch[0];
+
 if (pages.length) {
   await mkdir("dist/tutorials", { recursive: true });
   await mkdir("dist/cases", { recursive: true });
-  // 页头页脚直接取自 index.html，保证导航与首页一致
-  const head = index.match(/<header class="top">[\s\S]*?<\/header>/)[0].replaceAll('href="#/', 'href="/#/');
-  const foot = index.match(/<footer class="ft">[\s\S]*?<\/footer>/)[0];
   const assets = ["css/style.css", "css/article.css", "js/article.js"];
   for (const p of pages) {
     const { meta } = p, { html, toc } = render(p.body), url = `${SITE}/tutorials/${p.slug}`;
@@ -266,6 +271,32 @@ ${foot}
     await writeFile(`dist/cases/${item.slug}.html`, await renderCasePage(item, guide, head, foot));
   }
 }
+
+let notFoundPage = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>页面不存在 · AI/HUB</title>
+<meta name="description" content="没有找到这个地址。">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#content">跳到主要内容</a>
+${head}
+<main id="content" class="pg" tabindex="-1">
+<span class="eyebrow">404 / NOT FOUND</span>
+<h1 class="big">页面不存在</h1>
+<p class="lead">没有找到这个地址。可以回到工具库，或从导航打开教程、对比和账号页面。</p>
+<div class="nx"><a href="/#/">← 返回工具库</a><a href="/#/tutorials">浏览场景教程 →</a></div>
+</main>
+${foot}
+</body>
+</html>
+`;
+notFoundPage = notFoundPage.replaceAll('"/css/style.css"', `"/css/style.css?v=${await hashOf("css/style.css")}"`);
+await writeFile("dist/404.html", notFoundPage);
 
 // ---------- 站点地图和 robots ----------
 const urls = [`${SITE}/`, ...pages.map(p => `${SITE}/tutorials/${p.slug}`), ...caseData.map(item => `${SITE}/cases/${item.slug}`)];

@@ -17,8 +17,10 @@
 <meta property="og:description" content="精选适合亚洲学习者的 AI 工具，配中文上手教程、职业工作流与横向对比。从选对工具到真正会用。">
 <meta property="og:url" content="https://ai.zezhi.work/">
 <meta property="og:image" content="https://ai.zezhi.work/og.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI/HUB：把 AI，变成你的能力。">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI/HUB · 把 AI 变成你的能力">
@@ -38,7 +40,14 @@
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 </head>
 <body>
-<a class="skip-link" href="#app">跳到主要内容</a>
+<button type="button" class="skip-link" id="skip-to-content">跳到主要内容</button>
+<script>
+document.getElementById("skip-to-content").addEventListener("click", function () {
+  var main = document.getElementById("app");
+  if (!main) return;
+  main.focus();
+});
+</script>
 <header class="top">
   <a class="mk" href="#/" aria-label="AI/HUB 首页">AI<span>/</span>HUB</a>
   <nav aria-label="主导航">

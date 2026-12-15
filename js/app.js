@@ -141,7 +141,7 @@ function roleGuide(id){
     }
   };
   const g=guides[id];
-  if(!g){careers();return}
+  if(!g){notFound();return}
   A.innerHTML=`<section class="pg"><a class="mono back" href="#/careers">← 职业指南</a>
     <span class="eyebrow" style="display:block;margin-top:35px">ROLE GUIDE / ${g.name}</span>
     <h1 class="big">${g.title}</h1>
@@ -187,7 +187,7 @@ function creatorTutorial(){
   <div class="nx"><a href="#/tutorials">← 更多场景教程</a><a href="#/tool/jianying">开始看剪映上手说明 →</a></div></section>`;
 }
 function tool(id){
-  const i=T.findIndex(x=>x.id===id); if(i<0)return home();
+  const i=T.findIndex(x=>x.id===id); if(i<0)return notFound();
   const t=T[i],nx=T[(i+1)%T.length],pv=T[(i+T.length-1)%T.length];
   A.innerHTML=`<section class="pg"><a class="mono back" href="#/">← 索引</a>
   <h1 class="big">${t.n}</h1>
@@ -218,18 +218,18 @@ function learn(){
 }
 function member(){
   A.innerHTML=`<section class="pg"><div class="member-hero">
-    <span class="eyebrow">AI/HUB PLUS · 深度学习计划</span>
+    <span class="eyebrow">AI/HUB PLUS · 会员说明</span>
     <h1>从会用工具，<br>到搭建工作流。</h1>
-    <p>面向希望系统提升 AI 实战能力的学习者。进阶课程将包含项目练习、提示词方法、工具组合与安全评估，使用各工具官方提供的服务与合规接入方式。</p>
-    <div class="auth-actions"><a class="btn" href="#/auth/register">创建会员账号 →</a><a class="btn" href="#/auth/login">已有账号？登录</a><a class="btn" href="#/account">我的账号</a><a class="btn" href="#/learn">先从公开学习路径开始</a></div>
+    <p>工具索引、上手教程、场景教程和学习路径现在就可以免费使用。注册账号不收费，登录后可以保存学习进度。付费会员和进阶课程尚未开放，目前不能购买课程或开通付费权限。</p>
+    <div class="auth-actions"><a class="btn" href="#/auth/register">创建免费账号 →</a><a class="btn" href="#/auth/login">已有账号？登录</a><a class="btn" href="#/account">我的账号</a><a class="btn" href="#/learn">先从公开学习路径开始</a></div>
   </div>
-  <div style="margin-top:42px"><span class="eyebrow">MEMBER CURRICULUM / 进阶课程方向</span><h2 class="section-title">把知识，变成可复用的方法</h2></div>
+  <div style="margin-top:42px"><span class="eyebrow">MEMBER CURRICULUM / 进阶课程方向</span><h2 class="section-title">这些课程尚未开放</h2></div>
   <div class="member-cards">
-    <article class="member-card"><span class="status-tag">课程规划中</span><h3>高质量提示词与评估</h3><p>掌握任务拆解、上下文组织、结构化输出与结果核验；用练习题建立稳定的方法。</p><ul><li>真实场景模板</li><li>多轮对话与结果评估</li></ul></article>
-    <article class="member-card"><span class="status-tag">课程规划中</span><h3>AI 工具组合工作流</h3><p>学习如何在研究、内容创作和开发任务中组合工具，并理解自动化的适用边界。</p><ul><li>项目式案例拆解</li><li>隐私与安全检查清单</li></ul></article>
-    <article class="member-card"><span class="status-tag">课程规划中</span><h3>开发者与创作者进阶</h3><p>探索官方 API、编辑器助手和创作工具的使用方式，比较成本、能力和数据处理规则。</p><ul><li>官方文档导读</li><li>按地区核对服务支持</li></ul></article>
+    <article class="member-card"><span class="status-tag">尚未开放</span><h3>高质量提示词与评估</h3><p>这一方向会讲任务拆解、上下文组织、结构化输出和结果核验。课程还没有上线，现在不能报名。</p><ul><li>真实场景模板</li><li>多轮对话与结果评估</li></ul></article>
+    <article class="member-card"><span class="status-tag">尚未开放</span><h3>AI 工具组合工作流</h3><p>这一方向会讲如何在研究、内容创作和开发任务中组合工具，以及自动化的适用边界。课程还没有上线。</p><ul><li>项目式案例拆解</li><li>隐私与安全检查清单</li></ul></article>
+    <article class="member-card"><span class="status-tag">尚未开放</span><h3>开发者与创作者进阶</h3><p>这一方向会讲官方 API、编辑器助手和创作工具的使用方式。课程还没有上线，现在不能购买。</p><ul><li>官方文档导读</li><li>按地区核对服务支持</li></ul></article>
   </div>
-  <div class="notice"><strong>账号服务：</strong>邮箱注册、登录和学习进度依赖 Cloudflare D1、Better Auth 密钥及邮件服务配置；若暂不可用，请联系站点管理员检查服务状态。会员付费与课程权限尚未开放，以上进阶课程仍为内容规划。本站不提供网络中转、访问限制绕过或账号代购服务。</div>
+  <div class="notice"><strong>现在可用：</strong>公开的工具索引、教程和学习路径，以及免费账号的登录和学习进度。<strong>尚未提供：</strong>付费会员、课程购买和课程权限。本站不提供网络中转、访问限制绕过或账号代购服务。</div>
   <div class="nx"><a href="#/learn">← 公开学习路径</a><a href="#/">继续探索工具 →</a></div></section>`;
 }
 async function requestApi(url, options={}){
@@ -256,10 +256,9 @@ async function requestApi(url, options={}){
       TOO_MANY_ATTEMPTS:'验证码输错次数过多，请重新发送验证码。',
       PASSWORD_TOO_SHORT:'密码至少需要 8 位。',
       INVALID_EMAIL:'邮箱格式不正确。'};
-    const missing=Array.isArray(data.missing)?data.missing:[];
     const message=data.code==='AUTH_NOT_CONFIGURED'
-      ?`账号服务尚未配置完成${missing.length?`（缺少：${missing.join('、')}）`:''}，请联系站点管理员检查 /api/health。`
-      :known[data.code]||(response.status===429?'操作太频繁，请稍后再试。':response.status>=500?'账号服务暂不可用，请检查服务配置后重试。':(data.message||data.error||'请求未完成，请检查输入后重试。'));
+      ?'账号服务暂时不能使用，请稍后再试。'
+      :known[data.code]||(response.status===429?'操作太频繁，请稍后再试。':response.status>=500?'账号服务暂时不能使用，请稍后再试。':(data.message||data.error||'请求未完成，请检查输入后重试。'));
     const failure=new Error(message);
     failure.status=response.status;
     failure.code=data.code;
@@ -475,17 +474,51 @@ function pick(){
     $('#res').innerHTML=l.length?l.map(t=>row(t,'推荐理由：'+t.pro.split('|')[0])).join(''):'<div class="empty-state"><strong>没有符合条件的工具</strong>试试放宽预算或网络条件，或换一个分类。</div>';reveal()};
   document.querySelectorAll('select').forEach(s=>s.onchange=go); go();
 }
-function route(){
-  cancelAnimationFrame(raf); scrollTo(0,0);
-  const [,p,id]=(location.hash.slice(1)||'/').split('/');
-  const activePath=p==='tutorial'?'tutorials':p==='role'?'careers':(p==='auth'?'account':p);
+const PAGE_TITLE=document.title;
+function highlightNav(activePath){
   document.querySelectorAll('.top .l').forEach(a=>{
     const href=a.getAttribute('href')||'';
     const target='#/'+(activePath||'');
-    const on=href===target||(activePath==='account'&&(href==='#/account'||href==='#/auth/login'));
+    const on=activePath!=null&&(href===target||(activePath==='account'&&(href==='#/account'||href==='#/auth/login')));
     a.classList.toggle('on',!!on);
   });
-  ({tool:()=>tool(id),role:()=>roleGuide(id),careers,tutorial:()=>id==='creator'?creatorTutorial():tutorials(),tutorials,start,compare,pick,learn,member,account,auth:()=>auth(id)}[p]||home)();
+}
+function notFound(){
+  document.title='页面不存在 · AI/HUB';
+  highlightNav(null);
+  A.innerHTML=`<section class="pg"><span class="eyebrow">404 / NOT FOUND</span>
+  <h1 class="big">页面不存在</h1>
+  <p class="lead">没有找到这个地址。可以回到工具库，或从导航打开教程、对比和账号页面。</p>
+  <div class="nx"><a href="#/">← 返回工具库</a><a href="#/tutorials">浏览场景教程 →</a></div></section>`;
+}
+function route(){
+  cancelAnimationFrame(raf);
+  document.title=PAGE_TITLE;
+  const hash=location.hash;
+  // #tools 这类页内锚点不是应用路由。改地址栏里的 #/ 才会换页。
+  const appRoute=hash===''||hash==='#'||hash==='#/'||hash.startsWith('#/');
+  if(!appRoute){
+    if(!A.querySelector('section')) home();
+    highlightNav('');
+    let anchorId=hash.slice(1);
+    try{anchorId=decodeURIComponent(anchorId)}catch(error){anchorId=''}
+    const target=document.getElementById(anchorId);
+    if(target) target.scrollIntoView();
+    return;
+  }
+  scrollTo(0,0);
+  const parts=hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+  const [p,id,extra]=parts;
+  if(extra!==undefined){notFound();return}
+  const activePath=!p?'':p==='tutorial'?'tutorials':p==='role'?'careers':p==='auth'?'account':p;
+  if(!p){highlightNav('');home();return}
+  if(p==='tool'){if(id&&T.some(t=>t.id===id)){highlightNav(activePath);tool(id)}else notFound();return}
+  if(p==='role'){if(id){highlightNav(activePath);roleGuide(id)}else notFound();return}
+  if(p==='tutorial'){if(id==='creator'){highlightNav(activePath);creatorTutorial()}else notFound();return}
+  if(p==='auth'){if(!id||id==='login'||id==='register'||id==='reset'){highlightNav(activePath);auth(id||'login')}else notFound();return}
+  const pages={careers,tutorials,start,compare,pick,learn,member,account};
+  if(pages[p]){highlightNav(activePath);pages[p]();return}
+  notFound();
 }
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]'),p=e.target.closest('.pr');
