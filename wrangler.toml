@@ -9,8 +9,8 @@ binding = "ASSETS"
 # 未知文档路径返回 dist/404.html，状态码 404。页面路由在 #/ 上，不把缺失路径回退成首页。
 not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
-# 所有请求先进入 Worker，才能把 http 转到 https，并把 www.toai.work 转到 https://toai.work。静态文件仍由 ASSETS 提供。
-# 自定义域名在 Cloudflare 后台绑定，不写进本文件，避免部署时覆盖已经绑好的 ai.zezhi.work 和 www.toai.work。
+# 所有请求先进入 Worker，才能把 http 转到 https，并把 www.toai.work 和 ai.zezhi.work 转到 https://toai.work 的同一路径。静态文件仍由 ASSETS 提供。
+# 自定义域名在 Cloudflare 后台绑定，不写进本文件，避免部署时覆盖已经绑好的 ai.zezhi.work 和 www.toai.work。不要移除旧主机名。
 run_worker_first = true
 
 [[d1_databases]]
@@ -20,7 +20,7 @@ database_id = "1f8b7972-5435-4de4-a15e-1d94e92c9e37"
 migrations_dir = "./migrations"
 
 [vars]
-# 规范地址。登录链接在 toai.work、www.toai.work 和 ai.zezhi.work 上按实际主机生成，见 src/site.js。
+# 规范地址。别名主机会先跳到这里，新的登录链接因此落在 https://toai.work。见 src/site.js。
 BETTER_AUTH_URL = "https://toai.work"
 EMAIL_FROM = "AI/HUB <no-reply@toai.work>"
 
