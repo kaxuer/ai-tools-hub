@@ -1,6 +1,6 @@
 // 用法：npm run doctor                 检查 https://toai.work
-//       node scripts/doctor.mjs https://ai.zezhi.work
 //       node scripts/doctor.mjs http://localhost:8788   检查本地
+// 旧主机名会跳到规范地址，默认检查规范地址即可。
 import { CANONICAL_ORIGIN } from "../src/site.js";
 
 const base = (process.argv[2] ?? CANONICAL_ORIGIN).replace(/\/$/, "");

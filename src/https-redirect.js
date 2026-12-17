@@ -1,6 +1,6 @@
-import { ADDITIONAL_HOSTS, ALIAS_HOSTS, CANONICAL_HOST } from "./site.js";
+import { ALIAS_HOSTS, CANONICAL_HOST } from "./site.js";
 
-const HTTPS_HOSTS = new Set([CANONICAL_HOST, ...ADDITIONAL_HOSTS]);
+const HTTPS_HOSTS = new Set([CANONICAL_HOST]);
 const ALIASES = new Set(ALIAS_HOSTS);
 
 function clientScheme(request) {

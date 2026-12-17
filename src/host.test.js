@@ -12,17 +12,31 @@ function redirect(url, { method = "GET", visitor } = {}) {
   return { status: response.status, location: response.headers.get("Location") };
 }
 
-test("http on the canonical host and the previous host upgrades to https", () => {
+test("http on the canonical host upgrades to https", () => {
   assert.deepEqual(redirect("http://toai.work/tutorials/kimi?x=1"), {
     status: 301,
     location: "https://toai.work/tutorials/kimi?x=1"
   });
+  assert.equal(redirect("https://toai.work/"), null);
+});
+
+test("ai.zezhi.work redirects to the same path on https://toai.work", () => {
   assert.deepEqual(redirect("http://ai.zezhi.work/"), {
     status: 301,
-    location: "https://ai.zezhi.work/"
+    location: "https://toai.work/"
   });
-  assert.equal(redirect("https://toai.work/"), null);
-  assert.equal(redirect("https://ai.zezhi.work/cases/demo"), null);
+  assert.deepEqual(redirect("https://ai.zezhi.work/cases/demo?x=1"), {
+    status: 301,
+    location: "https://toai.work/cases/demo?x=1"
+  });
+  assert.deepEqual(redirect("https://AI.ZEZHI.WORK/tutorials/kimi"), {
+    status: 301,
+    location: "https://toai.work/tutorials/kimi"
+  });
+  assert.deepEqual(redirect("https://ai.zezhi.work/api/auth/sign-in/email", { method: "POST" }), {
+    status: 308,
+    location: "https://toai.work/api/auth/sign-in/email"
+  });
 });
 
 test("www.toai.work redirects to the apex, including one hop from http", () => {
@@ -43,7 +57,7 @@ test("www.toai.work redirects to the apex, including one hop from http", () => {
 test("Cloudflare may already show https while CF-Visitor still says http", () => {
   assert.deepEqual(redirect("https://ai.zezhi.work/account", { visitor: "http" }), {
     status: 301,
-    location: "https://ai.zezhi.work/account"
+    location: "https://toai.work/account"
   });
   assert.equal(redirect("https://toai.work/", { visitor: "https" }), null);
 });
