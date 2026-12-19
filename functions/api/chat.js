@@ -1,8 +1,14 @@
 // functions/api/chat.js — stronger system prompt for coding / websites / PPT
 import { sameOrigin, guardApi } from "../_lib/guard.js";
+import { siteAiClosedResponse, siteAiEnabled, siteAiStatusResponse } from "../_lib/site-ai.js";
+
+export async function onRequestGet({ env }) {
+  return siteAiStatusResponse(env);
+}
 
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return Response.json({ error: "请求来源不被允许" }, { status: 403 });
+  if (!siteAiEnabled(env)) return siteAiClosedResponse();
   const limited = await guardApi(request, env, env.CHAT_RATE_LIMITER, "chat");
   if (limited) return limited;
   if (Number(request.headers.get("Content-Length") || 0) > 6_000_000) return Response.json({ error: "内容过大" }, { status: 413 });

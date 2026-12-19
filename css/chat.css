@@ -235,7 +235,7 @@
 }
 .chat-upload, .chat-mic { background: #f0f2ef; }
 .chat-mic.recording { background: #ff6b6b; color: #fff; animation: pulse-mic 1s infinite; }
-.chat-send:disabled, .chat-upload:disabled, .chat-mic:disabled { opacity: .5; cursor: not-allowed; }
+.chat-send:disabled, .chat-upload:disabled, .chat-mic:disabled, .chat-quick button:disabled { opacity: .5; cursor: not-allowed; }
 
 @keyframes pulse-mic {
   0%, 100% { opacity: 1; }
