@@ -23,6 +23,9 @@ migrations_dir = "./migrations"
 # 规范地址。别名主机会先跳到这里，新的登录链接因此落在 https://toai.work。见 src/site.js。
 BETTER_AUTH_URL = "https://toai.work"
 EMAIL_FROM = "AI/HUB <no-reply@toai.work>"
+# 网站助手总开关。false：/api/chat 与 /api/transcribe 直接拒绝，不调用 xAI 或 Whisper。
+# 恢复时改成 true 后重新部署。不要删除 XAI_API_KEY，也不要去掉下面的 [ai] 绑定。
+SITE_AI_ENABLED = "false"
 
 [ai]
 binding = "AI"
@@ -52,3 +55,4 @@ namespace_id = "2002"
 [previews.vars]
 BETTER_AUTH_URL = "https://toai.work"
 EMAIL_FROM = "AI/HUB <no-reply@toai.work>"
+SITE_AI_ENABLED = "false"

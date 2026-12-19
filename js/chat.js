@@ -2,6 +2,8 @@
 (function () {
   const ENDPOINT = '/api/chat';
   const STORAGE_KEY = 'aihub-chat-history-v1';
+  const CLOSED_MESSAGE = '本站 AI 助手暂时关闭，请稍后再来。工具、教程和账号功能可以继续使用。';
+  let siteAiClosed = false;
 
   const fab = document.createElement('button');
   fab.className = 'chat-fab';
@@ -27,7 +29,7 @@
       <div class="chat-header">
         <div>
           <strong>AI/HUB 高级助手（佛晓）</strong><br>
-          <span>写代码 · 做网站 · PPT 大纲 · 语音输入</span>
+          <span id="chat-subtitle">写代码 · 做网站 · PPT 大纲 · 语音输入</span>
         </div>
         <button class="chat-close" aria-label="关闭">×</button>
       </div>
@@ -156,11 +158,28 @@
 
   function renderMessages() {
     messagesEl.innerHTML = '';
+    if (siteAiClosed) {
+      messagesEl.innerHTML = '<div class="chat-welcome"><strong>AI 助手暂时关闭</strong>' + CLOSED_MESSAGE + '</div>';
+      return;
+    }
     if (!history.length) {
       messagesEl.innerHTML = '<div class="chat-welcome"><strong>需要我帮你做什么？</strong>支持语音输入、文件上传、代码生成。对话会自动保存在本机。</div>';
       return;
     }
     history.forEach(m => { if (m.role === 'user' || m.role === 'assistant') addMessage(m.role === 'user' ? 'user' : 'bot', String(m.content || ''), null); });
+  }
+  function applyClosedUi() {
+    siteAiClosed = true;
+    const subtitle = panel.querySelector('#chat-subtitle');
+    if (subtitle) subtitle.textContent = '暂时关闭 · 工具、教程和账号仍可使用';
+    input.disabled = true;
+    input.placeholder = 'AI 助手暂时关闭';
+    form.querySelector('.chat-send').disabled = true;
+    uploadBtn.disabled = true;
+    micBtn.disabled = true;
+    micBtn.title = 'AI 助手暂时关闭';
+    quickBtns.forEach(btn => { btn.disabled = true; });
+    renderMessages();
   }
   function renderSessions() {
     listEl.innerHTML = '';
@@ -334,12 +353,13 @@
     try {
       const res = await fetch('/api/transcribe?lang=' + encodeURIComponent(settings.voiceLang), { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: wav });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { const e = new Error(data.error || '识别失败'); e.status = res.status; throw e; }
+      if (!res.ok) { const e = new Error(data.error || '识别失败'); e.status = res.status; e.code = data.code; throw e; }
       if (!data.text) { say('没有听清，请再说一次。'); return; }
       input.value = (input.value + ' ' + data.text).trim();
       input.dispatchEvent(new Event('input')); input.focus(); say('');
     } catch (err) {
-      if ((err.status === 503 || err.status === 404) && SR) { serverSttOk = false; say('云端识别暂不可用，已切换为浏览器自带识别，请再点一次麦克风。'); }
+      if (err.code === 'SITE_AI_DISABLED' || err.message === CLOSED_MESSAGE) { applyClosedUi(); say(CLOSED_MESSAGE); }
+      else if ((err.status === 503 || err.status === 404) && SR) { serverSttOk = false; say('云端识别暂不可用，已切换为浏览器自带识别，请再点一次麦克风。'); }
       else say(err.message || '识别失败，请重试');
     }
   }
@@ -369,6 +389,7 @@
 
   if (!canRecord && !SR) { micBtn.disabled = true; micBtn.title = '当前浏览器不支持语音输入'; }
   micBtn.addEventListener('click', () => {
+    if (siteAiClosed) { say(CLOSED_MESSAGE); return; }
     if (isRecording) { if (recognition) recognition.stop(); else stopRecording(); return; }
     if (canRecord && serverSttOk) startRecording(); else startBrowserRecognition();
   });
@@ -382,6 +403,7 @@
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (siteAiClosed) { renderMessages(); return; }
     const mine = history;
     const text = input.value.trim();
     if (!text && !pendingFile) return;
@@ -424,7 +446,7 @@
         body: JSON.stringify({ messages: payloadMessages.slice(-8) })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || '请求失败');
+      if (!res.ok) { const e = new Error(data.error || '请求失败'); e.code = data.code; throw e; }
       const reply = data.reply || data.content || '没有收到回复';
       thinking.remove();
       if (mine === history) { addMessage('bot', reply); speakText(reply); }
@@ -432,9 +454,14 @@
       saveHistory();
     } catch (err) {
       thinking.remove();
-      addMessage('bot', '暂时无法连接助手：' + err.message);
+      if (err.code === 'SITE_AI_DISABLED' || err.message === CLOSED_MESSAGE) {
+        applyClosedUi();
+        addMessage('bot', CLOSED_MESSAGE);
+      } else {
+        addMessage('bot', '暂时无法连接助手：' + err.message);
+      }
     } finally {
-      form.querySelector('.chat-send').disabled = false;
+      if (!siteAiClosed) form.querySelector('.chat-send').disabled = false;
     }
   });
 
@@ -508,5 +535,10 @@
 
   const quick = panel.querySelector('.chat-quick');
   if (quick && !isStandalone) quick.after(installBtn);
+
+  fetch(ENDPOINT, { method: 'GET', headers: { Accept: 'application/json' } })
+    .then(res => res.json().catch(() => ({})))
+    .then(data => { if (data && data.enabled === false) applyClosedUi(); })
+    .catch(() => {});
 
 })();
