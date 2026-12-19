@@ -1,6 +1,8 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { dirname, resolve, sep } from "node:path";
 import { CANONICAL_ORIGIN } from "../src/site.js";
+import { prerenderPages } from "./prerender.mjs";
 
 const SITE = CANONICAL_ORIGIN;
 const hashOf = async file => createHash("sha1").update(await readFile(file)).digest("hex").slice(0, 8);
@@ -19,7 +21,7 @@ await cp("assets/og.png", "dist/og.png");
 // 给 css/js 地址加内容指纹（?v=xxxx），更新后访客不会被旧缓存卡住；引用的文件不存在时直接让构建失败
 let index = await readFile("index.html", "utf8");
 for (const file of ["css/style.css", "js/data.js", "js/app.js"]) {
-  const re = new RegExp('((?:href|src)="' + file.replace(/\./g, '\\.') + ')(?:\\?v=[^"]*)?"');
+  const re = new RegExp('((?:href|src)="(?:/)?' + file.replace(/\./g, '\\.') + ')(?:\\?v=[^"]*)?"');
   if (!re.test(index)) throw new Error("index.html 中没有引用 " + file);
   const hash = await hashOf(file);
   index = index.replace(re, "$1?v=" + hash + '"');
@@ -192,7 +194,7 @@ ${head}
 <div class="toc" role="navigation" aria-label="案例步骤">${toc}<a href="/tutorials/${esc(slug)}">返回${esc(meta.toolname)}工具教程</a></div>
 <article>
 ${sections}
-<div class="nx2"><a href="/tutorials/${esc(slug)}">← 返回${esc(meta.toolname)}工具教程</a><a href="/#/tool/${esc(item.tool)}">工具介绍 →</a></div>
+<div class="nx2"><a href="/tutorials/${esc(slug)}">← 返回${esc(meta.toolname)}工具教程</a><a href="/tool/${esc(item.tool)}">工具介绍 →</a></div>
 </article>
 </div>
 </main>
@@ -255,7 +257,7 @@ ${head}
 ${html}
 ${caseIndex}
 ${recommendations}
-<div class="nx2"><a href="/#/tool/${esc(meta.tool)}">← 返回 ${esc(meta.toolname)}</a>${next ? `<a href="/tutorials/${next.slug}">下一篇：${esc(next.meta.title)} →</a>` : ""}</div>
+<div class="nx2"><a href="/tool/${esc(meta.tool)}">← 返回 ${esc(meta.toolname)}</a>${next ? `<a href="/tutorials/${next.slug}">下一篇：${esc(next.meta.title)} →</a>` : ""}</div>
 </article>
 </div>
 </main>
@@ -290,7 +292,7 @@ ${head}
 <span class="eyebrow">404 / NOT FOUND</span>
 <h1 class="big">页面不存在</h1>
 <p class="lead">没有找到这个地址。可以回到工具库，或从导航打开教程、对比和账号页面。</p>
-<div class="nx"><a href="/#/">← 返回工具库</a><a href="/#/tutorials">浏览场景教程 →</a></div>
+<div class="nx"><a href="/">← 返回工具库</a><a href="/#/tutorials">浏览场景教程 →</a></div>
 </main>
 ${foot}
 </body>
@@ -299,8 +301,61 @@ ${foot}
 notFoundPage = notFoundPage.replaceAll('"/css/style.css"', `"/css/style.css?v=${await hashOf("css/style.css")}"`);
 await writeFile("dist/404.html", notFoundPage);
 
+// ---------- 可被搜索引擎直接读取的页面 ----------
+// 工具库、按公司、按职业、工具介绍在构建时写成真实 HTML。爬虫不执行 JavaScript 也能看到正文。
+const indexable = prerenderPages(index);
+const textEscape = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const attrEscape = s => textEscape(s).replace(/"/g, "&quot;");
+function applyShell(shell, page) {
+  if (page.main.includes("</main>")) throw new Error(`${page.path} 的正文里出现了 </main>`);
+  let html = shell.replace(/<main id="app" tabindex="-1">[\s\S]*?<\/main>/, `<main id="app" tabindex="-1">${page.main}</main>`);
+  html = html.replace(/<header class="top">[\s\S]*?<\/header>/, header => {
+    for (const href of page.navOn) {
+      const from = `class="l" href="${href}"`;
+      if (!header.includes(from)) throw new Error(`${page.path} 的导航里没有 ${href}`);
+      header = header.replace(from, `class="l on" href="${href}"`);
+    }
+    return header;
+  });
+  if (page.path === "/") return html;
+  const swap = (pattern, value) => {
+    const next = html.replace(pattern, (_, a, b) => a + attrEscape(value) + b);
+    if (next === html) throw new Error(`${page.path} 缺少标签 ${pattern}`);
+    html = next;
+  };
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${textEscape(page.title)}</title>`);
+  swap(/(<meta name="description" content=")[^"]*(")/, page.description);
+  swap(/(<link rel="canonical" href=")[^"]*(")/, page.canonical);
+  swap(/(<meta property="og:title" content=")[^"]*(")/, page.title);
+  swap(/(<meta property="og:description" content=")[^"]*(")/, page.description);
+  swap(/(<meta property="og:url" content=")[^"]*(")/, page.canonical);
+  swap(/(<meta name="twitter:title" content=")[^"]*(")/, page.title);
+  swap(/(<meta name="twitter:description" content=")[^"]*(")/, page.description);
+  return html;
+}
+function distHtml(urlPath) {
+  if (urlPath === "/") return resolve("dist/index.html");
+  const parts = urlPath.split("/").filter(Boolean).map(part => decodeURIComponent(part));
+  for (const part of parts) {
+    if (part === "." || part === ".." || part.includes("/") || part.includes("\\") || part.includes("\0")) {
+      throw new Error(`无法写入页面路径 ${urlPath}`);
+    }
+  }
+  const last = parts.pop();
+  const file = resolve("dist", ...parts, `${last}.html`);
+  const root = resolve("dist") + sep;
+  if (!file.startsWith(root)) throw new Error(`页面路径越出 dist：${urlPath}`);
+  return file;
+}
+for (const page of indexable) {
+  const file = distHtml(page.path);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, applyShell(index, page));
+}
+
 // ---------- 站点地图和 robots ----------
-const urls = [`${SITE}/`, ...pages.map(p => `${SITE}/tutorials/${p.slug}`), ...caseData.map(item => `${SITE}/cases/${item.slug}`)];
-await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
+const xml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const urls = [...indexable.map(page => `${SITE}${page.path === "/" ? "/" : page.path}`), ...pages.map(p => `${SITE}/tutorials/${p.slug}`), ...caseData.map(item => `${SITE}/cases/${item.slug}`)];
+await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${xml(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
 await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`build ok: 首页 + ${pages.length} 个教程页 + ${caseData.length} 个实战案例`);
+console.log(`build ok: ${indexable.length} 个可索引页面 + ${pages.length} 个教程页 + ${caseData.length} 个实战案例`);

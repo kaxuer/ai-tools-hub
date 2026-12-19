@@ -6,7 +6,8 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-# 未知文档路径返回 dist/404.html，状态码 404。页面路由在 #/ 上，不把缺失路径回退成首页。
+# 未知文档路径返回 dist/404.html，状态码 404。
+# 工具库、按公司、按职业和工具介绍是构建出来的 HTML。登录、账号等仍在首页用 #/ 路由，缺失路径不回退成首页。
 not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
 # 所有请求先进入 Worker，才能把 http 转到 https，并把 www.toai.work 和 ai.zezhi.work 转到 https://toai.work 的同一路径。静态文件仍由 ASSETS 提供。
