@@ -3,7 +3,15 @@
   const ENDPOINT = '/api/chat';
   const STORAGE_KEY = 'aihub-chat-history-v1';
   const CLOSED_MESSAGE = '本站 AI 助手暂时关闭，请稍后再来。工具、教程和账号功能可以继续使用。';
+  const LOGIN_TITLE = '请先登录';
+  const LOGIN_BODY = '未登录可以免费发送 3 条消息。请注册并登录后继续免费使用。';
+  const DAILY_TITLE = '今日免费额度已用完';
+  const DAILY_BODY = '登录后每天可免费发送 6 条消息。你可以明天再来，或现在付费继续使用。';
+  const PAY_TITLE = '付费使用';
+  const PAY_BODY = '付费通道还没有开通。这里会预留付款入口，目前不能收款，也不会自动开通付费额度。';
   let siteAiClosed = false;
+  let quotaState = null;
+  let gateMode = '';
 
   const fab = document.createElement('button');
   fab.className = 'chat-fab';
@@ -27,11 +35,17 @@
     </aside>
     <div class="chat-main">
       <div class="chat-header">
-        <div>
-          <strong>AI/HUB 高级助手（佛晓）</strong><br>
-          <span id="chat-subtitle">写代码 · 做网站 · PPT 大纲 · 语音输入</span>
+        <div class="chat-brand">
+          <div class="chat-avatar" aria-hidden="true">晓</div>
+          <div>
+            <strong>佛晓 · 本站助手</strong>
+            <span id="chat-subtitle">写代码 · 做网站 · PPT</span>
+          </div>
         </div>
-        <button class="chat-close" aria-label="关闭">×</button>
+        <div class="chat-header-meta">
+          <span class="chat-quota" id="chat-quota">免费体验</span>
+          <button class="chat-close" aria-label="关闭">×</button>
+        </div>
       </div>
       <div class="chat-view" id="chat-view" hidden></div>
       <div class="chat-quick" id="chat-quick">
@@ -45,18 +59,25 @@
       <div class="chat-messages" id="chat-messages">
         <div class="chat-welcome">
           <strong>需要我帮你做什么？</strong>
-          支持语音输入、文件上传、代码生成。对话会自动保存。
+          未登录可免费试用 3 条。登录后每天 6 条。支持语音、上传文件和代码示例。
         </div>
       </div>
       <div class="voice-status" id="voice-status"></div>
       <div class="file-preview" id="file-preview" hidden></div>
       <form class="chat-input-area" id="chat-form">
         <button class="chat-mic" type="button" id="chat-mic" title="语音输入">🎤</button>
-        <textarea id="chat-input" rows="1" placeholder="输入问题…" aria-label="输入消息"></textarea>
+        <textarea id="chat-input" rows="1" placeholder="输入问题，Enter 发送" aria-label="输入消息"></textarea>
         <button class="chat-upload" type="button" id="chat-upload-btn" title="上传文件">上传</button>
         <button class="chat-send" type="submit">发送</button>
         <input type="file" id="chat-file" accept=".txt,.md,.json,.csv,image/png,image/jpeg,image/webp" hidden>
       </form>
+      <div class="chat-gate" id="chat-gate" hidden>
+        <div class="chat-gate-card" role="dialog" aria-modal="true" aria-labelledby="chat-gate-title">
+          <h3 id="chat-gate-title"></h3>
+          <p id="chat-gate-body"></p>
+          <div class="chat-gate-actions" id="chat-gate-actions"></div>
+        </div>
+      </div>
     </div>
   `;
   document.body.appendChild(panel);
@@ -124,16 +145,30 @@
     renderSessions();
   }
 
-  fab.addEventListener('click', () => {
-    panel.hidden = !panel.hidden;
-    if (!panel.hidden) input.focus();
-  });
-  closeBtn.addEventListener('click', () => { panel.hidden = true; });
+  function setPanelOpen(open) {
+    panel.hidden = !open;
+    fab.hidden = open;
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      refreshQuota();
+      input.focus();
+    }
+  }
+  fab.addEventListener('click', () => setPanelOpen(panel.hidden));
+  closeBtn.addEventListener('click', () => setPanelOpen(false));
 
   input.addEventListener('input', () => {
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, 100) + 'px';
   });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  window.addEventListener('hashchange', () => { if (!panel.hidden) refreshQuota(); });
+  window.addEventListener('focus', () => { if (!panel.hidden) refreshQuota(); });
 
   quickBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -163,7 +198,7 @@
       return;
     }
     if (!history.length) {
-      messagesEl.innerHTML = '<div class="chat-welcome"><strong>需要我帮你做什么？</strong>支持语音输入、文件上传、代码生成。对话会自动保存在本机。</div>';
+      messagesEl.innerHTML = '<div class="chat-welcome"><strong>需要我帮你做什么？</strong>未登录可免费试用 3 条。登录后每天 6 条。对话会自动保存在本机。</div>';
       return;
     }
     history.forEach(m => { if (m.role === 'user' || m.role === 'assistant') addMessage(m.role === 'user' ? 'user' : 'bot', String(m.content || ''), null); });
@@ -172,6 +207,8 @@
     siteAiClosed = true;
     const subtitle = panel.querySelector('#chat-subtitle');
     if (subtitle) subtitle.textContent = '暂时关闭 · 工具、教程和账号仍可使用';
+    const quotaEl = panel.querySelector('#chat-quota');
+    if (quotaEl) { quotaEl.textContent = '暂时关闭'; quotaEl.className = 'chat-quota block'; }
     input.disabled = true;
     input.placeholder = 'AI 助手暂时关闭';
     form.querySelector('.chat-send').disabled = true;
@@ -179,7 +216,76 @@
     micBtn.disabled = true;
     micBtn.title = 'AI 助手暂时关闭';
     quickBtns.forEach(btn => { btn.disabled = true; });
+    hideGate();
     renderMessages();
+  }
+  const gateEl = panel.querySelector('#chat-gate');
+  const quotaEl = panel.querySelector('#chat-quota');
+  function hideGate() {
+    gateMode = '';
+    if (gateEl) gateEl.hidden = true;
+    panel.classList.remove('gate-open');
+  }
+  function showGate(mode) {
+    if (!gateEl || siteAiClosed) return;
+    gateMode = mode;
+    panel.classList.add('gate-open');
+    const title = panel.querySelector('#chat-gate-title');
+    const body = panel.querySelector('#chat-gate-body');
+    const actions = panel.querySelector('#chat-gate-actions');
+    if (mode === 'pay') {
+      title.textContent = PAY_TITLE;
+      body.textContent = PAY_BODY;
+      actions.innerHTML = '<button type="button" class="primary" data-gate="close">我知道了</button>';
+    } else if (mode === 'daily') {
+      title.textContent = DAILY_TITLE;
+      body.textContent = DAILY_BODY;
+      actions.innerHTML = '<button type="button" class="secondary" data-gate="close">明天再来</button><button type="button" class="primary" data-gate="pay">现在付费</button>';
+    } else {
+      title.textContent = LOGIN_TITLE;
+      body.textContent = LOGIN_BODY;
+      actions.innerHTML = '<a class="primary" href="/#/auth/login">去登录</a><a class="secondary" href="/#/auth/register">免费注册</a>';
+    }
+    gateEl.hidden = false;
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    actions.querySelectorAll('[data-gate]').forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.gate === 'pay') showGate('pay');
+        else hideGate();
+      };
+    });
+    actions.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => { setPanelOpen(false); });
+    });
+  }
+  function applyQuota(quota) {
+    quotaState = quota || null;
+    if (!quotaEl || siteAiClosed) return;
+    quotaEl.className = 'chat-quota';
+    if (!quota) { quotaEl.textContent = '免费体验'; return; }
+    if (quota.paid) { quotaEl.textContent = '已开通付费'; return; }
+    if (quota.loggedIn) {
+      const left = Number(quota.remaining);
+      quotaEl.textContent = left > 0 ? `今日还剩 ${left} 条` : '今日额度已用完';
+      if (left <= 0) { quotaEl.classList.add('block'); showGate('daily'); }
+      else if (left <= 2) quotaEl.classList.add('warn');
+      else if (gateMode === 'daily' || gateMode === 'login') hideGate();
+      return;
+    }
+    const left = Number(quota.remaining);
+    quotaEl.textContent = left > 0 ? `还可试用 ${left} 条` : '请登录后继续';
+    if (left <= 0) { quotaEl.classList.add('block'); showGate('login'); }
+    else if (left <= 1) quotaEl.classList.add('warn');
+    else if (gateMode === 'login') hideGate();
+  }
+  async function refreshQuota() {
+    if (siteAiClosed) return;
+    try {
+      const res = await fetch(ENDPOINT, { method: 'GET', headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      if (data && data.enabled === false) { applyClosedUi(); return; }
+      if (data && data.quota) applyQuota(data.quota);
+    } catch (e) {}
   }
   function renderSessions() {
     listEl.innerHTML = '';
@@ -242,7 +348,7 @@
       input.value = b.dataset.p + (input.value ? '\n' + input.value : '');
       closeView(); input.focus(); input.dispatchEvent(new Event('input'));
     });
-    viewEl.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; panel.hidden = true; });
+    viewEl.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { location.hash = b.dataset.go; setPanelOpen(false); });
     if (name === 'settings') {
       const msg = viewEl.querySelector('#set-msg');
       viewEl.querySelector('#set-lang').onchange = (e) => { settings.voiceLang = e.target.value; saveSettings(); };
@@ -404,11 +510,16 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (siteAiClosed) { renderMessages(); return; }
+    if (quotaState && quotaState.remaining === 0) {
+      showGate(quotaState.loggedIn ? 'daily' : 'login');
+      return;
+    }
     const mine = history;
     const text = input.value.trim();
     if (!text && !pendingFile) return;
 
     const displayText = text || `(上传了文件：${pendingFile?.name})`;
+    const pendingSnapshot = pendingFile;
     addMessage('user', displayText, pendingFile?.type?.startsWith('image/') ? pendingFile.content : null);
 
     const payloadMessages = [...history];
@@ -443,18 +554,41 @@
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({ messages: payloadMessages.slice(-8) })
       });
       const data = await res.json();
-      if (!res.ok) { const e = new Error(data.error || '请求失败'); e.code = data.code; throw e; }
+      if (!res.ok) {
+        const e = new Error(data.error || '请求失败');
+        e.code = data.code;
+        e.quota = data.quota;
+        throw e;
+      }
       const reply = data.reply || data.content || '没有收到回复';
       thinking.remove();
       if (mine === history) { addMessage('bot', reply); speakText(reply); }
       mine.push({ role: 'assistant', content: reply });
       saveHistory();
+      if (data.quota) applyQuota(data.quota);
     } catch (err) {
       thinking.remove();
-      if (err.code === 'SITE_AI_DISABLED' || err.message === CLOSED_MESSAGE) {
+      if (err.code === 'CHAT_LOGIN_REQUIRED' || err.code === 'CHAT_DAILY_LIMIT') {
+        const last = messagesEl.querySelector('.chat-msg.user:last-of-type');
+        if (last) last.remove();
+        if (mine.length && mine[mine.length - 1].role === 'user') mine.pop();
+        saveHistory();
+        input.value = text;
+        pendingFile = pendingSnapshot;
+        if (pendingSnapshot) {
+          previewEl.hidden = false;
+          previewEl.innerHTML = `<span>已选：${pendingSnapshot.name}</span> <button type="button" id="clear-file">×</button>`;
+          previewEl.querySelector('#clear-file').onclick = () => {
+            pendingFile = null; previewEl.hidden = true; fileInput.value = '';
+          };
+        }
+        if (err.quota) applyQuota(err.quota);
+        showGate(err.code === 'CHAT_DAILY_LIMIT' ? 'daily' : 'login');
+      } else if (err.code === 'SITE_AI_DISABLED' || err.message === CLOSED_MESSAGE) {
         applyClosedUi();
         addMessage('bot', CLOSED_MESSAGE);
       } else {
@@ -466,6 +600,8 @@
   });
 
   function addMessage(role, text, imageDataUrl, isThinking) {
+    const welcome = messagesEl.querySelector('.chat-welcome');
+    if (welcome) welcome.remove();
     const el = document.createElement('div');
     el.className = 'chat-msg ' + role + (isThinking ? ' thinking' : '');
     if (imageDataUrl) {
@@ -502,7 +638,6 @@
   const installBtn = document.createElement('button');
   installBtn.className = 'chat-install';
   installBtn.textContent = '安装到手机';
-  installBtn.style.cssText = 'margin:8px 12px 4px;padding:8px 14px;border-radius:999px;border:1px solid #b9f278;background:#18211c;color:#b9f278;font-size:13px;font-weight:650;cursor:pointer;align-self:flex-start;';
   installBtn.hidden = true;
 
   // Already installed? (standalone mode)
@@ -536,9 +671,6 @@
   const quick = panel.querySelector('.chat-quick');
   if (quick && !isStandalone) quick.after(installBtn);
 
-  fetch(ENDPOINT, { method: 'GET', headers: { Accept: 'application/json' } })
-    .then(res => res.json().catch(() => ({})))
-    .then(data => { if (data && data.enabled === false) applyClosedUi(); })
-    .catch(() => {});
+  refreshQuota();
 
 })();
