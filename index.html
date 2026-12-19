@@ -50,17 +50,25 @@ document.getElementById("skip-to-content").addEventListener("click", function ()
 </script>
 <header class="top">
   <a class="mk" href="/" aria-label="AI/HUB 首页">AI<span>/</span>HUB</a>
-  <nav aria-label="主导航">
-    <a class="l" href="/">工具库</a>
-    <a class="l" href="/companies">按公司浏览</a>
-    <a class="l" href="/#/start">新手入门</a>
-    <a class="l" href="/careers">按职业找工具</a>
-    <a class="l" href="/#/tutorials">场景教程</a>
-    <a class="l" href="/#/compare">工具对比</a>
-    <a class="l" href="/#/pick">帮我选</a>
-    <a class="l" href="/#/member">会员进阶</a>
-    <a class="l" href="/#/account" id="nav-account">我的账号</a>
-    <a class="l auth-link" href="/#/auth/login" id="nav-auth">登录 / 注册</a>
+  <input class="nav-open" id="nav-open" type="checkbox">
+  <label class="nav-toggle" for="nav-open" aria-controls="site-nav">菜单</label>
+  <nav id="site-nav" aria-label="主导航">
+    <div class="nav-group" aria-label="找工具">
+      <a class="l" href="/">工具库</a>
+      <a class="l" href="/companies">按公司浏览</a>
+      <a class="l" href="/careers">按职业找工具</a>
+      <a class="l" href="/#/pick">帮我选</a>
+    </div>
+    <div class="nav-group" aria-label="学习">
+      <a class="l" href="/#/start">新手入门</a>
+      <a class="l" href="/#/tutorials">场景教程</a>
+      <a class="l" href="/#/compare">工具对比</a>
+    </div>
+    <div class="nav-group nav-account" aria-label="账号">
+      <a class="l" href="/#/member">会员进阶</a>
+      <a class="l" href="/#/account" id="nav-account">我的账号</a>
+      <a class="l auth-link" href="/#/auth/login" id="nav-auth">登录 / 注册</a>
+    </div>
   </nav>
 </header>
 <main id="app" tabindex="-1"><noscript>本站需要启用 JavaScript 才能显示内容。请开启后刷新页面。</noscript></main>

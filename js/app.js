@@ -311,7 +311,7 @@ function ensureAuthUserChip(){
   chip.href='/#/account';
   chip.hidden=true;
   chip.setAttribute('aria-label','我的账号');
-  nav.appendChild(chip);
+  (nav.querySelector('.nav-account')||nav).appendChild(chip);
   return chip;
 }
 function setAuthNavigation(signedIn,user){
