@@ -12,6 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318211c'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='800' fill='%23b9f278'%3EAI%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/linux/style.css?v=3">
 <link rel="modulepreload" href="/linux/ime.js?v=3">
+<link rel="modulepreload" href="/linux/boot-error.js?v=3">
 </head>
 <body>
 <header class="lx-bar">
@@ -46,9 +47,19 @@
   </section>
   <section class="lx-boot" id="lx-boot">
     <div class="lx-boot-card">
-      <div class="lx-boot-ring" aria-hidden="true"></div>
+      <div class="lx-boot-ring" id="lx-boot-ring" aria-hidden="true"></div>
       <strong id="lx-boot-title">正在启动 Debian</strong>
       <p id="lx-boot-msg">准备内核与桌面环境…</p>
+      <div class="lx-boot-fail" id="lx-boot-fail" hidden>
+        <p id="lx-boot-stage"></p>
+        <p id="lx-boot-hint"></p>
+        <pre id="lx-boot-raw"></pre>
+        <p id="lx-boot-diag"></p>
+        <div class="lx-boot-actions">
+          <button type="button" class="lx-home" id="lx-boot-retry">重新启动</button>
+          <button type="button" class="lx-link" id="lx-boot-copy">复制报错信息</button>
+        </div>
+      </div>
     </div>
   </section>
   <section class="lx-desktop" id="lx-desktop" hidden>

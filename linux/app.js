@@ -1,9 +1,25 @@
 import { IME_SEED, SHORTCUT_SEQUENCES, createImeBridge, sequenceFromKeydown } from "./ime.js";
+import {
+  buildErrorReport,
+  diagnoseEnv,
+  formatError,
+  hintForError,
+  kernelAttempts
+} from "./boot-error.js";
 
 const statusEl = document.getElementById("lx-status");
 const bootEl = document.getElementById("lx-boot");
 const bootTitle = document.getElementById("lx-boot-title");
 const bootMsg = document.getElementById("lx-boot-msg");
+const bootCard = document.querySelector(".lx-boot-card");
+const bootRing = document.getElementById("lx-boot-ring");
+const bootFail = document.getElementById("lx-boot-fail");
+const bootStageEl = document.getElementById("lx-boot-stage");
+const bootHintEl = document.getElementById("lx-boot-hint");
+const bootRawEl = document.getElementById("lx-boot-raw");
+const bootDiagEl = document.getElementById("lx-boot-diag");
+const bootRetryBtn = document.getElementById("lx-boot-retry");
+const bootCopyBtn = document.getElementById("lx-boot-copy");
 const fallbackEl = document.getElementById("lx-fallback");
 const fallbackDetail = document.getElementById("lx-fallback-detail");
 const desktopEl = document.getElementById("lx-desktop");
@@ -34,6 +50,8 @@ let keyboardMode = false;
 let keysDismissed = false;
 let imeBridge = createImeBridge();
 let termTouch = null;
+let bootStage = "检查浏览器";
+let lastErrorReport = "";
 
 const WELCOME = [
   "欢迎使用云电脑终端。文件会保存在这个浏览器里。",
@@ -51,6 +69,45 @@ function setStatus(text, state = "boot") {
 function setBoot(title, message) {
   bootTitle.textContent = title;
   bootMsg.textContent = message;
+}
+
+function setStage(stage) {
+  bootStage = stage;
+}
+
+function envDiagnosis() {
+  return diagnoseEnv({
+    isolated: globalThis.crossOriginIsolated === true,
+    jspi: jspiPresent(),
+    ua: navigator.userAgent
+  });
+}
+
+function showBootFailure(error, stage = bootStage) {
+  const raw = formatError(error);
+  const hint = hintForError(raw, stage);
+  const diagnosis = envDiagnosis();
+  lastErrorReport = buildErrorReport({ stage, hint, raw, diagnosis });
+  bootEl.hidden = false;
+  desktopEl.hidden = true;
+  fallbackEl.hidden = true;
+  bootCard.classList.add("is-fail");
+  bootRing.hidden = true;
+  bootFail.hidden = false;
+  setStatus("启动失败", "error");
+  setBoot("Debian 未能启动", hint);
+  bootStageEl.textContent = `失败阶段：${stage}`;
+  bootHintEl.textContent = hint;
+  bootRawEl.textContent = raw;
+  bootDiagEl.textContent = diagnosis;
+  console.error(lastErrorReport, error);
+}
+
+async function stopVm() {
+  try { await pty?.close?.(); } catch {}
+  try { await vm?.stop?.(); } catch {}
+  pty = null;
+  vm = null;
 }
 
 function showFallback(detail) {
@@ -83,17 +140,6 @@ async function loadSdk() {
   const unkernel = await import("/linux/vendor/unkernel/web.mjs");
   const wlandClient = await import("/linux/vendor/wland/client.mjs");
   return { unkernel, wlandClient };
-}
-
-async function pickDisk(unkernel) {
-  const isolated = globalThis.crossOriginIsolated === true;
-  let opfs = false;
-  try { opfs = isolated && await unkernel.opfsAvailable(); } catch { opfs = false; }
-  diskBackend = opfs ? "opfs" : "idb";
-  return {
-    worker: isolated,
-    disks: [{ kind: "data", template: "bundled", backend: diskBackend }]
-  };
 }
 
 function aptRoutes() {
@@ -412,14 +458,66 @@ async function resetSystem() {
   location.reload();
 }
 
+async function createKernelWithFallback(sdk, isolated, opfs) {
+  const attempts = kernelAttempts({ isolated, opfs });
+  let lastError = null;
+  for (const attempt of attempts) {
+    setStage(attempt.stage);
+    diskBackend = attempt.backend;
+    setBoot("正在启动 Debian", attempt.worker
+      ? `${attempt.stage}，内核在独立线程中启动…`
+      : `${attempt.stage}，内核在主线程中启动…`);
+    setStatus("正在启动 Debian");
+    try {
+      const kernel = await sdk.unkernel.createKernel({
+        distro: DISTRO_URL,
+        shm: true,
+        gl: attempt.gl,
+        gpu: attempt.gpu,
+        worker: attempt.worker,
+        disks: [{ kind: "data", template: "bundled", backend: attempt.backend }],
+        net: aptNetwork(sdk.unkernel, attempt.worker),
+        memoryMiB: 768,
+        memoryFallbackMiB: [512, 384, 256],
+        onProgress(progress) {
+          if (progress?.stage) setBoot("正在启动 Debian", String(progress.stage));
+        },
+        log(line) {
+          if (String(line).includes("[host]")) console.info(line);
+        }
+      });
+      if (attempt.id !== "preferred") {
+        console.warn(`云电脑已降级启动：${attempt.stage}`);
+      }
+      return { kernel, attempt };
+    } catch (error) {
+      lastError = error;
+      console.warn(`云电脑启动回退：${attempt.stage} 失败`, formatError(error), error);
+      await stopVm();
+    }
+  }
+  throw lastError || new Error("所有内核启动方案都失败了");
+}
+
 async function boot() {
   bindChrome();
   bindTerminalInput();
   bindVisualViewport();
   resetBtn.addEventListener("click", () => resetSystem().catch((error) => {
     setStatus("重置失败", "error");
-    setBoot("重置失败", String(error?.message || error));
+    setBoot("重置失败", formatError(error));
   }));
+  bootRetryBtn.addEventListener("click", () => location.reload());
+  bootCopyBtn.addEventListener("click", async () => {
+    const text = lastErrorReport || bootRawEl.textContent || "";
+    try {
+      await navigator.clipboard.writeText(text);
+      bootCopyBtn.textContent = "已复制";
+      setTimeout(() => { bootCopyBtn.textContent = "复制报错信息"; }, 1500);
+    } catch {
+      bootCopyBtn.textContent = "复制失败，请手动选中文本";
+    }
+  });
   document.querySelectorAll("[data-dock]").forEach((button) => {
     button.addEventListener("click", () => {
       if (button.dataset.dock === "keyboard") return;
@@ -428,70 +526,61 @@ async function boot() {
   });
 
   if (!jspiPresent()) {
+    setStage("检测浏览器");
     showFallback("当前浏览器没有 WebAssembly.Suspending / promising，无法启动 Linux 内核。");
     return;
   }
 
   let sdk;
   try {
+    setStage("加载组件");
     setBoot("正在加载运行环境", "读取 unkernel 与 Wayland 组件…");
     sdk = await loadSdk();
   } catch (error) {
-    showFallback("页面组件加载失败：" + (error?.message || error));
+    showBootFailure(error, "加载组件");
     return;
   }
 
   try {
+    setStage("检测浏览器");
     const support = await sdk.unkernel.checkSupport();
     if (!support.ok) {
       showFallback((support.problems || []).join("；") || "当前浏览器缺少运行 Linux 所需的能力。");
       return;
     }
   } catch (error) {
-    showFallback("无法检测浏览器支持：" + (error?.message || error));
+    showBootFailure(error, "检测浏览器");
     return;
   }
 
   try {
-    const disk = await pickDisk(sdk.unkernel);
-    setBoot("正在启动 Debian", disk.worker ? "内核在独立线程中启动，文件写入本机存储…" : "正在启动内核…");
-    setStatus("正在启动 Debian");
-    vm = await sdk.unkernel.createKernel({
-      distro: DISTRO_URL,
-      shm: true,
-      gl: true,
-      gpu: true,
-      worker: disk.worker,
-      disks: disk.disks,
-      net: aptNetwork(sdk.unkernel, disk.worker),
-      memoryMiB: 768,
-      memoryFallbackMiB: [512, 384, 256],
-      onProgress(progress) {
-        if (progress?.stage) setBoot("正在启动 Debian", String(progress.stage));
-      },
-      log(line) {
-        if (String(line).includes("[host]")) console.info(line);
-      }
-    });
+    const isolated = globalThis.crossOriginIsolated === true;
+    let opfs = false;
+    try { opfs = isolated && await sdk.unkernel.opfsAvailable(); } catch { opfs = false; }
+    const { kernel, attempt } = await createKernelWithFallback(sdk, isolated, opfs);
+    vm = kernel;
     vm.onOutput((bytes) => {
       if (bootEl.hidden) return;
       const line = stripAnsi(new TextDecoder().decode(bytes)).trim();
       if (line) setBoot("正在启动 Debian", line.slice(-120));
     });
+    setStage("启动桌面");
     await attachWayland(sdk.wlandClient);
+    setStage("启动终端");
     setBoot("正在打开桌面", "启动 Debian 终端…");
     termEl.textContent = "";
     await startTerminal();
     bootEl.hidden = true;
     desktopEl.hidden = false;
-    setStatus("Debian 已就绪", "ready");
+    if (attempt.id !== "preferred") {
+      setStatus(`Debian 已就绪（${attempt.stage}）`, "ready");
+      console.info(`云电脑以降级模式就绪：${attempt.stage}`);
+    } else {
+      setStatus("Debian 已就绪", "ready");
+    }
     syncKeysBar();
   } catch (error) {
-    console.error(error);
-    bootEl.hidden = false;
-    desktopEl.hidden = true;
-    setStatus("启动失败", "error");
-    setBoot("Debian 未能启动", String(error?.message || error));
+    showBootFailure(error, bootStage);
   }
 }
 

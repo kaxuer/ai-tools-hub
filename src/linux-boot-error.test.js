@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFile } from "node:fs/promises";
+import {
+  buildErrorReport,
+  diagnoseEnv,
+  formatError,
+  hintForError,
+  kernelAttempts,
+  uaSummary
+} from "../linux/boot-error.js";
+
+test("formatError expands Error, nested objects and rejection reasons", () => {
+  assert.equal(formatError(new Error("disk locked")), "disk locked");
+  assert.equal(formatError({ message: "outer", error: new Error("inner") }), "outer：inner");
+  assert.equal(formatError({ reason: new Error("worker died") }), "worker died");
+  assert.equal(formatError({ code: 12, detail: "wasm" }), '{"code":12,"detail":"wasm"}');
+  assert.doesNotMatch(formatError({ foo: 1 }), /\[object Object\]/);
+  assert.doesNotMatch(formatError({ message: "[object ErrorEvent]", error: { message: "gl failed" } }), /\[object ErrorEvent\]/);
+});
+
+test("hintForError names OPFS lock, memory, network and JSPI causes", () => {
+  assert.match(hintForError("NoModificationAllowedError: OPFS lock"), /占用/);
+  assert.match(hintForError("out of memory"), /内存/);
+  assert.match(hintForError("Failed to fetch"), /网络/);
+  assert.match(hintForError("WebAssembly.Suspending missing"), /JSPI/);
+});
+
+test("kernelAttempts follow OPFS, IDB, no-GPU, then main thread", () => {
+  const isolatedOpfs = kernelAttempts({ isolated: true, opfs: true });
+  assert.deepEqual(isolatedOpfs.map((item) => item.id), ["preferred", "idb", "no-gpu", "main-thread"]);
+  assert.equal(isolatedOpfs[0].backend, "opfs");
+  assert.equal(isolatedOpfs[0].gl, true);
+  assert.equal(isolatedOpfs[2].gl, false);
+  assert.equal(isolatedOpfs[3].worker, false);
+
+  const isolatedIdb = kernelAttempts({ isolated: true, opfs: false });
+  assert.deepEqual(isolatedIdb.map((item) => item.id), ["preferred", "no-gpu", "main-thread"]);
+  assert.equal(isolatedIdb[0].backend, "idb");
+});
+
+test("diagnosis line includes isolation, JSPI and browser summary", () => {
+  assert.equal(uaSummary("Mozilla/5.0 Chrome/157.0.8103.50 Safari/537.36"), "Chrome 157.0.8103.50");
+  assert.match(diagnoseEnv({ isolated: true, jspi: true, ua: "Chrome/157.0.0.0" }), /crossOriginIsolated=true/);
+  assert.match(buildErrorReport({
+    stage: "创建内核（OPFS）",
+    hint: "占用",
+    raw: "NoModificationAllowedError",
+    diagnosis: "JSPI=可用"
+  }), /创建内核（OPFS）/);
+});
+
+test("linux boot failure panel exposes retry and copy actions", async () => {
+  const html = await readFile(new URL("../linux/index.html", import.meta.url), "utf8");
+  assert.match(html, /id="lx-boot-retry"/);
+  assert.match(html, /id="lx-boot-copy"/);
+  assert.match(html, /id="lx-boot-fail"/);
+  assert.match(html, /\/linux\/boot-error\.js/);
+});

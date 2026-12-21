@@ -72,11 +72,22 @@ button, a { font: inherit; }
 .lx-boot, .lx-fallback {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
 }
-.lx-boot[hidden], .lx-fallback[hidden], .lx-desktop[hidden], .lx-window[hidden], .lx-keys[hidden] { display: none !important; }
+.lx-boot[hidden], .lx-fallback[hidden], .lx-desktop[hidden], .lx-window[hidden], .lx-keys[hidden], .lx-boot-fail[hidden] { display: none !important; }
 .lx-boot-card, .lx-fallback {
   width: min(520px, 100%); background: var(--panel); border: 1px solid var(--ln);
   border-radius: 20px; padding: 28px; text-align: center;
 }
+.lx-boot-card.is-fail { text-align: left; width: min(640px, 100%); }
+.lx-boot-fail { margin-top: 14px; }
+.lx-boot-fail p { margin: 0 0 8px; color: var(--mu); }
+.lx-boot-fail #lx-boot-hint { color: var(--fg); }
+.lx-boot-fail pre {
+  margin: 0 0 10px; padding: 10px 12px; max-height: 180px; overflow: auto;
+  white-space: pre-wrap; word-break: break-word;
+  background: rgba(0,0,0,.28); border: 1px solid var(--ln); border-radius: 10px;
+  color: #d7f5c4; font: 12px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.lx-boot-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .lx-fallback { text-align: left; }
 .lx-fallback h1 { margin: 0 0 12px; font-size: 24px; }
 .lx-fallback ul { color: var(--mu); }
