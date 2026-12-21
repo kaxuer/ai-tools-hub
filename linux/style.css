@@ -6,9 +6,19 @@
   --ln: rgba(185, 242, 120, .18);
   --accent: #b9f278;
   --dark: #101612;
+  --lx-vvh: 100dvh;
+  --lx-vv-top: 0px;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.5 Inter, "PingFang SC", "Microsoft YaHei", sans-serif; }
+html, body {
+  margin: 0; height: var(--lx-vvh); background: var(--bg); color: var(--fg);
+  font: 14px/1.5 Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow: hidden;
+}
+body {
+  display: flex; flex-direction: column;
+  transform: translateY(var(--lx-vv-top));
+}
 button, a { font: inherit; }
 .lx-bar {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -57,12 +67,12 @@ button, a { font: inherit; }
   flex: none; width: 28px; height: 28px; padding: 0; border-radius: 8px;
   line-height: 1; font-size: 16px;
 }
-.lx-stage { position: relative; height: calc(100dvh - 92px); min-height: 420px; overflow: hidden; }
-body.lx-note-closed .lx-stage { height: calc(100dvh - 52px); }
+.lx-bar, .lx-note { flex: none; }
+.lx-stage { position: relative; flex: 1; min-height: 0; height: auto; overflow: hidden; }
 .lx-boot, .lx-fallback {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
 }
-.lx-boot[hidden], .lx-fallback[hidden], .lx-desktop[hidden], .lx-window[hidden] { display: none !important; }
+.lx-boot[hidden], .lx-fallback[hidden], .lx-desktop[hidden], .lx-window[hidden], .lx-keys[hidden] { display: none !important; }
 .lx-boot-card, .lx-fallback {
   width: min(520px, 100%); background: var(--panel); border: 1px solid var(--ln);
   border-radius: 20px; padding: 28px; text-align: center;
@@ -96,11 +106,12 @@ body.lx-note-closed .lx-stage { height: calc(100dvh - 52px); }
   left: 12px; top: 12px; right: 12px; bottom: 78px;
   width: auto; height: auto; transform: none;
 }
+body.lx-keys-visible .lx-window.is-max { bottom: 126px; }
 .lx-window-bar {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 8px 12px; background: #1b2820; color: var(--accent); font-size: 12px; font-weight: 700;
 }
-.lx-win-controls { display: flex; gap: 6px; }
+.lx-win-controls { display: flex; gap: 6px; align-items: center; }
 .lx-win-controls button {
   width: 22px; height: 22px; padding: 0; border-radius: 6px;
   border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04);
@@ -110,18 +121,53 @@ body.lx-note-closed .lx-stage { height: calc(100dvh - 52px); }
 .lx-win-controls [data-win="close"]:hover {
   border-color: rgba(232, 168, 92, .7); color: #f0c48a;
 }
+.lx-win-keyboard {
+  width: auto !important; min-width: 44px; height: 26px !important; padding: 0 8px !important;
+  border-color: rgba(185, 242, 120, .45) !important;
+  background: rgba(185, 242, 120, .16) !important;
+  color: var(--accent) !important; font-size: 12px; font-weight: 700;
+}
 .lx-term {
   flex: 1; margin: 0; padding: 12px; overflow: auto; white-space: pre-wrap; word-break: break-word;
   font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #d7f5c4; outline: none;
+}
+.lx-ime {
+  position: absolute; left: 12px; right: 12px; bottom: 8px;
+  width: auto; height: 24px; margin: 0; padding: 0; border: 0; resize: none;
+  opacity: 0.02; color: transparent; caret-color: transparent; background: transparent;
+  font-size: 16px; line-height: 24px; overflow: hidden; z-index: 2;
+}
+.lx-keys {
+  position: absolute; left: 8px; right: 8px; bottom: 72px; z-index: 4;
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px; border-radius: 14px;
+  background: rgba(16, 22, 18, .92); border: 1px solid var(--ln); backdrop-filter: blur(12px);
+}
+.lx-keys-scroll {
+  display: flex; gap: 4px; overflow-x: auto; flex: 1; min-width: 0;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.lx-keys-scroll::-webkit-scrollbar { display: none; }
+.lx-keys button {
+  flex: none; border: 1px solid rgba(185, 242, 120, .22); border-radius: 10px;
+  padding: 6px 8px; background: rgba(185, 242, 120, .1); color: var(--fg);
+  cursor: pointer; font-size: 12px; font-weight: 650; white-space: nowrap;
+}
+.lx-keys button:active { background: rgba(185, 242, 120, .22); }
+.lx-keys-hide {
+  border-color: rgba(255, 255, 255, .16) !important;
+  background: rgba(255, 255, 255, .06) !important;
+  color: var(--mu) !important;
 }
 .lx-dock {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
   display: flex; gap: 8px; padding: 8px; border-radius: 16px;
   background: rgba(16, 22, 18, .82); border: 1px solid var(--ln); backdrop-filter: blur(12px);
+  max-width: calc(100% - 16px);
 }
 .lx-dock button {
   position: relative; border: 1px solid transparent; border-radius: 12px; padding: 8px 12px 10px;
-  background: rgba(185,242,120,.08); color: var(--fg); cursor: pointer;
+  background: rgba(185,242,120,.08); color: var(--fg); cursor: pointer; white-space: nowrap;
 }
 .lx-dock button.is-active {
   border-color: rgba(185, 242, 120, .55);
@@ -131,12 +177,33 @@ body.lx-note-closed .lx-stage { height: calc(100dvh - 52px); }
   content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px;
   border-radius: 50%; background: var(--accent); transform: translateX(-50%);
 }
+.lx-dock-keyboard {
+  border-color: rgba(185, 242, 120, .5) !important;
+  background: rgba(185, 242, 120, .22) !important;
+  color: var(--accent) !important;
+  font-weight: 800;
+  min-width: 64px;
+}
 @media (max-width: 720px) {
   .lx-title span { display: none; }
-  .lx-stage, body.lx-note-closed .lx-stage { height: calc(100dvh - 60px); }
+  .lx-stage, body.lx-note-closed .lx-stage { min-height: 0; }
   .lx-window, .lx-window.is-max {
-    left: 10px; top: 10px; right: 10px; width: auto; height: calc(100% - 84px); transform: none;
+    left: 10px; top: 10px; right: 10px; width: auto; height: calc(100% - 72px); transform: none;
   }
   .lx-actions { width: 100%; }
   .lx-status { margin-left: 0; }
+  .lx-dock {
+    left: 8px; right: 8px; bottom: 8px; transform: none; width: auto;
+    justify-content: stretch; gap: 6px; padding: 6px;
+  }
+  .lx-dock button { flex: 1; padding: 8px 4px 10px; font-size: 12px; }
+  .lx-dock-keyboard { min-width: 0; }
+  .lx-keys { left: 8px; right: 8px; bottom: 62px; align-items: flex-start; }
+  .lx-keys-scroll { flex-wrap: wrap; overflow: visible; }
+  .lx-keys button { padding: 6px 7px; font-size: 11px; }
+  body.lx-keys-visible .lx-window,
+  body.lx-keys-visible .lx-window.is-max {
+    height: calc(100% - 156px);
+  }
+  .lx-win-keyboard { min-width: 48px; height: 28px !important; }
 }

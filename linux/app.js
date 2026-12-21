@@ -1,3 +1,5 @@
+import { IME_SEED, SHORTCUT_SEQUENCES, createImeBridge, sequenceFromKeydown } from "./ime.js";
+
 const statusEl = document.getElementById("lx-status");
 const bootEl = document.getElementById("lx-boot");
 const bootTitle = document.getElementById("lx-boot-title");
@@ -6,6 +8,7 @@ const fallbackEl = document.getElementById("lx-fallback");
 const fallbackDetail = document.getElementById("lx-fallback-detail");
 const desktopEl = document.getElementById("lx-desktop");
 const termEl = document.getElementById("lx-term");
+const imeEl = document.getElementById("lx-ime");
 const resetBtn = document.getElementById("lx-reset");
 const waylandEl = document.getElementById("lx-wayland");
 const noteEl = document.getElementById("lx-note");
@@ -13,6 +16,10 @@ const noteToggle = document.getElementById("lx-note-toggle");
 const noteClose = document.getElementById("lx-note-close");
 const termWin = document.getElementById("lx-term-win");
 const maxBtn = document.querySelector('[data-win="max"]');
+const keysEl = document.getElementById("lx-keys");
+const keysHideBtn = document.getElementById("lx-keys-hide");
+const keyboardBtn = document.getElementById("lx-keyboard");
+const termKeyboardBtn = document.getElementById("lx-term-keyboard");
 
 const DISTRO_URL = "/linux/distros/debian.erofs";
 const encoder = new TextEncoder();
@@ -23,11 +30,16 @@ let diskBackend = "idb";
 let termOpen = false;
 let termMaximized = false;
 let welcomed = false;
+let keyboardMode = false;
+let keysDismissed = false;
+let imeBridge = createImeBridge();
+let termTouch = null;
 
 const WELCOME = [
   "欢迎使用云电脑终端。文件会保存在这个浏览器里。",
   "可以先试：ls",
   "安装软件示例：sudo apt-get update    然后    sudo apt-get install -y tree",
+  "手机请点底部「键盘」，或轻触终端区域，即可唤起输入法。",
   ""
 ].join("\n");
 
@@ -135,11 +147,52 @@ function setNoteOpen(open) {
   try { sessionStorage.setItem("lx-note-closed", open ? "0" : "1"); } catch {}
 }
 
+function isCoarsePointer() {
+  return window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(max-width: 720px)").matches;
+}
+
+function resetImeField() {
+  imeEl.value = IME_SEED;
+  try { imeEl.setSelectionRange(IME_SEED.length, IME_SEED.length); } catch {}
+}
+
+async function writePty(data) {
+  if (!pty || !data) return;
+  await pty.write(data);
+}
+
 function syncDock() {
   document.querySelectorAll("[data-dock]").forEach((button) => {
-    const active = button.dataset.dock === "term" && termOpen && !termWin.hidden;
+    const dock = button.dataset.dock;
+    const active = dock === "keyboard"
+      ? keyboardMode
+      : dock === "term" && termOpen && !termWin.hidden;
     button.classList.toggle("is-active", active);
   });
+  keyboardBtn.setAttribute("aria-pressed", keyboardMode ? "true" : "false");
+}
+
+function syncKeysBar() {
+  const show = termOpen && !termWin.hidden && !keysDismissed && (keyboardMode || isCoarsePointer());
+  keysEl.hidden = !show;
+  document.body.classList.toggle("lx-keys-visible", show);
+  document.body.classList.toggle("lx-keyboard-open", keyboardMode);
+}
+
+function fitVisualViewport() {
+  const vv = window.visualViewport;
+  const height = Math.round(vv?.height || window.innerHeight);
+  const top = Math.round(vv?.offsetTop || 0);
+  document.documentElement.style.setProperty("--lx-vvh", `${height}px`);
+  document.documentElement.style.setProperty("--lx-vv-top", `${top}px`);
+  if (termOpen) termEl.scrollTop = termEl.scrollHeight;
+}
+
+function bindVisualViewport() {
+  fitVisualViewport();
+  window.visualViewport?.addEventListener("resize", fitVisualViewport);
+  window.visualViewport?.addEventListener("scroll", fitVisualViewport);
+  window.addEventListener("resize", fitVisualViewport);
 }
 
 function setTermVisible(open) {
@@ -150,10 +203,12 @@ function setTermVisible(open) {
     termWin.classList.remove("is-max");
     maxBtn.textContent = "□";
     maxBtn.setAttribute("aria-label", "最大化终端");
-  } else {
+    closeKeyboard({ keepKeysDismissed: true });
+  } else if (!keyboardMode && !isCoarsePointer()) {
     termEl.focus();
   }
   syncDock();
+  syncKeysBar();
 }
 
 function toggleMaximize() {
@@ -162,7 +217,41 @@ function toggleMaximize() {
   termWin.classList.toggle("is-max", termMaximized);
   maxBtn.textContent = termMaximized ? "❐" : "□";
   maxBtn.setAttribute("aria-label", termMaximized ? "还原终端" : "最大化终端");
-  termEl.focus();
+  if (keyboardMode) focusIme();
+  else termEl.focus();
+}
+
+function focusIme() {
+  resetImeField();
+  imeEl.focus({ preventScroll: true });
+}
+
+function openKeyboard() {
+  if (!termOpen || termWin.hidden) setTermVisible(true);
+  keyboardMode = true;
+  keysDismissed = false;
+  syncDock();
+  syncKeysBar();
+  focusIme();
+  fitVisualViewport();
+}
+
+function closeKeyboard({ keepKeysDismissed = false } = {}) {
+  keyboardMode = false;
+  if (!keepKeysDismissed) keysDismissed = false;
+  imeEl.blur();
+  if (!isCoarsePointer()) termEl.focus();
+  syncDock();
+  syncKeysBar();
+}
+
+function toggleKeyboard() {
+  if (keyboardMode && document.activeElement === imeEl) closeKeyboard();
+  else openKeyboard();
+}
+
+function holdImeFocus(event) {
+  if (event.target.closest("button")) event.preventDefault();
 }
 
 function bindChrome() {
@@ -175,11 +264,46 @@ function bindChrome() {
   document.querySelector('[data-win="min"]').addEventListener("click", () => setTermVisible(false));
   document.querySelector('[data-win="close"]').addEventListener("click", () => setTermVisible(false));
   maxBtn.addEventListener("click", toggleMaximize);
-  termWin.addEventListener("mousedown", () => {
-    if (termOpen) {
-      termEl.focus();
-      syncDock();
-    }
+  termKeyboardBtn.addEventListener("pointerdown", (event) => event.preventDefault());
+  termKeyboardBtn.addEventListener("click", toggleKeyboard);
+  keyboardBtn.addEventListener("pointerdown", (event) => event.preventDefault());
+  keyboardBtn.addEventListener("click", toggleKeyboard);
+  keysHideBtn.addEventListener("pointerdown", (event) => event.preventDefault());
+  keysHideBtn.addEventListener("click", () => {
+    keysDismissed = true;
+    closeKeyboard({ keepKeysDismissed: true });
+  });
+  keysEl.addEventListener("pointerdown", holdImeFocus);
+  keysEl.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-shortcut]");
+    if (!button) return;
+    const sequence = SHORTCUT_SEQUENCES[button.dataset.shortcut];
+    if (!sequence) return;
+    if (!termOpen) setTermVisible(true);
+    await writePty(sequence);
+    if (keyboardMode || isCoarsePointer()) focusIme();
+  });
+
+  termWin.addEventListener("mousedown", (event) => {
+    if (!termOpen) return;
+    if (event.target.closest("button, textarea")) return;
+    if (isCoarsePointer()) return;
+    termEl.focus();
+    syncDock();
+  });
+
+  termEl.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+    termTouch = { x: event.clientX, y: event.clientY };
+  });
+  termEl.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+    const start = termTouch;
+    termTouch = null;
+    if (!start) return;
+    const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+    if (moved > 12) return;
+    openKeyboard();
   });
 }
 
@@ -202,30 +326,71 @@ async function startTerminal() {
 }
 
 function bindTerminalInput() {
+  resetImeField();
+
   termEl.addEventListener("keydown", async (event) => {
     if (!pty) return;
-    const key = event.key;
-    let data = "";
-    if (event.ctrlKey && key.length === 1) {
-      data = String.fromCharCode(key.toUpperCase().charCodeAt(0) - 64);
-    } else if (key === "Enter") data = "\r";
-    else if (key === "Backspace") data = "\x7f";
-    else if (key === "Tab") data = "\t";
-    else if (key === "Escape") data = "\x1b";
-    else if (key === "ArrowUp") data = "\x1b[A";
-    else if (key === "ArrowDown") data = "\x1b[B";
-    else if (key === "ArrowRight") data = "\x1b[C";
-    else if (key === "ArrowLeft") data = "\x1b[D";
-    else if (key.length === 1) data = key;
+    if (document.activeElement === imeEl) return;
+    const data = sequenceFromKeydown(event);
     if (!data) return;
     event.preventDefault();
-    await pty.write(data);
+    await writePty(data);
   });
   termEl.addEventListener("paste", async (event) => {
     if (!pty) return;
     event.preventDefault();
     const text = event.clipboardData?.getData("text") || "";
-    if (text) await pty.write(text);
+    if (text) await writePty(text);
+  });
+
+  imeEl.addEventListener("compositionstart", () => imeBridge.compositionStart());
+  imeEl.addEventListener("compositionend", async (event) => {
+    const text = imeBridge.compositionEnd(event.data || "");
+    resetImeField();
+    if (text) await writePty(text);
+  });
+  imeEl.addEventListener("keydown", async (event) => {
+    if (!pty) return;
+    const result = imeBridge.keydown(event);
+    if (result.preventDefault) event.preventDefault();
+    if (result.send) await writePty(result.send);
+  });
+  imeEl.addEventListener("beforeinput", async (event) => {
+    if (!pty) return;
+    const result = imeBridge.beforeInput(event);
+    if (result.preventDefault) event.preventDefault();
+    if (result.send) await writePty(result.send);
+  });
+  imeEl.addEventListener("input", async () => {
+    if (imeBridge.composing) return;
+    if (!pty) {
+      resetImeField();
+      return;
+    }
+    const data = imeBridge.input(imeEl.value);
+    resetImeField();
+    if (data) await writePty(data);
+  });
+  imeEl.addEventListener("paste", async (event) => {
+    if (!pty) return;
+    event.preventDefault();
+    const text = imeBridge.paste(event.clipboardData?.getData("text") || "");
+    resetImeField();
+    if (text) await writePty(text);
+  });
+  imeEl.addEventListener("blur", () => {
+    setTimeout(() => {
+      if (!keyboardMode) return;
+      const active = document.activeElement;
+      if (active === imeEl) return;
+      if (keysEl.contains(active) || active === keyboardBtn || active === termKeyboardBtn) {
+        focusIme();
+        return;
+      }
+      keyboardMode = false;
+      syncDock();
+      syncKeysBar();
+    }, 0);
   });
 }
 
@@ -250,12 +415,16 @@ async function resetSystem() {
 async function boot() {
   bindChrome();
   bindTerminalInput();
+  bindVisualViewport();
   resetBtn.addEventListener("click", () => resetSystem().catch((error) => {
     setStatus("重置失败", "error");
     setBoot("重置失败", String(error?.message || error));
   }));
   document.querySelectorAll("[data-dock]").forEach((button) => {
-    button.addEventListener("click", () => runDock(button.dataset.dock));
+    button.addEventListener("click", () => {
+      if (button.dataset.dock === "keyboard") return;
+      runDock(button.dataset.dock);
+    });
   });
 
   if (!jspiPresent()) {
@@ -316,6 +485,7 @@ async function boot() {
     bootEl.hidden = true;
     desktopEl.hidden = false;
     setStatus("Debian 已就绪", "ready");
+    syncKeysBar();
   } catch (error) {
     console.error(error);
     bootEl.hidden = false;
