@@ -17,7 +17,7 @@ import {
   DESKTOP_CATEGORIES,
   appsForCategory,
   findApp,
-  installCommand
+  packagesReadyCommand
 } from "./desktop.js";
 
 const statusEl = document.getElementById("lx-status");
@@ -78,6 +78,7 @@ let keyboardMode = false;
 let keysDismissed = false;
 let imeBridge = createImeBridge();
 let termTouch = null;
+let termTouchMoved = false;
 let bootStage = "检查浏览器";
 let lastErrorReport = "";
 let guestLogLines = [];
@@ -244,12 +245,38 @@ function aptNetwork(unkernel, worker) {
 async function attachWayland(wlandClient) {
   if (wland || !vm?.vsock || !vm?.shm) return;
   const buffers = {
-    open: (handle) => vm.shm.openId(handle.id),
-    view(file, offset, length) {
-      try { return file.inPlace ? file.views(offset, length) : null; }
-      catch { return null; }
+    async open(handle) {
+      const file = await vm.shm.openId(handle.id);
+      if (handle.size && file.size !== handle.size) {
+        void file.close();
+        throw new Error(`kwshm export ${handle.id}: ${file.size} bytes, the relay says ${handle.size}`);
+      }
+      return file;
     },
-    read: async (file, offset, dst) => dst.set(await file.read(offset, dst.length)),
+    view(file, offset, length) {
+      if (!file.inPlace) return null;
+      try { return file.views(offset, length); }
+      catch (error) {
+        if (error?.code === "EAGAIN") return null;
+        throw error;
+      }
+    },
+    readv(file, reads) {
+      if (file.inPlace) {
+        try {
+          for (const item of reads) file.readSync(item.offset, item.dst.length, item.dst);
+          return;
+        } catch (error) {
+          if (error?.code !== "EAGAIN") throw error;
+        }
+      }
+      return Promise.all(reads.map(async (item) => {
+        item.dst.set(await file.read(item.offset, item.dst.length));
+      }));
+    },
+    read(file, offset, dst) {
+      return buffers.readv(file, [{ offset, dst }]);
+    },
     close: (file) => void file.close()
   };
   try {
@@ -303,6 +330,11 @@ function setNoteOpen(open) {
 
 function isCoarsePointer() {
   return window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(max-width: 720px)").matches;
+}
+
+function syncTermFocusability() {
+  termEl.tabIndex = isCoarsePointer() ? -1 : 0;
+  document.body.classList.toggle("lx-coarse", isCoarsePointer());
 }
 
 function resetImeField() {
@@ -361,6 +393,7 @@ function setTermVisible(open) {
   } else if (!keyboardMode && !isCoarsePointer()) {
     termEl.focus();
   }
+  syncTermFocusability();
   syncDock();
   syncKeysBar();
 }
@@ -397,6 +430,37 @@ function closeKeyboard({ keepKeysDismissed = false } = {}) {
   if (!isCoarsePointer()) termEl.focus();
   syncDock();
   syncKeysBar();
+}
+
+function wantsTouchKeyboard(event) {
+  if (!event) return false;
+  if (event.pointerType === "touch" || event.pointerType === "pen") return true;
+  return isCoarsePointer();
+}
+
+function beginTermTouch(event) {
+  if (!wantsTouchKeyboard(event)) return;
+  if (event.target.closest("button, a, input")) return;
+  if (event.target.closest("textarea") && event.target !== imeEl) return;
+  termTouch = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
+  termTouchMoved = false;
+}
+
+function moveTermTouch(event) {
+  if (!termTouch || event.pointerId !== termTouch.id) return;
+  if (Math.hypot(event.clientX - termTouch.x, event.clientY - termTouch.y) > 12) {
+    termTouch.moved = true;
+    termTouchMoved = true;
+  }
+}
+
+function endTermTouch(event) {
+  if (!termTouch || (event.pointerId != null && event.pointerId !== termTouch.id)) return;
+  const tap = !termTouch.moved;
+  termTouch = null;
+  if (!tap) return;
+  if (event.target !== imeEl && event.cancelable) event.preventDefault();
+  openKeyboard();
 }
 
 function toggleKeyboard() {
@@ -446,19 +510,35 @@ function bindChrome() {
     syncDock();
   });
 
-  termEl.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
-    termTouch = { x: event.clientX, y: event.clientY };
-  });
-  termEl.addEventListener("pointerup", (event) => {
-    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
-    const start = termTouch;
-    termTouch = null;
-    if (!start) return;
-    const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
-    if (moved > 12) return;
+  syncTermFocusability();
+  window.matchMedia("(pointer: coarse)").addEventListener("change", syncTermFocusability);
+  window.addEventListener("resize", syncTermFocusability);
+
+  for (const target of [termWin, termEl, imeEl]) {
+    target.addEventListener("pointerdown", beginTermTouch);
+    target.addEventListener("pointermove", moveTermTouch);
+    target.addEventListener("pointerup", endTermTouch);
+    target.addEventListener("pointercancel", () => { termTouch = null; });
+  }
+  termWin.addEventListener("click", (event) => {
+    if (!isCoarsePointer() && event.pointerType !== "touch") return;
+    if (event.target.closest("button, textarea, a, input")) return;
+    if (termTouchMoved) return;
+    event.preventDefault();
     openKeyboard();
   });
+  imeEl.addEventListener("touchmove", (event) => {
+    if (!isCoarsePointer() || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    if (!termTouch) return;
+    const dy = termTouch.y - touch.clientY;
+    if (Math.abs(dy) < 2 && Math.abs(termTouch.x - touch.clientX) < 2) return;
+    termTouch.moved = true;
+    termTouchMoved = true;
+    termEl.scrollTop += dy;
+    termTouch.y = touch.clientY;
+    termTouch.x = touch.clientX;
+  }, { passive: true });
 }
 
 async function startTerminal() {
@@ -552,6 +632,10 @@ function bindTerminalInput() {
         focusIme();
         return;
       }
+      if (isCoarsePointer() && (active === termEl || termWin.contains(active))) {
+        focusIme();
+        return;
+      }
       keyboardMode = false;
       syncDock();
       syncKeysBar();
@@ -619,17 +703,17 @@ async function launchApp(id) {
   if (!pty) return;
   setTermVisible(true);
   if (app.kind === "term") {
-    await pty.write(`${app.command}\r`);
+    const command = `${packagesReadyCommand(app)}; ${app.command}`;
+    await pty.write(`${command}\r`);
     return;
   }
   if (app.kind === "wayland") {
     showToast(`正在准备 ${app.title}…`);
     if (waylandClientRef) await attachWayland(waylandClientRef);
     await startGuestWayland();
-    const install = installCommand(app);
     const command = [
       "export PATH=\"/usr/lib/kw/bin:/usr/bin:/bin:$PATH\"",
-      install ? `(command -v ${app.packages[0]} >/dev/null || (${install}))` : "true",
+      packagesReadyCommand(app),
       app.command
     ].join("; ");
     try {

@@ -206,6 +206,10 @@ body.lx-keys-visible .lx-window.is-max { bottom: 126px; }
   opacity: 0.02; color: transparent; caret-color: transparent; background: transparent;
   font-size: 16px; line-height: 24px; overflow: hidden; z-index: 2;
 }
+body.lx-coarse .lx-ime {
+  left: 0; right: 0; top: 42px; bottom: 0; height: auto;
+  opacity: 0.01; z-index: 3; touch-action: pan-y;
+}
 .lx-keys {
   position: absolute; left: 8px; right: 8px; bottom: 72px; z-index: 4;
   display: flex; align-items: center; gap: 6px;
