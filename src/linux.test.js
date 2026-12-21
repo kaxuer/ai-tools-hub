@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  DEBIAN_CHUNK_BYTES,
+  ISOLATION_HEADERS,
+  chunkIndexForOffset,
+  isLinuxPath,
+  linuxContentType,
+  parseByteRange,
+  serveLinux
+} from "./linux.js";
+
+test("isolation applies only to /linux paths", () => {
+  assert.equal(isLinuxPath("/"), false);
+  assert.equal(isLinuxPath("/js/chat.js"), false);
+  assert.equal(isLinuxPath("/tutorials/kimi"), false);
+  assert.equal(isLinuxPath("/linux"), true);
+  assert.equal(isLinuxPath("/linux/"), true);
+  assert.equal(isLinuxPath("/linux.html"), true);
+  assert.equal(isLinuxPath("/linux/app.js"), true);
+  assert.equal(isLinuxPath("/linux/distros/debian.erofs"), true);
+});
+
+test("linux assets get the right MIME types", () => {
+  assert.equal(linuxContentType("/linux/vendor/unkernel/unkernel.wasm"), "application/wasm");
+  assert.equal(linuxContentType("/linux/vendor/unkernel/web.mjs"), "text/javascript; charset=utf-8");
+  assert.equal(linuxContentType("/linux/distros/debian.erofs"), "application/octet-stream");
+});
+
+test("byte ranges cover open, closed, and suffix forms", () => {
+  assert.deepEqual(parseByteRange(null, 100), { start: 0, end: 99, partial: false });
+  assert.deepEqual(parseByteRange("bytes=0-9", 100), { start: 0, end: 9, partial: true });
+  assert.deepEqual(parseByteRange("bytes=90-", 100), { start: 90, end: 99, partial: true });
+  assert.deepEqual(parseByteRange("bytes=-10", 100), { start: 90, end: 99, partial: true });
+  assert.deepEqual(parseByteRange("bytes=100-120", 100), { unsatisfiable: true });
+  assert.equal(chunkIndexForOffset(0), 0);
+  assert.equal(chunkIndexForOffset(DEBIAN_CHUNK_BYTES), 1);
+});
+
+function assetStore(files) {
+  return {
+    ASSETS: {
+      async fetch(request) {
+        const url = new URL(request.url);
+        const body = files[url.pathname];
+        if (body == null) return new Response("missing", { status: 404 });
+        const bytes = typeof body === "string" ? new TextEncoder().encode(body) : body;
+        return new Response(request.method === "HEAD" ? null : bytes, {
+          status: 200,
+          headers: { "Content-Type": "application/octet-stream", "Content-Length": String(bytes.byteLength) }
+        });
+      }
+    }
+  };
+}
+
+test("debian image is served from chunks with Range and isolation headers", async () => {
+  const part0 = new Uint8Array([1, 2, 3, 4]);
+  const part1 = new Uint8Array([5, 6, 7]);
+  const env = assetStore({
+    "/linux/distros/debian.json": JSON.stringify({
+      size: 7,
+      chunkSize: 4,
+      parts: ["debian.erofs.0", "debian.erofs.1"]
+    }),
+    "/linux/distros/debian.erofs.0": part0,
+    "/linux/distros/debian.erofs.1": part1
+  });
+
+  const full = await serveLinux(new Request("https://toai.work/linux/distros/debian.erofs?kwb=1"), env);
+  assert.equal(full.status, 200);
+  assert.equal(full.headers.get("Cross-Origin-Opener-Policy"), ISOLATION_HEADERS["Cross-Origin-Opener-Policy"]);
+  assert.equal(full.headers.get("Cross-Origin-Embedder-Policy"), "credentialless");
+  assert.equal(full.headers.get("Accept-Ranges"), "bytes");
+  assert.deepEqual(new Uint8Array(await full.arrayBuffer()), new Uint8Array([1, 2, 3, 4, 5, 6, 7]));
+
+  const ranged = await serveLinux(new Request("https://toai.work/linux/distros/debian.erofs", {
+    headers: { Range: "bytes=2-5" }
+  }), env);
+  assert.equal(ranged.status, 206);
+  assert.equal(ranged.headers.get("Content-Range"), "bytes 2-5/7");
+  assert.deepEqual(new Uint8Array(await ranged.arrayBuffer()), new Uint8Array([3, 4, 5, 6]));
+});
+
+test("the /linux document is isolated and other pages are left to the caller", async () => {
+  const env = assetStore({
+    "/linux.html": "<!DOCTYPE html><title>linux</title>"
+  });
+  const page = await serveLinux(new Request("https://toai.work/linux"), env);
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get("Cross-Origin-Opener-Policy"), "same-origin");
+  assert.equal(page.headers.get("Cross-Origin-Embedder-Policy"), "credentialless");
+  assert.match(await page.text(), /linux/);
+  assert.equal(await serveLinux(new Request("https://toai.work/"), env), null);
+});

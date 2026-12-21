@@ -6,6 +6,7 @@ import * as chat from "../functions/api/chat.js";
 import * as transcribe from "../functions/api/transcribe.js";
 import { AuthConfigError } from "./auth.js";
 import { httpsRedirect } from "./https-redirect.js";
+import { isLinuxPath, serveLinux } from "./linux.js";
 
 function methodNotAllowed(allowed) {
   return new Response("Method Not Allowed", {
@@ -54,6 +55,11 @@ async function route(request, env) {
   // Desktop Chrome 要用绝对地址的 related_applications.id 才能查出本站是否已安装。
   if (pathname === "/manifest.json") {
     return serveManifest(request, env);
+  }
+
+  if (isLinuxPath(pathname)) {
+    const linux = await serveLinux(request, env);
+    if (linux) return linux;
   }
 
   return env.ASSETS.fetch(request);

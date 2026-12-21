@@ -1,0 +1,142 @@
+:root {
+  --bg: #0d1410;
+  --panel: #16211b;
+  --fg: #eef6ea;
+  --mu: #9aab9f;
+  --ln: rgba(185, 242, 120, .18);
+  --accent: #b9f278;
+  --dark: #101612;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.5 Inter, "PingFang SC", "Microsoft YaHei", sans-serif; }
+button, a { font: inherit; }
+.lx-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  min-height: 52px; padding: 8px 14px; background: rgba(16, 22, 18, .94);
+  border-bottom: 1px solid var(--ln); position: sticky; top: 0; z-index: 5;
+}
+.lx-brand { font-weight: 800; letter-spacing: -.04em; color: var(--fg); text-decoration: none; }
+.lx-brand span { color: var(--accent); }
+.lx-title { display: flex; flex-direction: column; min-width: 0; }
+.lx-title strong { font-size: 14px; }
+.lx-title span { color: var(--mu); font-size: 12px; }
+.lx-status {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 7px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .04); color: #d5e2d6; font-size: 12px; font-weight: 650;
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+.lx-status::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: #8aa090; box-shadow: none;
+}
+.lx-status[data-state="ready"]::before {
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(185, 242, 120, .7);
+}
+.lx-status[data-state="error"] { color: #ffb4b4; }
+.lx-status[data-state="error"]::before { background: #ff8d8d; box-shadow: none; }
+.lx-actions { display: flex; gap: 8px; align-items: center; }
+.lx-link, .lx-reset, .lx-home, .lx-note-close {
+  border: 1px solid rgba(255, 255, 255, .14); background: transparent; color: var(--fg);
+  border-radius: 999px; padding: 6px 12px; text-decoration: none; cursor: pointer;
+}
+.lx-reset:hover, .lx-reset:focus-visible {
+  border-color: rgba(232, 168, 92, .72);
+  background: rgba(232, 168, 92, .12);
+  color: #f0c48a;
+}
+.lx-note {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin: 0; padding: 8px 14px; color: var(--mu); font-size: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+.lx-note[hidden] { display: none !important; }
+.lx-note p { margin: 0; flex: 1; }
+.lx-note-close {
+  flex: none; width: 28px; height: 28px; padding: 0; border-radius: 8px;
+  line-height: 1; font-size: 16px;
+}
+.lx-stage { position: relative; height: calc(100dvh - 92px); min-height: 420px; overflow: hidden; }
+body.lx-note-closed .lx-stage { height: calc(100dvh - 52px); }
+.lx-boot, .lx-fallback {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
+}
+.lx-boot[hidden], .lx-fallback[hidden], .lx-desktop[hidden], .lx-window[hidden] { display: none !important; }
+.lx-boot-card, .lx-fallback {
+  width: min(520px, 100%); background: var(--panel); border: 1px solid var(--ln);
+  border-radius: 20px; padding: 28px; text-align: center;
+}
+.lx-fallback { text-align: left; }
+.lx-fallback h1 { margin: 0 0 12px; font-size: 24px; }
+.lx-fallback ul { color: var(--mu); }
+.lx-boot-ring {
+  width: 42px; height: 42px; margin: 0 auto 14px; border-radius: 50%;
+  border: 3px solid rgba(185,242,120,.2); border-top-color: var(--accent);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.lx-desktop { position: absolute; inset: 0; }
+.lx-wallpaper {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 78% 18%, rgba(185,242,120,.2), transparent 36%),
+    radial-gradient(ellipse at 18% 82%, rgba(80,140,110,.22), transparent 40%),
+    linear-gradient(160deg, #132018, #0d1410 55%, #18241c);
+}
+.lx-wayland { position: absolute; inset: 18px 18px 86px; }
+.lx-window {
+  position: absolute; left: 50%; top: 22px; transform: translateX(-50%);
+  width: min(980px, calc(100% - 48px));
+  height: min(560px, calc(100% - 118px)); display: flex; flex-direction: column;
+  background: rgba(10, 16, 13, .92); border: 1px solid var(--ln); border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.35); overflow: hidden;
+}
+.lx-window.is-max {
+  left: 12px; top: 12px; right: 12px; bottom: 78px;
+  width: auto; height: auto; transform: none;
+}
+.lx-window-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 8px 12px; background: #1b2820; color: var(--accent); font-size: 12px; font-weight: 700;
+}
+.lx-win-controls { display: flex; gap: 6px; }
+.lx-win-controls button {
+  width: 22px; height: 22px; padding: 0; border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04);
+  color: #d7e6d4; cursor: pointer; line-height: 1;
+}
+.lx-win-controls button:hover { background: rgba(255,255,255,.1); }
+.lx-win-controls [data-win="close"]:hover {
+  border-color: rgba(232, 168, 92, .7); color: #f0c48a;
+}
+.lx-term {
+  flex: 1; margin: 0; padding: 12px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #d7f5c4; outline: none;
+}
+.lx-dock {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  display: flex; gap: 8px; padding: 8px; border-radius: 16px;
+  background: rgba(16, 22, 18, .82); border: 1px solid var(--ln); backdrop-filter: blur(12px);
+}
+.lx-dock button {
+  position: relative; border: 1px solid transparent; border-radius: 12px; padding: 8px 12px 10px;
+  background: rgba(185,242,120,.08); color: var(--fg); cursor: pointer;
+}
+.lx-dock button.is-active {
+  border-color: rgba(185, 242, 120, .55);
+  background: rgba(185, 242, 120, .16);
+}
+.lx-dock button.is-active::after {
+  content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px;
+  border-radius: 50%; background: var(--accent); transform: translateX(-50%);
+}
+@media (max-width: 720px) {
+  .lx-title span { display: none; }
+  .lx-stage, body.lx-note-closed .lx-stage { height: calc(100dvh - 60px); }
+  .lx-window, .lx-window.is-max {
+    left: 10px; top: 10px; right: 10px; width: auto; height: calc(100% - 84px); transform: none;
+  }
+  .lx-actions { width: 100%; }
+  .lx-status { margin-left: 0; }
+}
