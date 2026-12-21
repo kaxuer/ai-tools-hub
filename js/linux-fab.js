@@ -6,15 +6,13 @@
   link.target = "_blank";
   link.rel = "noopener";
   link.title = "云电脑";
-  link.setAttribute("aria-label", "打开云电脑");
+  link.setAttribute("aria-label", "云电脑");
+  const columns = ["010110", "101001", "011010", "100101", "010011"];
   link.innerHTML = `
-    <span class="linux-fab-shadow" aria-hidden="true"></span>
-    <span class="linux-fab-cube" aria-hidden="true">
-      <span class="linux-fab-face linux-fab-front">云</span>
-      <span class="linux-fab-face linux-fab-top"></span>
-      <span class="linux-fab-face linux-fab-side"></span>
+    <span class="linux-fab-rain" aria-hidden="true">
+      ${columns.map((bits, index) => `<span style="--i:${index}">${bits.split("").join("<br>")}<br>${bits.split("").join("<br>")}</span>`).join("")}
     </span>
-    <span class="linux-fab-label">云电脑</span>
+    <span class="linux-fab-mark" aria-hidden="true">云</span>
   `;
   document.body.appendChild(link);
 

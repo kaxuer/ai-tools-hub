@@ -17,16 +17,20 @@
   <a class="lx-brand" href="/" title="返回 AI 工具首页">AI<span>/</span>HUB</a>
   <div class="lx-title">
     <strong>云电脑</strong>
-    <span>Debian 桌面 · 仅开放官方 apt 源</span>
+    <span>浏览器里的 Debian 桌面</span>
   </div>
   <div class="lx-status" id="lx-status" data-state="boot">正在检查浏览器…</div>
   <div class="lx-actions">
+    <button type="button" class="lx-link" id="lx-note-toggle" aria-expanded="true" aria-controls="lx-note">说明</button>
     <a class="lx-link" href="/">返回首页</a>
     <a class="lx-link" href="/" id="lx-assistant">本站助手</a>
     <button type="button" class="lx-reset" id="lx-reset">重置系统</button>
   </div>
 </header>
-<p class="lx-note">Debian 在你的浏览器里本地启动。已开放 Debian 官方软件源，可执行 apt update、apt install 和 apt upgrade；其它外网访问仍关闭，也不会经过公共代理。文件保存在本机浏览器存储中，可用「重置系统」清空。</p>
+<div class="lx-note" id="lx-note">
+  <p>Debian 在你的浏览器里本地启动。已开放 Debian 官方软件源，可执行 apt update、apt install 和 apt upgrade；其它外网访问仍关闭，也不会经过公共代理。文件保存在本机浏览器存储中，可用「重置系统」清空。</p>
+  <button type="button" class="lx-note-close" id="lx-note-close" aria-label="关闭说明">×</button>
+</div>
 <main class="lx-stage" id="lx-stage">
   <section class="lx-fallback" id="lx-fallback" hidden>
     <h1>当前浏览器还不能运行云电脑</h1>
@@ -52,7 +56,11 @@
     <article class="lx-window" id="lx-term-win">
       <header class="lx-window-bar">
         <span>终端 · user@debian</span>
-        <small>仅 apt</small>
+        <div class="lx-win-controls">
+          <button type="button" data-win="min" aria-label="最小化终端">–</button>
+          <button type="button" data-win="max" aria-label="最大化终端">□</button>
+          <button type="button" data-win="close" aria-label="关闭终端">×</button>
+        </div>
       </header>
       <pre class="lx-term" id="lx-term" tabindex="0" aria-label="Debian 终端"></pre>
     </article>

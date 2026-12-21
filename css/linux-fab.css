@@ -1,104 +1,105 @@
-.linux-fab {
+.linux-fab,
+.chat-fab {
   position: fixed;
-  right: 26px;
-  bottom: 104px;
+  right: 20px;
   z-index: 997;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   display: grid;
   place-items: center;
+  padding: 0;
+  border: 1px solid rgba(185, 242, 120, .28);
+  border-radius: 16px;
+  background: #18211c;
+  color: #b9f278;
   text-decoration: none;
-  color: #18211c;
-  perspective: 420px;
-  filter: drop-shadow(0 12px 16px rgba(24,33,28,.28));
+  box-shadow: 0 10px 22px rgba(8, 14, 11, .38), 0 0 0 1px rgba(185, 242, 120, .06);
+  filter: none;
+  cursor: pointer;
+  overflow: hidden;
 }
-.linux-fab[hidden] { display: none !important; }
-.linux-fab-shadow {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 2px;
-  height: 10px;
-  border-radius: 50%;
-  background: rgba(24,33,28,.22);
-  filter: blur(4px);
-}
-.linux-fab-cube {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  transform: rotateX(-28deg) rotateY(36deg);
-  transform-style: preserve-3d;
-  transition: transform .22s ease, filter .22s ease;
-}
-.linux-fab:hover .linux-fab-cube,
-.linux-fab:focus-visible .linux-fab-cube {
-  transform: rotateX(-10deg) rotateY(18deg) translateY(-4px);
-}
-.linux-fab-face {
+.linux-fab-rain {
   position: absolute;
   inset: 0;
-  border-radius: 10px;
-  border: 1px solid rgba(24,33,28,.18);
+  display: flex;
+  justify-content: space-evenly;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .28;
+  color: #b9f278;
+  font: 700 8px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
 }
-.linux-fab-front {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(160deg, #f4ffe8, #b9f278 52%, #7fb34a);
+.linux-fab-rain span {
+  display: block;
+  animation: linux-fab-rain 8.5s linear infinite;
+  animation-delay: calc(var(--i) * -.9s);
+}
+@keyframes linux-fab-rain {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+.linux-fab { bottom: 88px; z-index: 997; }
+.chat-fab { bottom: 20px; z-index: 999; }
+.linux-fab[hidden] { display: none !important; }
+.linux-fab-mark,
+.chat-fab .core {
+  position: relative;
+  z-index: 1;
+  inset: auto;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #d8ff9a;
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0;
-  transform: translateZ(12px);
 }
-.linux-fab-top {
-  background: #d7f7a8;
-  transform: rotateX(90deg) translateZ(12px);
+.linux-fab-mark {
+  text-shadow: 0 1px 0 rgba(8, 14, 11, .7), 0 0 10px rgba(24, 33, 28, .95);
 }
-.linux-fab-side {
-  background: #6f9a3d;
-  transform: rotateY(90deg) translateZ(30px);
+.chat-fab .core {
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  letter-spacing: -.04em;
 }
-.linux-fab-label {
-  position: absolute;
-  right: 70px;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: #18211c;
-  color: #b9f278;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .18s ease;
+.chat-fab .pulse,
+.chat-fab .ring,
+.chat-fab .ring2 { display: none; }
+.linux-fab:hover,
+.linux-fab:focus-visible,
+.chat-fab:hover,
+.chat-fab:focus-visible {
+  border-color: rgba(185, 242, 120, .55);
+  box-shadow: 0 12px 24px rgba(8, 14, 11, .42), 0 0 0 1px rgba(185, 242, 120, .12);
+  filter: none;
 }
-.linux-fab:hover .linux-fab-label,
-.linux-fab:focus-visible .linux-fab-label { opacity: 1; }
-.linux-fab:focus-visible { outline: 2px solid #8fbf5a; outline-offset: 4px; border-radius: 16px; }
+.linux-fab:focus-visible,
+.chat-fab:focus-visible {
+  outline: 2px solid #b9f278;
+  outline-offset: 3px;
+}
 
 @media (max-width: 640px) {
-  .linux-fab {
+  .linux-fab,
+  .chat-fab {
     right: 14px;
-    bottom: 86px;
     width: 52px;
     height: 52px;
+    border-radius: 15px;
   }
-  .linux-fab-cube { width: 34px; height: 34px; }
-  .linux-fab-front { font-size: 16px; }
-  .linux-fab-side { transform: rotateY(90deg) translateZ(22px); }
-  .linux-fab-label {
-    display: block;
-    right: auto;
-    left: 50%;
-    top: auto;
-    bottom: calc(100% + 4px);
-    transform: translateX(-50%);
-    opacity: 1;
-    font-size: 11px;
-    padding: 3px 7px;
-  }
+  .linux-fab { bottom: 78px; }
+  .chat-fab { bottom: 14px; z-index: 1001; }
+  .linux-fab-mark { font-size: 20px; }
+  .chat-fab .core { font-size: 15px; }
+  .linux-fab-rain { font-size: 7px; opacity: .24; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linux-fab-rain span { animation: none; transform: none; }
 }

@@ -8,6 +8,11 @@ const desktopEl = document.getElementById("lx-desktop");
 const termEl = document.getElementById("lx-term");
 const resetBtn = document.getElementById("lx-reset");
 const waylandEl = document.getElementById("lx-wayland");
+const noteEl = document.getElementById("lx-note");
+const noteToggle = document.getElementById("lx-note-toggle");
+const noteClose = document.getElementById("lx-note-close");
+const termWin = document.getElementById("lx-term-win");
+const maxBtn = document.querySelector('[data-win="max"]');
 
 const DISTRO_URL = "/linux/distros/debian.erofs";
 const encoder = new TextEncoder();
@@ -15,6 +20,16 @@ let vm = null;
 let pty = null;
 let wland = null;
 let diskBackend = "idb";
+let termOpen = false;
+let termMaximized = false;
+let welcomed = false;
+
+const WELCOME = [
+  "欢迎使用云电脑终端。文件会保存在这个浏览器里。",
+  "可以先试：ls",
+  "安装软件示例：sudo apt-get update    然后    sudo apt-get install -y tree",
+  ""
+].join("\n");
 
 function setStatus(text, state = "boot") {
   statusEl.textContent = text;
@@ -113,8 +128,67 @@ async function attachWayland(wlandClient) {
   }
 }
 
+function setNoteOpen(open) {
+  noteEl.hidden = !open;
+  document.body.classList.toggle("lx-note-closed", !open);
+  noteToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  try { sessionStorage.setItem("lx-note-closed", open ? "0" : "1"); } catch {}
+}
+
+function syncDock() {
+  document.querySelectorAll("[data-dock]").forEach((button) => {
+    const active = button.dataset.dock === "term" && termOpen && !termWin.hidden;
+    button.classList.toggle("is-active", active);
+  });
+}
+
+function setTermVisible(open) {
+  termOpen = open;
+  termWin.hidden = !open;
+  if (!open) {
+    termMaximized = false;
+    termWin.classList.remove("is-max");
+    maxBtn.textContent = "□";
+    maxBtn.setAttribute("aria-label", "最大化终端");
+  } else {
+    termEl.focus();
+  }
+  syncDock();
+}
+
+function toggleMaximize() {
+  if (!termOpen) setTermVisible(true);
+  termMaximized = !termMaximized;
+  termWin.classList.toggle("is-max", termMaximized);
+  maxBtn.textContent = termMaximized ? "❐" : "□";
+  maxBtn.setAttribute("aria-label", termMaximized ? "还原终端" : "最大化终端");
+  termEl.focus();
+}
+
+function bindChrome() {
+  let noteClosed = false;
+  try { noteClosed = sessionStorage.getItem("lx-note-closed") === "1"; } catch {}
+  setNoteOpen(!noteClosed);
+  noteClose.addEventListener("click", () => setNoteOpen(false));
+  noteToggle.addEventListener("click", () => setNoteOpen(noteEl.hidden));
+
+  document.querySelector('[data-win="min"]').addEventListener("click", () => setTermVisible(false));
+  document.querySelector('[data-win="close"]').addEventListener("click", () => setTermVisible(false));
+  maxBtn.addEventListener("click", toggleMaximize);
+  termWin.addEventListener("mousedown", () => {
+    if (termOpen) {
+      termEl.focus();
+      syncDock();
+    }
+  });
+}
+
 async function startTerminal() {
-  pty = await vm.spawn("/bin/bash", ["-l"], { cols: 96, rows: 28, term: "xterm-256color" });
+  if (!welcomed) {
+    termEl.textContent = WELCOME;
+    welcomed = true;
+  }
+  pty = await vm.spawn("/bin/bash", ["-l"], { cols: 112, rows: 30, term: "xterm-256color" });
   const reader = pty.output.getReader();
   (async () => {
     const decoder = new TextDecoder();
@@ -124,7 +198,7 @@ async function startTerminal() {
       appendTerm(decoder.decode(value, { stream: true }));
     }
   })();
-  termEl.focus();
+  setTermVisible(true);
 }
 
 function bindTerminalInput() {
@@ -157,7 +231,7 @@ function bindTerminalInput() {
 
 async function runDock(action) {
   if (!pty) return;
-  termEl.focus();
+  setTermVisible(true);
   if (action === "files") await pty.write("ls -la ~\r");
   if (action === "sys") await pty.write("uname -a; echo; cat /etc/os-release | head -n 5\r");
 }
@@ -174,6 +248,7 @@ async function resetSystem() {
 }
 
 async function boot() {
+  bindChrome();
   bindTerminalInput();
   resetBtn.addEventListener("click", () => resetSystem().catch((error) => {
     setStatus("重置失败", "error");
@@ -240,7 +315,7 @@ async function boot() {
     await startTerminal();
     bootEl.hidden = true;
     desktopEl.hidden = false;
-    setStatus("Debian 已就绪 · 仅 apt", "ready");
+    setStatus("Debian 已就绪", "ready");
   } catch (error) {
     console.error(error);
     bootEl.hidden = false;
