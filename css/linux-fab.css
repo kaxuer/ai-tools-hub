@@ -1,7 +1,7 @@
-.linux-fab,
-.chat-fab {
+.linux-fab {
   position: fixed;
-  right: 20px;
+  right: 28px;
+  bottom: 104px;
   z-index: 997;
   width: 56px;
   height: 56px;
@@ -39,11 +39,8 @@
   from { transform: translateY(-50%); }
   to { transform: translateY(0); }
 }
-.linux-fab { bottom: 88px; z-index: 997; }
-.chat-fab { bottom: 20px; z-index: 999; }
 .linux-fab[hidden] { display: none !important; }
-.linux-fab-mark,
-.chat-fab .core {
+.linux-fab-mark {
   position: relative;
   z-index: 1;
   inset: auto;
@@ -59,44 +56,28 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0;
-}
-.linux-fab-mark {
   text-shadow: 0 1px 0 rgba(8, 14, 11, .7), 0 0 10px rgba(24, 33, 28, .95);
 }
-.chat-fab .core {
-  font-family: Inter, "Helvetica Neue", Arial, sans-serif;
-  font-size: 16px;
-  letter-spacing: -.04em;
-}
-.chat-fab .pulse,
-.chat-fab .ring,
-.chat-fab .ring2 { display: none; }
 .linux-fab:hover,
-.linux-fab:focus-visible,
-.chat-fab:hover,
-.chat-fab:focus-visible {
+.linux-fab:focus-visible {
   border-color: rgba(185, 242, 120, .55);
   box-shadow: 0 12px 24px rgba(8, 14, 11, .42), 0 0 0 1px rgba(185, 242, 120, .12);
   filter: none;
 }
-.linux-fab:focus-visible,
-.chat-fab:focus-visible {
+.linux-fab:focus-visible {
   outline: 2px solid #b9f278;
   outline-offset: 3px;
 }
 
 @media (max-width: 640px) {
-  .linux-fab,
-  .chat-fab {
-    right: 14px;
+  .linux-fab {
+    right: 20px;
+    bottom: 94px;
     width: 52px;
     height: 52px;
     border-radius: 15px;
   }
-  .linux-fab { bottom: 78px; }
-  .chat-fab { bottom: 14px; z-index: 1001; }
   .linux-fab-mark { font-size: 20px; }
-  .chat-fab .core { font-size: 15px; }
   .linux-fab-rain { font-size: 7px; opacity: .24; }
 }
 
