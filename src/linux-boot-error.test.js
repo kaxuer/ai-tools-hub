@@ -24,6 +24,7 @@ test("hintForError names OPFS lock, memory, network and JSPI causes", () => {
   assert.match(hintForError("out of memory"), /内存/);
   assert.match(hintForError("Failed to fetch"), /网络/);
   assert.match(hintForError("WebAssembly.Suspending missing"), /JSPI/);
+  assert.match(hintForError('PtyError: kwtty: no terminal server on vsock port 1022 within 30000 ms'), /终端/);
 });
 
 test("kernelAttempts follow OPFS, IDB, no-GPU, then main thread", () => {
@@ -46,8 +47,16 @@ test("diagnosis line includes isolation, JSPI and browser summary", () => {
     stage: "创建内核（OPFS）",
     hint: "占用",
     raw: "NoModificationAllowedError",
-    diagnosis: "JSPI=可用"
+    diagnosis: "JSPI=可用",
+    guestLog: "Welcome to Debian GNU/Linux 13 (trixie)"
   }), /创建内核（OPFS）/);
+  assert.match(buildErrorReport({
+    stage: "启动终端",
+    hint: "超时",
+    raw: "PtyError",
+    diagnosis: "JSPI=可用",
+    guestLog: "Welcome to Debian GNU/Linux 13 (trixie)"
+  }), /Guest 日志：/);
 });
 
 test("linux boot failure panel exposes retry and copy actions", async () => {
@@ -56,4 +65,6 @@ test("linux boot failure panel exposes retry and copy actions", async () => {
   assert.match(html, /id="lx-boot-copy"/);
   assert.match(html, /id="lx-boot-fail"/);
   assert.match(html, /\/linux\/boot-error\.js/);
+  assert.match(html, /\/linux\/terminal-boot\.js/);
+  assert.match(html, /id="lx-boot-log"/);
 });

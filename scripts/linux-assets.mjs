@@ -106,11 +106,17 @@ export async function emitLinuxAssets() {
   html = html.replace(/\/linux\/style\.css(?:\?v=[^"]*)?/, `/linux/style.css?v=${await hashOf("linux/style.css")}`);
   html = html.replace(/\/linux\/ime\.js(?:\?v=[^"]*)?/, `/linux/ime.js?v=${await hashOf("linux/ime.js")}`);
   html = html.replace(/\/linux\/boot-error\.js(?:\?v=[^"]*)?/, `/linux/boot-error.js?v=${await hashOf("linux/boot-error.js")}`);
+  html = html.replace(/\/linux\/terminal-boot\.js(?:\?v=[^"]*)?/, `/linux/terminal-boot.js?v=${await hashOf("linux/terminal-boot.js")}`);
+  html = html.replace(/\/linux\/term-screen\.js(?:\?v=[^"]*)?/, `/linux/term-screen.js?v=${await hashOf("linux/term-screen.js")}`);
+  html = html.replace(/\/linux\/desktop\.js(?:\?v=[^"]*)?/, `/linux/desktop.js?v=${await hashOf("linux/desktop.js")}`);
   html = html.replace(/\/linux\/app\.js(?:\?v=[^"]*)?/, `/linux/app.js?v=${await hashOf("linux/app.js")}`);
   await writeFile("dist/linux.html", html);
   await cp("linux/app.js", "dist/linux/app.js");
   await cp("linux/ime.js", "dist/linux/ime.js");
   await cp("linux/boot-error.js", "dist/linux/boot-error.js");
+  await cp("linux/terminal-boot.js", "dist/linux/terminal-boot.js");
+  await cp("linux/term-screen.js", "dist/linux/term-screen.js");
+  await cp("linux/desktop.js", "dist/linux/desktop.js");
   await cp("linux/style.css", "dist/linux/style.css");
   await assertAssetLimits("dist/linux");
 }

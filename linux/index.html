@@ -13,6 +13,9 @@
 <link rel="stylesheet" href="/linux/style.css?v=3">
 <link rel="modulepreload" href="/linux/ime.js?v=3">
 <link rel="modulepreload" href="/linux/boot-error.js?v=3">
+<link rel="modulepreload" href="/linux/terminal-boot.js?v=3">
+<link rel="modulepreload" href="/linux/term-screen.js?v=3">
+<link rel="modulepreload" href="/linux/desktop.js?v=3">
 </head>
 <body>
 <header class="lx-bar">
@@ -50,6 +53,7 @@
       <div class="lx-boot-ring" id="lx-boot-ring" aria-hidden="true"></div>
       <strong id="lx-boot-title">正在启动 Debian</strong>
       <p id="lx-boot-msg">准备内核与桌面环境…</p>
+      <pre class="lx-boot-log" id="lx-boot-log" hidden></pre>
       <div class="lx-boot-fail" id="lx-boot-fail" hidden>
         <p id="lx-boot-stage"></p>
         <p id="lx-boot-hint"></p>
@@ -64,7 +68,20 @@
   </section>
   <section class="lx-desktop" id="lx-desktop" hidden>
     <div class="lx-wallpaper" aria-hidden="true"></div>
+    <header class="lx-menubar">
+      <button type="button" class="lx-menu-btn" id="lx-apps-btn">Applications</button>
+      <button type="button" class="lx-menu-btn" id="lx-places-btn">Places</button>
+      <span class="lx-menubar-title">Debian 桌面</span>
+      <time class="lx-clock" id="lx-clock"></time>
+    </header>
     <div class="lx-wayland" id="lx-wayland"></div>
+    <div class="lx-launcher" id="lx-launcher" hidden>
+      <aside class="lx-launcher-side" id="lx-launcher-side"></aside>
+      <div class="lx-launcher-main">
+        <input class="lx-launcher-search" id="lx-launcher-search" type="search" placeholder="搜索应用…" autocomplete="off">
+        <div class="lx-launcher-grid" id="lx-launcher-grid"></div>
+      </div>
+    </div>
     <article class="lx-window" id="lx-term-win">
       <header class="lx-window-bar">
         <span>终端 · user@debian</span>
@@ -88,6 +105,39 @@
         aria-label="终端输入"
       ></textarea>
     </article>
+    <article class="lx-window lx-page-win" id="lx-settings-win" hidden>
+      <header class="lx-window-bar">
+        <span>Settings</span>
+        <div class="lx-win-controls">
+          <button type="button" data-page-close="settings" aria-label="关闭设置">×</button>
+        </div>
+      </header>
+      <div class="lx-page-body" id="lx-settings-body"></div>
+    </article>
+    <article class="lx-window lx-page-win" id="lx-docs-win" hidden>
+      <header class="lx-window-bar">
+        <span>Docs</span>
+        <div class="lx-win-controls">
+          <button type="button" data-page-close="docs" aria-label="关闭文档">×</button>
+        </div>
+      </header>
+      <div class="lx-page-body">
+        <p>这是浏览器里的 Debian 桌面。文件保存在本机。</p>
+        <p>终端可运行 <code>ls</code>、<code>sudo apt-get update</code>、<code>sudo apt-get install -y tree</code>。</p>
+        <p>Applications 里可以打开 Foot、Thunar 等图形程序。首次打开会通过 Debian 官方源安装软件包。</p>
+        <p>其它外网访问保持关闭，也不会经过公共代理。</p>
+      </div>
+    </article>
+    <article class="lx-window lx-page-win" id="lx-system-win" hidden>
+      <header class="lx-window-bar">
+        <span>System</span>
+        <div class="lx-win-controls">
+          <button type="button" data-page-close="system" aria-label="关闭系统信息">×</button>
+        </div>
+      </header>
+      <pre class="lx-page-body" id="lx-system-body">正在读取系统信息…</pre>
+    </article>
+    <div class="lx-toast" id="lx-toast" hidden></div>
     <div class="lx-keys" id="lx-keys" hidden>
       <div class="lx-keys-scroll" role="toolbar" aria-label="终端辅助键">
         <button type="button" data-shortcut="tab">Tab</button>
@@ -103,11 +153,13 @@
       </div>
       <button type="button" class="lx-keys-hide" id="lx-keys-hide">收起</button>
     </div>
-    <nav class="lx-dock" aria-label="桌面快捷方式">
+    <nav class="lx-dock" aria-label="桌面任务栏">
+      <button type="button" data-dock="apps" id="lx-dock-apps">Applications</button>
       <button type="button" data-dock="term">终端</button>
       <button type="button" data-dock="files">文件</button>
       <button type="button" data-dock="sys">系统信息</button>
       <button type="button" class="lx-dock-keyboard" data-dock="keyboard" id="lx-keyboard" aria-pressed="false">键盘</button>
+      <div class="lx-task-windows" id="lx-task-windows"></div>
     </nav>
   </section>
 </main>

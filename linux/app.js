@@ -6,6 +6,19 @@ import {
   hintForError,
   kernelAttempts
 } from "./boot-error.js";
+import {
+  formatGuestLog,
+  pushGuestLog,
+  spawnTerminalWithRetry,
+  terminalRetryMessage
+} from "./terminal-boot.js";
+import { createTermScreen } from "./term-screen.js";
+import {
+  DESKTOP_CATEGORIES,
+  appsForCategory,
+  findApp,
+  packagesReadyCommand
+} from "./desktop.js";
 
 const statusEl = document.getElementById("lx-status");
 const bootEl = document.getElementById("lx-boot");
@@ -18,6 +31,7 @@ const bootStageEl = document.getElementById("lx-boot-stage");
 const bootHintEl = document.getElementById("lx-boot-hint");
 const bootRawEl = document.getElementById("lx-boot-raw");
 const bootDiagEl = document.getElementById("lx-boot-diag");
+const bootLogEl = document.getElementById("lx-boot-log");
 const bootRetryBtn = document.getElementById("lx-boot-retry");
 const bootCopyBtn = document.getElementById("lx-boot-copy");
 const fallbackEl = document.getElementById("lx-fallback");
@@ -36,6 +50,20 @@ const keysEl = document.getElementById("lx-keys");
 const keysHideBtn = document.getElementById("lx-keys-hide");
 const keyboardBtn = document.getElementById("lx-keyboard");
 const termKeyboardBtn = document.getElementById("lx-term-keyboard");
+const launcherEl = document.getElementById("lx-launcher");
+const launcherSide = document.getElementById("lx-launcher-side");
+const launcherGrid = document.getElementById("lx-launcher-grid");
+const launcherSearch = document.getElementById("lx-launcher-search");
+const appsBtn = document.getElementById("lx-apps-btn");
+const placesBtn = document.getElementById("lx-places-btn");
+const clockEl = document.getElementById("lx-clock");
+const toastEl = document.getElementById("lx-toast");
+const taskWindowsEl = document.getElementById("lx-task-windows");
+const settingsWin = document.getElementById("lx-settings-win");
+const docsWin = document.getElementById("lx-docs-win");
+const systemWin = document.getElementById("lx-system-win");
+const settingsBody = document.getElementById("lx-settings-body");
+const systemBody = document.getElementById("lx-system-body");
 
 const DISTRO_URL = "/linux/distros/debian.erofs";
 const encoder = new TextEncoder();
@@ -50,8 +78,14 @@ let keyboardMode = false;
 let keysDismissed = false;
 let imeBridge = createImeBridge();
 let termTouch = null;
+let termTouchMoved = false;
 let bootStage = "检查浏览器";
 let lastErrorReport = "";
+let guestLogLines = [];
+let launcherCategory = "favorites";
+let waylandClientRef = null;
+const termScreen = createTermScreen({ cols: 112, rows: 30 });
+const guestJobs = [];
 
 const WELCOME = [
   "欢迎使用云电脑终端。文件会保存在这个浏览器里。",
@@ -83,11 +117,28 @@ function envDiagnosis() {
   });
 }
 
+function renderGuestLog() {
+  if (!bootLogEl) return;
+  const text = formatGuestLog(guestLogLines);
+  bootLogEl.hidden = !text;
+  bootLogEl.textContent = text;
+}
+
+function rememberGuestOutput(bytes) {
+  const text = stripAnsi(new TextDecoder().decode(bytes));
+  guestLogLines = pushGuestLog(guestLogLines, text);
+  renderGuestLog();
+  if (bootEl.hidden || bootStage === "启动终端") return;
+  const line = guestLogLines[guestLogLines.length - 1];
+  if (line) setBoot(bootTitle.textContent || "正在启动 Debian", line.slice(-120));
+}
+
 function showBootFailure(error, stage = bootStage) {
   const raw = formatError(error);
   const hint = hintForError(raw, stage);
   const diagnosis = envDiagnosis();
-  lastErrorReport = buildErrorReport({ stage, hint, raw, diagnosis });
+  const guestLog = formatGuestLog(guestLogLines);
+  lastErrorReport = buildErrorReport({ stage, hint, raw, diagnosis, guestLog });
   bootEl.hidden = false;
   desktopEl.hidden = true;
   fallbackEl.hidden = true;
@@ -99,7 +150,8 @@ function showBootFailure(error, stage = bootStage) {
   bootStageEl.textContent = `失败阶段：${stage}`;
   bootHintEl.textContent = hint;
   bootRawEl.textContent = raw;
-  bootDiagEl.textContent = diagnosis;
+  bootDiagEl.textContent = guestLog ? `${diagnosis}\n\nGuest 日志：\n${guestLog}` : diagnosis;
+  renderGuestLog();
   console.error(lastErrorReport, error);
 }
 
@@ -125,9 +177,34 @@ function stripAnsi(text) {
     .replace(/\x1b[@-Z\\-_]/g, "");
 }
 
+function paintTerm() {
+  termEl.innerHTML = termScreen.toHtml();
+  const cursor = termEl.querySelector(".lx-term-cursor");
+  if (cursor) cursor.scrollIntoView({ block: "nearest" });
+  else termEl.scrollTop = 0;
+}
+
 function appendTerm(text) {
-  termEl.textContent += stripAnsi(text).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-  termEl.scrollTop = termEl.scrollHeight;
+  termScreen.write(text);
+  paintTerm();
+}
+
+function resetTermScreen(text = "") {
+  termScreen.reset();
+  if (text) termScreen.write(text);
+  paintTerm();
+}
+
+function showToast(text) {
+  if (!toastEl) return;
+  toastEl.hidden = !text;
+  toastEl.textContent = text || "";
+  if (text) setTimeout(() => { if (toastEl.textContent === text) toastEl.hidden = true; }, 4000);
+}
+
+function tickClock() {
+  if (!clockEl) return;
+  clockEl.textContent = new Date().toLocaleString("zh-CN", { hour12: false });
 }
 
 function jspiPresent() {
@@ -152,26 +229,54 @@ function aptNetwork(unkernel, worker) {
   const routes = aptRoutes();
   // 主线程可以直接 fetchRoutes(undefined)：只放行列出的 apt 主机，其它名字不解析。
   if (!worker) return unkernel.fetchRoutes(undefined, routes);
-  // Worker 模式只能传 spec。routes 由 SDK 内部走 fetchRoutes；Wisp 地址故意不可用，其它流量保持断开。
+  // Worker 模式只能传 spec。routes 由 SDK 内部走 fetchRoutes。
+  // 非 apt 流量打到本站立刻关闭的占位地址，避免 .invalid 域名解析拖慢 guest init。
+  const wsOrigin = location.origin.replace(/^http/, "ws");
   return {
     kind: "net",
     backend: {
       kind: "wisp",
-      servers: "wss://linux-apt-offline.invalid/",
+      servers: `${wsOrigin}/linux/wisp-offline`,
       routes
     }
   };
 }
 
 async function attachWayland(wlandClient) {
-  if (!vm?.vsock || !vm?.shm) return;
+  if (wland || !vm?.vsock || !vm?.shm) return;
   const buffers = {
-    open: (handle) => vm.shm.openId(handle.id),
-    view(file, offset, length) {
-      try { return file.inPlace ? file.views(offset, length) : null; }
-      catch { return null; }
+    async open(handle) {
+      const file = await vm.shm.openId(handle.id);
+      if (handle.size && file.size !== handle.size) {
+        void file.close();
+        throw new Error(`kwshm export ${handle.id}: ${file.size} bytes, the relay says ${handle.size}`);
+      }
+      return file;
     },
-    read: async (file, offset, dst) => dst.set(await file.read(offset, dst.length)),
+    view(file, offset, length) {
+      if (!file.inPlace) return null;
+      try { return file.views(offset, length); }
+      catch (error) {
+        if (error?.code === "EAGAIN") return null;
+        throw error;
+      }
+    },
+    readv(file, reads) {
+      if (file.inPlace) {
+        try {
+          for (const item of reads) file.readSync(item.offset, item.dst.length, item.dst);
+          return;
+        } catch (error) {
+          if (error?.code !== "EAGAIN") throw error;
+        }
+      }
+      return Promise.all(reads.map(async (item) => {
+        item.dst.set(await file.read(item.offset, item.dst.length));
+      }));
+    },
+    read(file, offset, dst) {
+      return buffers.readv(file, [{ offset, dst }]);
+    },
     close: (file) => void file.close()
   };
   try {
@@ -179,11 +284,41 @@ async function attachWayland(wlandClient) {
       container: waylandEl,
       wasm: "/linux/vendor/wland/wland.wasm",
       link: wlandClient.createStreamLink(vm.vsock.listen(1023)),
-      buffers
+      buffers,
+      decorations: "server",
+      onWindowsChange: renderWaylandTasks
     });
+    renderWaylandTasks();
   } catch (error) {
     console.warn("Wayland 桌面未能启动", error);
   }
+}
+
+async function startGuestWayland() {
+  if (!vm) return;
+  try {
+    const job = await vm.spawn("/bin/sh", ["-lc", "export PATH=\"/usr/lib/kw/bin:/usr/bin:/bin:$PATH\"; command -v wland >/dev/null && wland --boot || true"], {
+      pty: false,
+      timeout: 20000
+    });
+    job.stdout?.cancel?.();
+    job.stderr?.cancel?.();
+    guestJobs.push(job);
+  } catch (error) {
+    console.warn("未能在 guest 里启动 Wayland 会话", error);
+  }
+}
+
+function renderWaylandTasks() {
+  if (!taskWindowsEl) return;
+  const windows = wland?.windows?.() || [];
+  taskWindowsEl.replaceChildren(...windows.map((win) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = win.title || win.appId || "窗口";
+    button.addEventListener("click", () => win.raise());
+    return button;
+  }));
 }
 
 function setNoteOpen(open) {
@@ -195,6 +330,11 @@ function setNoteOpen(open) {
 
 function isCoarsePointer() {
   return window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(max-width: 720px)").matches;
+}
+
+function syncTermFocusability() {
+  termEl.tabIndex = isCoarsePointer() ? -1 : 0;
+  document.body.classList.toggle("lx-coarse", isCoarsePointer());
 }
 
 function resetImeField() {
@@ -253,6 +393,7 @@ function setTermVisible(open) {
   } else if (!keyboardMode && !isCoarsePointer()) {
     termEl.focus();
   }
+  syncTermFocusability();
   syncDock();
   syncKeysBar();
 }
@@ -289,6 +430,37 @@ function closeKeyboard({ keepKeysDismissed = false } = {}) {
   if (!isCoarsePointer()) termEl.focus();
   syncDock();
   syncKeysBar();
+}
+
+function wantsTouchKeyboard(event) {
+  if (!event) return false;
+  if (event.pointerType === "touch" || event.pointerType === "pen") return true;
+  return isCoarsePointer();
+}
+
+function beginTermTouch(event) {
+  if (!wantsTouchKeyboard(event)) return;
+  if (event.target.closest("button, a, input")) return;
+  if (event.target.closest("textarea") && event.target !== imeEl) return;
+  termTouch = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
+  termTouchMoved = false;
+}
+
+function moveTermTouch(event) {
+  if (!termTouch || event.pointerId !== termTouch.id) return;
+  if (Math.hypot(event.clientX - termTouch.x, event.clientY - termTouch.y) > 12) {
+    termTouch.moved = true;
+    termTouchMoved = true;
+  }
+}
+
+function endTermTouch(event) {
+  if (!termTouch || (event.pointerId != null && event.pointerId !== termTouch.id)) return;
+  const tap = !termTouch.moved;
+  termTouch = null;
+  if (!tap) return;
+  if (event.target !== imeEl && event.cancelable) event.preventDefault();
+  openKeyboard();
 }
 
 function toggleKeyboard() {
@@ -338,27 +510,54 @@ function bindChrome() {
     syncDock();
   });
 
-  termEl.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
-    termTouch = { x: event.clientX, y: event.clientY };
-  });
-  termEl.addEventListener("pointerup", (event) => {
-    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
-    const start = termTouch;
-    termTouch = null;
-    if (!start) return;
-    const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
-    if (moved > 12) return;
+  syncTermFocusability();
+  window.matchMedia("(pointer: coarse)").addEventListener("change", syncTermFocusability);
+  window.addEventListener("resize", syncTermFocusability);
+
+  for (const target of [termWin, termEl, imeEl]) {
+    target.addEventListener("pointerdown", beginTermTouch);
+    target.addEventListener("pointermove", moveTermTouch);
+    target.addEventListener("pointerup", endTermTouch);
+    target.addEventListener("pointercancel", () => { termTouch = null; });
+  }
+  termWin.addEventListener("click", (event) => {
+    if (!isCoarsePointer() && event.pointerType !== "touch") return;
+    if (event.target.closest("button, textarea, a, input")) return;
+    if (termTouchMoved) return;
+    event.preventDefault();
     openKeyboard();
   });
+  imeEl.addEventListener("touchmove", (event) => {
+    if (!isCoarsePointer() || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    if (!termTouch) return;
+    const dy = termTouch.y - touch.clientY;
+    if (Math.abs(dy) < 2 && Math.abs(termTouch.x - touch.clientX) < 2) return;
+    termTouch.moved = true;
+    termTouchMoved = true;
+    termEl.scrollTop += dy;
+    termTouch.y = touch.clientY;
+    termTouch.x = touch.clientX;
+  }, { passive: true });
 }
 
 async function startTerminal() {
   if (!welcomed) {
-    termEl.textContent = WELCOME;
+    resetTermScreen(WELCOME);
     welcomed = true;
   }
-  pty = await vm.spawn("/bin/bash", ["-l"], { cols: 112, rows: 30, term: "xterm-256color" });
+  pty = await spawnTerminalWithRetry({
+    spawn: ({ timeout }) => vm.spawn("/bin/bash", ["-l"], {
+      cols: 112,
+      rows: 30,
+      term: "xterm-256color",
+      timeout
+    }),
+    onAttempt(attempt, total) {
+      setStage("启动终端");
+      setBoot("正在打开桌面", terminalRetryMessage(attempt, total));
+    }
+  });
   const reader = pty.output.getReader();
   (async () => {
     const decoder = new TextDecoder();
@@ -433,6 +632,10 @@ function bindTerminalInput() {
         focusIme();
         return;
       }
+      if (isCoarsePointer() && (active === termEl || termWin.contains(active))) {
+        focusIme();
+        return;
+      }
       keyboardMode = false;
       syncDock();
       syncKeysBar();
@@ -440,11 +643,126 @@ function bindTerminalInput() {
   });
 }
 
+function setLauncherOpen(open) {
+  if (!launcherEl) return;
+  launcherEl.hidden = !open;
+  if (open) renderLauncher();
+}
+
+function renderLauncher() {
+  if (!launcherSide || !launcherGrid) return;
+  launcherSide.replaceChildren(...DESKTOP_CATEGORIES.map((category) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = category.title;
+    button.classList.toggle("is-active", category.id === launcherCategory);
+    button.addEventListener("click", () => {
+      launcherCategory = category.id;
+      renderLauncher();
+    });
+    return button;
+  }));
+  const query = (launcherSearch?.value || "").trim().toLowerCase();
+  const apps = appsForCategory(launcherCategory).filter((app) => {
+    if (!query) return true;
+    return `${app.title} ${app.desc}`.toLowerCase().includes(query);
+  });
+  launcherGrid.replaceChildren(...apps.map((app) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.innerHTML = `<strong></strong><small></small>`;
+    button.querySelector("strong").textContent = app.title;
+    button.querySelector("small").textContent = app.desc;
+    button.addEventListener("click", () => launchApp(app.id));
+    return button;
+  }));
+}
+
+function setPageWindow(name, open) {
+  const win = name === "settings" ? settingsWin : name === "docs" ? docsWin : name === "system" ? systemWin : null;
+  if (win) win.hidden = !open;
+}
+
+async function launchApp(id) {
+  const app = findApp(id);
+  if (!app) return;
+  setLauncherOpen(false);
+  if (app.kind === "page") {
+    if (app.page === "terminal") setTermVisible(true);
+    if (app.page === "settings") {
+      settingsBody.textContent = "文件保存在这个浏览器里。可用顶部「重置系统」清空 Debian 数据。网络只开放 Debian 官方 apt 源。";
+      setPageWindow("settings", true);
+    }
+    if (app.page === "docs") setPageWindow("docs", true);
+    if (app.page === "system") {
+      setPageWindow("system", true);
+      await fillSystemInfo();
+    }
+    return;
+  }
+  if (!pty) return;
+  setTermVisible(true);
+  if (app.kind === "term") {
+    const command = `${packagesReadyCommand(app)}; ${app.command}`;
+    await pty.write(`${command}\r`);
+    return;
+  }
+  if (app.kind === "wayland") {
+    showToast(`正在准备 ${app.title}…`);
+    if (waylandClientRef) await attachWayland(waylandClientRef);
+    await startGuestWayland();
+    const command = [
+      "export PATH=\"/usr/lib/kw/bin:/usr/bin:/bin:$PATH\"",
+      packagesReadyCommand(app),
+      app.command
+    ].join("; ");
+    try {
+      const job = await vm.spawn("/bin/sh", ["-lc", command], { pty: false, timeout: 120000 });
+      guestJobs.push(job);
+      showToast(`${app.title} 正在打开图形窗口`);
+    } catch (error) {
+      showToast(`${app.title} 启动失败：${error?.message || error}`);
+    }
+  }
+}
+
+async function fillSystemInfo() {
+  if (!vm || !systemBody) return;
+  try {
+    const result = await vm.exec("sh", ["-lc", "uname -a; echo; cat /etc/os-release | head -n 5"], { timeout: 20000 });
+    systemBody.textContent = result.stdout || "没有输出";
+  } catch (error) {
+    systemBody.textContent = String(error?.message || error);
+  }
+}
+
+function bindDesktop() {
+  tickClock();
+  setInterval(tickClock, 30000);
+  appsBtn?.addEventListener("click", () => setLauncherOpen(launcherEl.hidden));
+  placesBtn?.addEventListener("click", () => launchApp("files"));
+  document.getElementById("lx-dock-apps")?.addEventListener("click", () => setLauncherOpen(launcherEl.hidden));
+  launcherSearch?.addEventListener("input", renderLauncher);
+  launcherEl?.addEventListener("click", (event) => {
+    if (event.target === launcherEl) setLauncherOpen(false);
+  });
+  document.querySelectorAll("[data-page-close]").forEach((button) => {
+    button.addEventListener("click", () => setPageWindow(button.dataset.pageClose, false));
+  });
+}
+
 async function runDock(action) {
+  if (action === "apps") {
+    setLauncherOpen(launcherEl.hidden);
+    return;
+  }
+  if (action === "sys") {
+    await launchApp("system");
+    return;
+  }
   if (!pty) return;
   setTermVisible(true);
   if (action === "files") await pty.write("ls -la ~\r");
-  if (action === "sys") await pty.write("uname -a; echo; cat /etc/os-release | head -n 5\r");
 }
 
 async function resetSystem() {
@@ -501,6 +819,7 @@ async function createKernelWithFallback(sdk, isolated, opfs) {
 
 async function boot() {
   bindChrome();
+  bindDesktop();
   bindTerminalInput();
   bindVisualViewport();
   resetBtn.addEventListener("click", () => resetSystem().catch((error) => {
@@ -536,6 +855,7 @@ async function boot() {
     setStage("加载组件");
     setBoot("正在加载运行环境", "读取 unkernel 与 Wayland 组件…");
     sdk = await loadSdk();
+    waylandClientRef = sdk.wlandClient;
   } catch (error) {
     showBootFailure(error, "加载组件");
     return;
@@ -559,19 +879,17 @@ async function boot() {
     try { opfs = isolated && await sdk.unkernel.opfsAvailable(); } catch { opfs = false; }
     const { kernel, attempt } = await createKernelWithFallback(sdk, isolated, opfs);
     vm = kernel;
-    vm.onOutput((bytes) => {
-      if (bootEl.hidden) return;
-      const line = stripAnsi(new TextDecoder().decode(bytes)).trim();
-      if (line) setBoot("正在启动 Debian", line.slice(-120));
-    });
-    setStage("启动桌面");
-    await attachWayland(sdk.wlandClient);
+    guestLogLines = [];
+    vm.onOutput((bytes) => rememberGuestOutput(bytes));
     setStage("启动终端");
-    setBoot("正在打开桌面", "启动 Debian 终端…");
-    termEl.textContent = "";
+    setBoot("正在打开桌面", terminalRetryMessage(1));
+    resetTermScreen();
     await startTerminal();
     bootEl.hidden = true;
     desktopEl.hidden = false;
+    setStage("启动桌面");
+    await attachWayland(sdk.wlandClient);
+    void startGuestWayland();
     if (attempt.id !== "preferred") {
       setStatus(`Debian 已就绪（${attempt.stage}）`, "ready");
       console.info(`云电脑以降级模式就绪：${attempt.stage}`);
