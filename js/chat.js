@@ -633,43 +633,116 @@
   
 
 
-  // PWA install — only show if not already installed
+  // PWA install — phone/tablet vs computer label; hide after install
+  const INSTALL_KEY = 'aihub-pwa-installed';
   let deferredPrompt = null;
   const installBtn = document.createElement('button');
   installBtn.className = 'chat-install';
-  installBtn.textContent = '安装到手机';
+  installBtn.type = 'button';
   installBtn.hidden = true;
 
-  // Already installed? (standalone mode)
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (!isStandalone) {
+  const isAppleTouchDesktopUa = () =>
+    (navigator.platform === 'MacIntel' || /Macintosh/.test(navigator.userAgent || '')) &&
+    navigator.maxTouchPoints > 1;
+
+  const isPhoneOrTablet = () => {
+    const ua = navigator.userAgent || '';
+    if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+    if (/Android|webOS|iPhone|iPod|iPad|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua)) return true;
+    if (isAppleTouchDesktopUa()) return true;
+    return false;
+  };
+
+  const isIosLike = () =>
+    /iPad|iPhone|iPod/.test(navigator.userAgent || '') || isAppleTouchDesktopUa();
+
+  const phoneLike = isPhoneOrTablet();
+  installBtn.textContent = phoneLike ? '安装到手机' : '安装到电脑';
+
+  const installedDisplayModes = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'];
+  const isInstalledDisplay = () =>
+    installedDisplayModes.some(mode => window.matchMedia('(display-mode: ' + mode + ')').matches) ||
+    window.navigator.standalone === true;
+
+  const readInstalledFlag = () => {
+    try { return localStorage.getItem(INSTALL_KEY) === '1'; } catch (e) { return false; }
+  };
+  const writeInstalledFlag = (on) => {
+    try {
+      if (on) localStorage.setItem(INSTALL_KEY, '1');
+      else localStorage.removeItem(INSTALL_KEY);
+    } catch (e) {}
+  };
+
+  const hideInstallBtn = () => { installBtn.hidden = true; };
+  const syncInstallBtn = () => {
+    installBtn.hidden = isInstalledDisplay() || readInstalledFlag();
+  };
+
+  const relatedAppInstalled = async () => {
+    if (!navigator.getInstalledRelatedApps) return false;
+    try {
+      const apps = await navigator.getInstalledRelatedApps();
+      return Array.isArray(apps) && apps.some(app => app.platform === 'webapp');
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const initInstallBtn = async () => {
+    if (isInstalledDisplay() || readInstalledFlag()) {
+      hideInstallBtn();
+      return;
+    }
+    if (await relatedAppInstalled()) {
+      writeInstalledFlag(true);
+      hideInstallBtn();
+      return;
+    }
     installBtn.hidden = false;
-  }
+  };
+  initInstallBtn();
+
+  installedDisplayModes.forEach(mode => {
+    const mq = window.matchMedia('(display-mode: ' + mode + ')');
+    const onChange = () => { if (isInstalledDisplay()) hideInstallBtn(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  });
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    if (!isStandalone) installBtn.hidden = false;
+    writeInstalledFlag(false);
+    syncInstallBtn();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    writeInstalledFlag(true);
+    hideInstallBtn();
   });
 
   installBtn.addEventListener('click', async () => {
     if (deferredPrompt) {
       deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
-      if (choice.outcome === 'accepted') installBtn.hidden = true;
-      deferredPrompt = null;
-    } else {
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      if (isIOS) {
-        alert('在 Safari 中：点击底部分享按钮 → 添加到主屏幕');
-      } else {
-        alert('请在浏览器菜单中寻找「安装应用」或「添加到主屏幕」。');
+      if (choice.outcome === 'accepted') {
+        writeInstalledFlag(true);
+        hideInstallBtn();
       }
+      deferredPrompt = null;
+    } else if (isIosLike()) {
+      alert('在 Safari 中：点击分享按钮 → 添加到主屏幕');
+    } else if (phoneLike) {
+      alert('请在浏览器菜单中寻找「安装应用」或「添加到主屏幕」。');
+    } else {
+      alert('请在浏览器菜单中寻找「安装应用」或「安装此站点」。');
     }
   });
 
   const quick = panel.querySelector('.chat-quick');
-  if (quick && !isStandalone) quick.after(installBtn);
+  if (quick) quick.after(installBtn);
 
   refreshQuota();
 

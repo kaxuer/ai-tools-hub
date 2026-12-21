@@ -2,8 +2,18 @@
   "name": "AI/HUB 助手",
   "short_name": "AI助手",
   "description": "AI/HUB 学习与创作助手",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "/manifest.json",
+      "id": "/"
+    }
+  ],
   "background_color": "#18211c",
   "theme_color": "#18211c",
   "orientation": "portrait",
