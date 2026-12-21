@@ -8,10 +8,13 @@
     "deploy": "npm run build && wrangler deploy",
     "db:apply:local": "wrangler d1 migrations apply ai-tools-hub-db --local",
     "db:apply:remote": "wrangler d1 migrations apply ai-tools-hub-db --remote",
-    "doctor": "node scripts/doctor.mjs"
+    "doctor": "node scripts/doctor.mjs",
+    "test": "node --test src/*.test.js"
   },
   "dependencies": {
-    "better-auth": "1.7.29"
+    "better-auth": "1.7.29",
+    "unkernel": "0.3.0-261211-8c60aa6",
+    "wland": "0.1.0-261208-e72f4c9"
   },
   "devDependencies": {
     "wrangler": "4.171.0"

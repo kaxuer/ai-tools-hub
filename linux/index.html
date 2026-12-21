@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>网页 Linux · Debian 桌面 · AI/HUB</title>
+<meta name="description" content="在浏览器沙箱里运行 Debian 桌面与终端。系统在本机离线启动，文件保存在当前浏览器中。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101612">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://toai.work/linux">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318211c'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='800' fill='%23b9f278'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/linux/style.css">
+</head>
+<body>
+<header class="lx-bar">
+  <a class="lx-brand" href="/" title="返回 AI 工具首页">AI<span>/</span>HUB</a>
+  <div class="lx-title">
+    <strong>网页 Linux</strong>
+    <span>Debian 桌面 · 本机沙箱离线运行</span>
+  </div>
+  <div class="lx-status" id="lx-status" data-state="boot">正在检查浏览器…</div>
+  <div class="lx-actions">
+    <a class="lx-link" href="/">返回首页</a>
+    <a class="lx-link" href="/" id="lx-assistant">本站助手</a>
+    <button type="button" class="lx-reset" id="lx-reset">重置系统</button>
+  </div>
+</header>
+<p class="lx-note">Debian 在你的浏览器里本地启动，默认不连接外网，也不会经过公共代理。文件保存在本机浏览器存储中，可用「重置系统」清空。</p>
+<main class="lx-stage" id="lx-stage">
+  <section class="lx-fallback" id="lx-fallback" hidden>
+    <h1>当前浏览器还不能运行网页 Linux</h1>
+    <p>这套 Debian 桌面需要浏览器支持 JSPI（JavaScript Promise Integration）。请改用下面版本后再打开本页：</p>
+    <ul>
+      <li>Chrome / Edge 137 或更新版本（电脑和 Android）</li>
+      <li>Firefox 153 或更新版本</li>
+      <li>Safari 27 或更新版本；iPhone / iPad 需要 iOS / iPadOS 27</li>
+    </ul>
+    <p id="lx-fallback-detail"></p>
+    <a class="lx-home" href="/">返回 AI 工具首页</a>
+  </section>
+  <section class="lx-boot" id="lx-boot">
+    <div class="lx-boot-card">
+      <div class="lx-boot-ring" aria-hidden="true"></div>
+      <strong id="lx-boot-title">正在启动 Debian</strong>
+      <p id="lx-boot-msg">准备内核与桌面环境…</p>
+    </div>
+  </section>
+  <section class="lx-desktop" id="lx-desktop" hidden>
+    <div class="lx-wallpaper" aria-hidden="true"></div>
+    <div class="lx-wayland" id="lx-wayland"></div>
+    <article class="lx-window" id="lx-term-win">
+      <header class="lx-window-bar">
+        <span>终端 · user@debian</span>
+        <small>离线</small>
+      </header>
+      <pre class="lx-term" id="lx-term" tabindex="0" aria-label="Debian 终端"></pre>
+    </article>
+    <nav class="lx-dock" aria-label="桌面快捷方式">
+      <button type="button" data-dock="term">终端</button>
+      <button type="button" data-dock="files">文件</button>
+      <button type="button" data-dock="sys">系统信息</button>
+    </nav>
+  </section>
+</main>
+<script type="module" src="/linux/app.js"></script>
+</body>
+</html>

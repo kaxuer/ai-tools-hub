@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { dirname, resolve, sep } from "node:path";
 import { CANONICAL_ORIGIN } from "../src/site.js";
 import { prerenderPages } from "./prerender.mjs";
+import { emitLinuxAssets } from "./linux-assets.mjs";
 
 const SITE = CANONICAL_ORIGIN;
 const hashOf = async file => createHash("sha1").update(await readFile(file)).digest("hex").slice(0, 8);
@@ -16,6 +17,8 @@ try { await cp("manifest.json", "dist/manifest.json"); } catch {}
 try { await cp("sw.js", "dist/sw.js"); } catch {}
 try { await cp("icons", "dist/icons", { recursive: true }); } catch {}
 await cp("assets/og.png", "dist/og.png");
+try { await cp("css/linux-fab.css", "dist/css/linux-fab.css"); } catch {}
+try { await cp("js/linux-fab.js", "dist/js/linux-fab.js"); } catch {}
 
 // ---------- 首页 ----------
 // 给 css/js 地址加内容指纹（?v=xxxx），更新后访客不会被旧缓存卡住；引用的文件不存在时直接让构建失败
@@ -355,7 +358,9 @@ for (const page of indexable) {
 
 // ---------- 站点地图和 robots ----------
 const xml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-const urls = [...indexable.map(page => `${SITE}${page.path === "/" ? "/" : page.path}`), ...pages.map(p => `${SITE}/tutorials/${p.slug}`), ...caseData.map(item => `${SITE}/cases/${item.slug}`)];
+await emitLinuxAssets();
+
+const urls = [...indexable.map(page => `${SITE}${page.path === "/" ? "/" : page.path}`), `${SITE}/linux`, ...pages.map(p => `${SITE}/tutorials/${p.slug}`), ...caseData.map(item => `${SITE}/cases/${item.slug}`)];
 await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${xml(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
 await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`build ok: ${indexable.length} 个可索引页面 + ${pages.length} 个教程页 + ${caseData.length} 个实战案例`);

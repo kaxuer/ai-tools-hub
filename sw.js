@@ -15,6 +15,10 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
+  // 网页 Linux 需要独立的跨域隔离头和大文件 Range 读取，不走本站缓存。
+  if (url.pathname === "/linux" || url.pathname === "/linux/" || url.pathname === "/linux.html" || url.pathname.startsWith("/linux/")) {
+    return;
+  }
   // Always try network first for chat files and HTML
   if (url.pathname.includes('chat.') || url.pathname === '/' || url.pathname.endsWith('.html')) {
     e.respondWith(
