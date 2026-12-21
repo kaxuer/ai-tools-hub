@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>云电脑 · Debian 桌面 · AI/HUB</title>
 <meta name="description" content="在浏览器沙箱里运行 Debian 桌面与终端。可使用 Debian 官方软件源安装软件，其它外网访问保持关闭。">
 <meta name="robots" content="noindex">
@@ -10,7 +10,9 @@
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://toai.work/linux">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318211c'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='800' fill='%23b9f278'%3EAI%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/linux/style.css">
+<link rel="stylesheet" href="/linux/style.css?v=3">
+<link rel="modulepreload" href="/linux/ime.js?v=3">
+<link rel="modulepreload" href="/linux/boot-error.js?v=3">
 </head>
 <body>
 <header class="lx-bar">
@@ -45,9 +47,19 @@
   </section>
   <section class="lx-boot" id="lx-boot">
     <div class="lx-boot-card">
-      <div class="lx-boot-ring" aria-hidden="true"></div>
+      <div class="lx-boot-ring" id="lx-boot-ring" aria-hidden="true"></div>
       <strong id="lx-boot-title">正在启动 Debian</strong>
       <p id="lx-boot-msg">准备内核与桌面环境…</p>
+      <div class="lx-boot-fail" id="lx-boot-fail" hidden>
+        <p id="lx-boot-stage"></p>
+        <p id="lx-boot-hint"></p>
+        <pre id="lx-boot-raw"></pre>
+        <p id="lx-boot-diag"></p>
+        <div class="lx-boot-actions">
+          <button type="button" class="lx-home" id="lx-boot-retry">重新启动</button>
+          <button type="button" class="lx-link" id="lx-boot-copy">复制报错信息</button>
+        </div>
+      </div>
     </div>
   </section>
   <section class="lx-desktop" id="lx-desktop" hidden>
@@ -57,20 +69,48 @@
       <header class="lx-window-bar">
         <span>终端 · user@debian</span>
         <div class="lx-win-controls">
+          <button type="button" class="lx-win-keyboard" id="lx-term-keyboard" aria-label="打开键盘">键盘</button>
           <button type="button" data-win="min" aria-label="最小化终端">–</button>
           <button type="button" data-win="max" aria-label="最大化终端">□</button>
           <button type="button" data-win="close" aria-label="关闭终端">×</button>
         </div>
       </header>
       <pre class="lx-term" id="lx-term" tabindex="0" aria-label="Debian 终端"></pre>
+      <textarea
+        id="lx-ime"
+        class="lx-ime"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        inputmode="text"
+        enterkeyhint="enter"
+        aria-label="终端输入"
+      ></textarea>
     </article>
+    <div class="lx-keys" id="lx-keys" hidden>
+      <div class="lx-keys-scroll" role="toolbar" aria-label="终端辅助键">
+        <button type="button" data-shortcut="tab">Tab</button>
+        <button type="button" data-shortcut="ctrl-c">Ctrl+C</button>
+        <button type="button" data-shortcut="esc">Esc</button>
+        <button type="button" data-shortcut="up" aria-label="上方向键">↑</button>
+        <button type="button" data-shortcut="down" aria-label="下方向键">↓</button>
+        <button type="button" data-shortcut="left" aria-label="左方向键">←</button>
+        <button type="button" data-shortcut="right" aria-label="右方向键">→</button>
+        <button type="button" data-shortcut="slash">/</button>
+        <button type="button" data-shortcut="dash">-</button>
+        <button type="button" data-shortcut="enter">Enter</button>
+      </div>
+      <button type="button" class="lx-keys-hide" id="lx-keys-hide">收起</button>
+    </div>
     <nav class="lx-dock" aria-label="桌面快捷方式">
       <button type="button" data-dock="term">终端</button>
       <button type="button" data-dock="files">文件</button>
       <button type="button" data-dock="sys">系统信息</button>
+      <button type="button" class="lx-dock-keyboard" data-dock="keyboard" id="lx-keyboard" aria-pressed="false">键盘</button>
     </nav>
   </section>
 </main>
-<script type="module" src="/linux/app.js"></script>
+<script type="module" src="/linux/app.js?v=3"></script>
 </body>
 </html>

@@ -18,12 +18,16 @@ test("isolation applies only to /linux paths", () => {
   assert.equal(isLinuxPath("/linux/"), true);
   assert.equal(isLinuxPath("/linux.html"), true);
   assert.equal(isLinuxPath("/linux/app.js"), true);
+  assert.equal(isLinuxPath("/linux/ime.js"), true);
+  assert.equal(isLinuxPath("/linux/boot-error.js"), true);
   assert.equal(isLinuxPath("/linux/distros/debian.erofs"), true);
 });
 
 test("linux assets get the right MIME types", () => {
   assert.equal(linuxContentType("/linux/vendor/unkernel/unkernel.wasm"), "application/wasm");
   assert.equal(linuxContentType("/linux/vendor/unkernel/web.mjs"), "text/javascript; charset=utf-8");
+  assert.equal(linuxContentType("/linux/ime.js"), "text/javascript; charset=utf-8");
+  assert.equal(linuxContentType("/linux/boot-error.js"), "text/javascript; charset=utf-8");
   assert.equal(linuxContentType("/linux/distros/debian.erofs"), "application/octet-stream");
 });
 

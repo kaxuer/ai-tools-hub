@@ -101,8 +101,16 @@ export async function emitLinuxAssets() {
   const cacheFile = ".cache/linux/debian.erofs";
   await ensureDebianImage(cacheFile);
   await splitDebian(cacheFile, "dist/linux/distros");
-  await cp("linux/index.html", "dist/linux.html");
+  const hashOf = async (file) => createHash("sha1").update(await readFile(file)).digest("hex").slice(0, 8);
+  let html = await readFile("linux/index.html", "utf8");
+  html = html.replace(/\/linux\/style\.css(?:\?v=[^"]*)?/, `/linux/style.css?v=${await hashOf("linux/style.css")}`);
+  html = html.replace(/\/linux\/ime\.js(?:\?v=[^"]*)?/, `/linux/ime.js?v=${await hashOf("linux/ime.js")}`);
+  html = html.replace(/\/linux\/boot-error\.js(?:\?v=[^"]*)?/, `/linux/boot-error.js?v=${await hashOf("linux/boot-error.js")}`);
+  html = html.replace(/\/linux\/app\.js(?:\?v=[^"]*)?/, `/linux/app.js?v=${await hashOf("linux/app.js")}`);
+  await writeFile("dist/linux.html", html);
   await cp("linux/app.js", "dist/linux/app.js");
+  await cp("linux/ime.js", "dist/linux/ime.js");
+  await cp("linux/boot-error.js", "dist/linux/boot-error.js");
   await cp("linux/style.css", "dist/linux/style.css");
   await assertAssetLimits("dist/linux");
 }
