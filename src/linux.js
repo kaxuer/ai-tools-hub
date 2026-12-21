@@ -1,4 +1,5 @@
 /** 网页 Linux（/linux）专用：跨域隔离头、静态资源，以及把超限的 Debian 镜像按 Range 拼回去。 */
+import { serveAptProxy } from "./linux-apt.js";
 
 export const LINUX_PAGE_PATHS = new Set(["/linux", "/linux/", "/linux.html"]);
 export const LINUX_ASSET_PREFIX = "/linux/";
@@ -189,6 +190,7 @@ export async function serveLinux(request, env) {
   const { pathname } = new URL(request.url);
   if (LINUX_PAGE_PATHS.has(pathname)) return serveLinuxPage(request, env);
   if (pathname === DEBIAN_IMAGE_PATH) return serveDebianImage(request, env);
+  if (pathname.startsWith("/linux/apt/")) return serveAptProxy(request, env);
   if (pathname.startsWith(LINUX_ASSET_PREFIX)) return serveLinuxAsset(request, env);
   return null;
 }

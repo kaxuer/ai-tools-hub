@@ -69,6 +69,27 @@ async function pickDisk(unkernel) {
   };
 }
 
+function aptRoutes() {
+  return {
+    "deb.debian.org": `${location.origin}/linux/apt/deb.debian.org`
+  };
+}
+
+function aptNetwork(unkernel, worker) {
+  const routes = aptRoutes();
+  // 主线程可以直接 fetchRoutes(undefined)：只放行列出的 apt 主机，其它名字不解析。
+  if (!worker) return unkernel.fetchRoutes(undefined, routes);
+  // Worker 模式只能传 spec。routes 由 SDK 内部走 fetchRoutes；Wisp 地址故意不可用，其它流量保持断开。
+  return {
+    kind: "net",
+    backend: {
+      kind: "wisp",
+      servers: "wss://linux-apt-offline.invalid/",
+      routes
+    }
+  };
+}
+
 async function attachWayland(wlandClient) {
   if (!vm?.vsock || !vm?.shm) return;
   const buffers = {
@@ -198,6 +219,7 @@ async function boot() {
       gpu: true,
       worker: disk.worker,
       disks: disk.disks,
+      net: aptNetwork(sdk.unkernel, disk.worker),
       memoryMiB: 768,
       memoryFallbackMiB: [512, 384, 256],
       onProgress(progress) {
@@ -218,7 +240,7 @@ async function boot() {
     await startTerminal();
     bootEl.hidden = true;
     desktopEl.hidden = false;
-    setStatus("Debian 已就绪 · 离线", "ready");
+    setStatus("Debian 已就绪 · 仅 apt", "ready");
   } catch (error) {
     console.error(error);
     bootEl.hidden = false;
