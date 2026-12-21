@@ -12,7 +12,7 @@
     <span class="linux-fab-rain" aria-hidden="true">
       ${columns.map((bits, index) => `<span style="--i:${index}">${bits.split("").join("<br>")}<br>${bits.split("").join("<br>")}</span>`).join("")}
     </span>
-    <span class="linux-fab-mark" aria-hidden="true">云</span>
+    <span class="linux-fab-mark" aria-hidden="true">VDI</span>
   `;
   document.body.appendChild(link);
 
