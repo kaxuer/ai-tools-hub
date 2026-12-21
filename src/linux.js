@@ -159,7 +159,7 @@ async function serveLinuxPage(request, env) {
   let asset = await env.ASSETS.fetch(new Request(new URL("/linux", request.url), { method: "GET" }));
   if (!asset.ok) asset = await env.ASSETS.fetch(new Request(new URL("/linux.html", request.url), { method: "GET" }));
   if (!asset.ok) {
-    return new Response("网页 Linux 页面尚未构建。", {
+    return new Response("云电脑页面尚未构建。", {
       status: 404,
       headers: applyIsolationHeaders({ "Content-Type": "text/plain; charset=utf-8" })
     });

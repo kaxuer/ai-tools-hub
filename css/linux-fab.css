@@ -45,8 +45,11 @@
   display: grid;
   place-items: center;
   background: linear-gradient(160deg, #f4ffe8, #b9f278 52%, #7fb34a);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: -.04em;
+  line-height: 1;
+  letter-spacing: 0;
   transform: translateZ(12px);
 }
 .linux-fab-top {
@@ -85,6 +88,17 @@
     height: 52px;
   }
   .linux-fab-cube { width: 34px; height: 34px; }
+  .linux-fab-front { font-size: 16px; }
   .linux-fab-side { transform: rotateY(90deg) translateZ(22px); }
-  .linux-fab-label { display: none; }
+  .linux-fab-label {
+    display: block;
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: calc(100% + 4px);
+    transform: translateX(-50%);
+    opacity: 1;
+    font-size: 11px;
+    padding: 3px 7px;
+  }
 }

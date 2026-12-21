@@ -5,16 +5,16 @@
   link.href = "/linux";
   link.target = "_blank";
   link.rel = "noopener";
-  link.title = "网页 Linux";
-  link.setAttribute("aria-label", "打开网页 Linux");
+  link.title = "云电脑";
+  link.setAttribute("aria-label", "打开云电脑");
   link.innerHTML = `
     <span class="linux-fab-shadow" aria-hidden="true"></span>
     <span class="linux-fab-cube" aria-hidden="true">
-      <span class="linux-fab-face linux-fab-front">Lx</span>
+      <span class="linux-fab-face linux-fab-front">云</span>
       <span class="linux-fab-face linux-fab-top"></span>
       <span class="linux-fab-face linux-fab-side"></span>
     </span>
-    <span class="linux-fab-label">网页 Linux</span>
+    <span class="linux-fab-label">云电脑</span>
   `;
   document.body.appendChild(link);
 
