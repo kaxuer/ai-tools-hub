@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   DEBIAN_CHUNK_BYTES,
+  DEBIAN_IMAGE_CACHE_CONTROL,
   ISOLATION_HEADERS,
+  WISP_OFFLINE_PATH,
   chunkIndexForOffset,
   isLinuxPath,
   linuxContentType,
@@ -41,14 +43,30 @@ test("byte ranges cover open, closed, and suffix forms", () => {
   assert.equal(chunkIndexForOffset(DEBIAN_CHUNK_BYTES), 1);
 });
 
-function assetStore(files) {
+function assetStore(files, seen = []) {
   return {
     ASSETS: {
       async fetch(request) {
         const url = new URL(request.url);
         const body = files[url.pathname];
+        seen.push({ path: url.pathname, range: request.headers.get("Range"), method: request.method });
         if (body == null) return new Response("missing", { status: 404 });
         const bytes = typeof body === "string" ? new TextEncoder().encode(body) : body;
+        const range = request.headers.get("Range");
+        const match = range ? /^bytes=(\d+)-(\d+)$/.exec(range) : null;
+        if (match && request.method !== "HEAD") {
+          const start = Number(match[1]);
+          const end = Math.min(Number(match[2]), bytes.byteLength - 1);
+          const slice = bytes.subarray(start, end + 1);
+          return new Response(slice, {
+            status: 206,
+            headers: {
+              "Content-Type": "application/octet-stream",
+              "Content-Length": String(slice.byteLength),
+              "Content-Range": `bytes ${start}-${end}/${bytes.byteLength}`
+            }
+          });
+        }
         return new Response(request.method === "HEAD" ? null : bytes, {
           status: 200,
           headers: { "Content-Type": "application/octet-stream", "Content-Length": String(bytes.byteLength) }
@@ -61,29 +79,54 @@ function assetStore(files) {
 test("debian image is served from chunks with Range and isolation headers", async () => {
   const part0 = new Uint8Array([1, 2, 3, 4]);
   const part1 = new Uint8Array([5, 6, 7]);
+  const seen = [];
   const env = assetStore({
     "/linux/distros/debian.json": JSON.stringify({
       size: 7,
       chunkSize: 4,
+      sha256: "abc123",
       parts: ["debian.erofs.0", "debian.erofs.1"]
     }),
     "/linux/distros/debian.erofs.0": part0,
     "/linux/distros/debian.erofs.1": part1
-  });
+  }, seen);
 
   const full = await serveLinux(new Request("https://toai.work/linux/distros/debian.erofs?kwb=1"), env);
   assert.equal(full.status, 200);
   assert.equal(full.headers.get("Cross-Origin-Opener-Policy"), ISOLATION_HEADERS["Cross-Origin-Opener-Policy"]);
   assert.equal(full.headers.get("Cross-Origin-Embedder-Policy"), "credentialless");
   assert.equal(full.headers.get("Accept-Ranges"), "bytes");
+  assert.equal(full.headers.get("Cache-Control"), DEBIAN_IMAGE_CACHE_CONTROL);
+  assert.equal(full.headers.get("ETag"), '"abc123"');
   assert.deepEqual(new Uint8Array(await full.arrayBuffer()), new Uint8Array([1, 2, 3, 4, 5, 6, 7]));
 
+  seen.length = 0;
   const ranged = await serveLinux(new Request("https://toai.work/linux/distros/debian.erofs", {
     headers: { Range: "bytes=2-5" }
   }), env);
   assert.equal(ranged.status, 206);
   assert.equal(ranged.headers.get("Content-Range"), "bytes 2-5/7");
+  assert.equal(ranged.headers.get("Cache-Control"), DEBIAN_IMAGE_CACHE_CONTROL);
   assert.deepEqual(new Uint8Array(await ranged.arrayBuffer()), new Uint8Array([3, 4, 5, 6]));
+  assert.deepEqual(seen.filter((item) => item.path.endsWith(".0") || item.path.endsWith(".1")), [
+    { path: "/linux/distros/debian.erofs.0", range: "bytes=2-3", method: "GET" },
+    { path: "/linux/distros/debian.erofs.1", range: "bytes=0-1", method: "GET" }
+  ]);
+});
+
+test("debian chunk assets and the offline wisp endpoint stay isolated", async () => {
+  const env = assetStore({
+    "/linux/distros/debian.erofs.0": new Uint8Array([1, 2, 3])
+  });
+  const chunk = await serveLinux(new Request("https://toai.work/linux/distros/debian.erofs.0"), env);
+  assert.equal(chunk.status, 200);
+  assert.equal(chunk.headers.get("Cache-Control"), DEBIAN_IMAGE_CACHE_CONTROL);
+  assert.equal(chunk.headers.get("Cross-Origin-Embedder-Policy"), "credentialless");
+
+  const offline = await serveLinux(new Request(`https://toai.work${WISP_OFFLINE_PATH}`), env);
+  assert.equal(offline.status, 404);
+  assert.equal(await offline.text(), "offline");
+  assert.equal(isLinuxPath(WISP_OFFLINE_PATH), true);
 });
 
 test("the /linux document is isolated and other pages are left to the caller", async () => {

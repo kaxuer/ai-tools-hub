@@ -98,6 +98,9 @@ export function hintForError(raw, stage = "") {
   if (/Worker|worker/i.test(text)) {
     return "独立线程启动失败。页面已尝试回退到主线程模式。";
   }
+  if (/PtyError|kwtty|vsock port 1022|kwbox tty serve/i.test(text)) {
+    return "Debian 终端服务启动超时。首次打开需要按需下载系统镜像，请稍候后重新启动。";
+  }
   if (stage) return `启动在「${stage}」阶段失败。`;
   return "云电脑启动失败。";
 }
@@ -161,12 +164,17 @@ export function kernelAttempts({ isolated = false, opfs = false } = {}) {
   return attempts;
 }
 
-export function buildErrorReport({ stage, hint, raw, diagnosis }) {
-  return [
+export function buildErrorReport({ stage, hint, raw, diagnosis, guestLog }) {
+  const lines = [
     "云电脑启动失败",
     `阶段：${stage || "未知"}`,
     `说明：${hint || ""}`,
     `原始错误：${raw || ""}`,
     `环境：${diagnosis || ""}`
-  ].join("\n");
+  ];
+  if (guestLog) {
+    lines.push("Guest 日志：");
+    lines.push(String(guestLog));
+  }
+  return lines.join("\n");
 }

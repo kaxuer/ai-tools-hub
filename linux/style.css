@@ -78,6 +78,13 @@ button, a { font: inherit; }
   border-radius: 20px; padding: 28px; text-align: center;
 }
 .lx-boot-card.is-fail { text-align: left; width: min(640px, 100%); }
+.lx-boot-log {
+  margin: 12px 0 0; padding: 10px 12px; max-height: 140px; overflow: auto;
+  text-align: left; white-space: pre-wrap; word-break: break-word;
+  background: rgba(0,0,0,.28); border: 1px solid var(--ln); border-radius: 10px;
+  color: #d7f5c4; font: 12px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.lx-boot-log[hidden] { display: none !important; }
 .lx-boot-fail { margin-top: 14px; }
 .lx-boot-fail p { margin: 0 0 8px; color: var(--mu); }
 .lx-boot-fail #lx-boot-hint { color: var(--fg); }
@@ -105,13 +112,61 @@ button, a { font: inherit; }
     radial-gradient(ellipse at 18% 82%, rgba(80,140,110,.22), transparent 40%),
     linear-gradient(160deg, #132018, #0d1410 55%, #18241c);
 }
-.lx-wayland { position: absolute; inset: 18px 18px 86px; }
+.lx-menubar {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 6;
+  display: flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 10px;
+  background: rgba(16, 22, 18, .88); border-bottom: 1px solid var(--ln);
+}
+.lx-menu-btn, .lx-menubar-title, .lx-clock { color: var(--fg); font-size: 12px; }
+.lx-menu-btn {
+  border: 0; background: transparent; cursor: pointer; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+}
+.lx-menu-btn:hover { background: rgba(185,242,120,.12); }
+.lx-menubar-title { margin-left: 8px; color: var(--mu); }
+.lx-clock { margin-left: auto; color: var(--mu); }
+.lx-wayland { position: absolute; inset: 36px 0 78px; z-index: 4; pointer-events: none; }
+.lx-wayland .wland-window, .lx-wayland canvas { pointer-events: auto; }
+.lx-wayland .wland-window { box-shadow: 0 16px 36px rgba(0,0,0,.4); }
+.lx-launcher {
+  position: absolute; inset: 48px 24px 92px; z-index: 7;
+  display: grid; grid-template-columns: 200px 1fr; gap: 0;
+  background: rgba(16, 22, 18, .94); border: 1px solid var(--ln); border-radius: 18px;
+  overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.4);
+}
+.lx-launcher[hidden] { display: none !important; }
+.lx-launcher-side { padding: 12px; overflow: auto; border-right: 1px solid var(--ln); }
+.lx-launcher-side button {
+  display: block; width: 100%; text-align: left; margin: 0 0 4px;
+  border: 0; background: transparent; color: var(--fg); padding: 8px 10px; border-radius: 10px; cursor: pointer;
+}
+.lx-launcher-side button.is-active, .lx-launcher-side button:hover { background: rgba(185,242,120,.14); }
+.lx-launcher-main { display: flex; flex-direction: column; min-width: 0; padding: 12px; }
+.lx-launcher-search {
+  width: 100%; margin-bottom: 12px; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--ln); background: rgba(0,0,0,.25); color: var(--fg);
+}
+.lx-launcher-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; overflow: auto;
+}
+.lx-launcher-grid button {
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
+  min-height: 84px; padding: 10px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--ln); background: rgba(185,242,120,.08); color: var(--fg); text-align: left;
+}
+.lx-launcher-grid small { color: var(--mu); font-size: 11px; }
+.lx-page-win { z-index: 4; }
+.lx-page-body { flex: 1; margin: 0; padding: 14px; overflow: auto; color: var(--fg); }
+.lx-toast {
+  position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 8;
+  padding: 8px 12px; border-radius: 10px; background: rgba(16,22,18,.94); border: 1px solid var(--ln);
+}
 .lx-window {
-  position: absolute; left: 50%; top: 22px; transform: translateX(-50%);
+  position: absolute; left: 50%; top: 52px; transform: translateX(-50%);
   width: min(980px, calc(100% - 48px));
-  height: min(560px, calc(100% - 118px)); display: flex; flex-direction: column;
+  height: min(560px, calc(100% - 148px)); display: flex; flex-direction: column;
   background: rgba(10, 16, 13, .92); border: 1px solid var(--ln); border-radius: 14px;
-  box-shadow: 0 18px 40px rgba(0,0,0,.35); overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0,0,0,.35); overflow: hidden; z-index: 3;
 }
 .lx-window.is-max {
   left: 12px; top: 12px; right: 12px; bottom: 78px;
@@ -139,9 +194,12 @@ body.lx-keys-visible .lx-window.is-max { bottom: 126px; }
   color: var(--accent) !important; font-size: 12px; font-weight: 700;
 }
 .lx-term {
-  flex: 1; margin: 0; padding: 12px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+  flex: 1; margin: 0; padding: 12px; overflow: auto; white-space: pre; word-break: normal;
   font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #d7f5c4; outline: none;
 }
+.lx-term-cursor { background: #d7f5c4; color: #101612; }
+.lx-task-windows { display: flex; gap: 6px; align-items: center; }
+.lx-task-windows button { padding: 6px 8px; font-size: 12px; }
 .lx-ime {
   position: absolute; left: 12px; right: 12px; bottom: 8px;
   width: auto; height: 24px; margin: 0; padding: 0; border: 0; resize: none;
@@ -199,8 +257,11 @@ body.lx-keys-visible .lx-window.is-max { bottom: 126px; }
   .lx-title span { display: none; }
   .lx-stage, body.lx-note-closed .lx-stage { min-height: 0; }
   .lx-window, .lx-window.is-max {
-    left: 10px; top: 10px; right: 10px; width: auto; height: calc(100% - 72px); transform: none;
+    left: 10px; top: 46px; right: 10px; width: auto; height: calc(100% - 118px); transform: none;
   }
+  .lx-launcher { inset: 44px 8px 86px; grid-template-columns: 1fr; }
+  .lx-launcher-side { display: flex; gap: 6px; overflow: auto; border-right: 0; border-bottom: 1px solid var(--ln); }
+  .lx-launcher-side button { width: auto; white-space: nowrap; }
   .lx-actions { width: 100%; }
   .lx-status { margin-left: 0; }
   .lx-dock {
