@@ -51,7 +51,34 @@ async function route(request, env) {
     return Response.json({ error: "Not found" }, { status: 404 });
   }
 
+  // Desktop Chrome 要用绝对地址的 related_applications.id 才能查出本站是否已安装。
+  if (pathname === "/manifest.json") {
+    return serveManifest(request, env);
+  }
+
   return env.ASSETS.fetch(request);
+}
+
+async function serveManifest(request, env) {
+  const asset = await env.ASSETS.fetch(request);
+  if (!asset.ok) return asset;
+  const manifest = await asset.json();
+  const origin = new URL(request.url).origin;
+  const related = Array.isArray(manifest.related_applications) ? manifest.related_applications : [];
+  manifest.related_applications = related.map((app) => {
+    if (!app || app.platform !== "webapp") return app;
+    return {
+      ...app,
+      url: new URL(app.url || "/manifest.json", origin + "/").href,
+      id: new URL(app.id || manifest.id || "/", origin + "/").href
+    };
+  });
+  return Response.json(manifest, {
+    headers: {
+      "Content-Type": "application/manifest+json; charset=utf-8",
+      "Cache-Control": "no-cache"
+    }
+  });
 }
 
 export default {

@@ -1,6 +1,6 @@
 // AI/HUB service worker — network-first for chat assets.
 // 导航请求如果被 Worker 跳转，要把跳转交回浏览器。fetch() 默认会跟着走完，地址栏就会留在旧主机上。
-const CACHE = 'aihub-v3';
+const CACHE = 'aihub-v4';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
