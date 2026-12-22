@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFile } from "node:fs/promises";
-import { fetchSignedIn } from "../linux/gate.js";
+import { fetchAccountUser, fetchSignedIn, isMacosTestAccount } from "../linux/gate.js";
 
 test("linux page asks for a VDI choice and login before booting Debian", async () => {
   const html = await readFile(new URL("../linux/index.html", import.meta.url), "utf8");
@@ -9,6 +9,13 @@ test("linux page asks for a VDI choice and login before booting Debian", async (
   const css = await readFile(new URL("../linux/style.css", import.meta.url), "utf8");
   assert.match(html, /LINUX 云电脑/);
   assert.match(html, /WIN系统 云电脑/);
+  assert.match(html, /macOS 云电脑/);
+  assert.match(html, /云端 macOS 测试桌面/);
+  assert.match(html, /仅限指定测试账号/);
+  assert.match(html, /当前仅限指定测试账号使用/);
+  assert.match(app, /\/linux\/macos/);
+  assert.doesNotMatch(html, /cursor\.com\/agents/);
+  assert.doesNotMatch(app, /cursor\.com\/agents/);
   assert.doesNotMatch(html, /WINDOWS 11/);
   assert.match(html, /id="lx-chooser"/);
   assert.match(html, /id="lx-auth"/);
@@ -44,4 +51,15 @@ test("account probe treats only an OK session as signed in", async () => {
   assert.equal(await fetchSignedIn(async () => ({ ok: true })), true);
   assert.equal(await fetchSignedIn(async () => ({ ok: false })), false);
   assert.equal(await fetchSignedIn(async () => { throw new Error("offline"); }), false);
+});
+
+test("macos chooser uses the signed-in account email and ignores case", async () => {
+  assert.equal(isMacosTestAccount("xukai_998@163.com"), true);
+  assert.equal(isMacosTestAccount("  XUKAI_998@163.COM "), true);
+  assert.equal(isMacosTestAccount("other@example.com"), false);
+  assert.equal(await fetchAccountUser(async () => ({
+    ok: true,
+    json: async () => ({ user: { email: "xukai_998@163.com" } })
+  })).then((user) => user.email), "xukai_998@163.com");
+  assert.equal(await fetchAccountUser(async () => ({ ok: false })), null);
 });

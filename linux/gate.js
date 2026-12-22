@@ -45,6 +45,21 @@ export async function fetchSignedIn(fetchImpl = fetch) {
   }
 }
 
+export async function fetchAccountUser(fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl("/api/account", { credentials: "same-origin" });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data?.user || null;
+  } catch {
+    return null;
+  }
+}
+
+export function isMacosTestAccount(email) {
+  return String(email || "").trim().toLowerCase() === "xukai_998@163.com";
+}
+
 export function isPhoneLayout() {
   return window.matchMedia("(max-width: 720px)").matches || window.matchMedia("(pointer: coarse)").matches;
 }
