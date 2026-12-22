@@ -32,6 +32,7 @@ import {
   diskLogLooksEphemeral,
   resolveDiskBackend
 } from "./persist.js";
+import { startReactos, stopReactos } from "./reactos.js";
 
 const statusEl = document.getElementById("lx-status");
 const bootEl = document.getElementById("lx-boot");
@@ -83,6 +84,8 @@ const chooserEl = document.getElementById("lx-chooser");
 const authEl = document.getElementById("lx-auth");
 const windowsEl = document.getElementById("lx-windows");
 const authCopyEl = document.getElementById("lx-auth-copy");
+const reactosScreen = document.getElementById("lx-reactos-screen");
+const reactosStatus = document.getElementById("lx-reactos-status");
 
 const DISTRO_URL = "/linux/distros/debian.erofs";
 const encoder = new TextEncoder();
@@ -898,8 +901,12 @@ function bindGate() {
     });
   });
   document.getElementById("lx-auth-back")?.addEventListener("click", () => showGate("chooser"));
-  document.getElementById("lx-windows-back")?.addEventListener("click", () => showGate("chooser"));
+  document.getElementById("lx-windows-back")?.addEventListener("click", () => {
+    void stopReactos();
+    showGate("chooser");
+  });
   document.getElementById("lx-windows-linux")?.addEventListener("click", () => {
+    void stopReactos();
     void chooseVdi("linux");
   });
   for (const id of ["lx-auth-login", "lx-auth-register"]) {
@@ -914,7 +921,7 @@ async function chooseVdi(choice) {
   if (!signedIn) {
     if (authCopyEl) {
       authCopyEl.textContent = choice === "windows"
-        ? "选择 WINDOWS 11 云电脑后，需要先登录或注册。登录后会进入 ReactOS 占位页。"
+        ? "选择 WINDOWS 11 云电脑后，需要先登录或注册。登录后会进入 ReactOS 云电脑。"
         : "选择 LINUX 云电脑后，需要先登录或注册。登录后会进入 Debian 云电脑。";
     }
     showGate("auth");
@@ -923,7 +930,20 @@ async function chooseVdi(choice) {
   }
   if (choice === "windows") {
     showGate("windows");
-    setStatus("ReactOS 云电脑准备中", "boot");
+    setStatus("正在启动 ReactOS", "boot");
+    try {
+      await startReactos({
+        screen: reactosScreen,
+        onStatus(text) {
+          if (reactosStatus) reactosStatus.textContent = text;
+        }
+      });
+      if (reactosStatus) reactosStatus.textContent = "ReactOS 已启动";
+      setStatus("ReactOS 已就绪", "ready");
+    } catch (error) {
+      if (reactosStatus) reactosStatus.textContent = String(error?.message || error);
+      setStatus("ReactOS 启动失败", "error");
+    }
     return;
   }
   showGate("linux");

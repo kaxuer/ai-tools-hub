@@ -12,7 +12,10 @@ test("linux page asks for a VDI choice and login before booting Debian", async (
   assert.match(html, /id="lx-chooser"/);
   assert.match(html, /id="lx-auth"/);
   assert.match(html, /id="lx-windows"/);
-  assert.match(html, /这里将提供 ReactOS 云电脑/);
+  assert.match(html, /ReactOS 云电脑/);
+  assert.match(html, /id="lx-reactos-screen"/);
+  assert.match(html, /\/linux\/reactos\.js/);
+  assert.match(app, /startReactos/);
   assert.doesNotMatch(html, /Windows 11 云电脑还没有开放/);
   assert.doesNotMatch(html, /Windows 11 系统/);
   assert.match(css, /wallpaper\.jpg/);

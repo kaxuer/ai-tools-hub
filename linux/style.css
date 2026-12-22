@@ -72,7 +72,20 @@ button, a { font: inherit; }
 .lx-boot, .lx-fallback {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
 }
-.lx-boot[hidden], .lx-fallback[hidden], .lx-desktop[hidden], .lx-window[hidden], .lx-keys[hidden], .lx-boot-fail[hidden], .lx-chooser[hidden] { display: none !important; }
+.lx-boot[hidden], .lx-fallback[hidden], .lx-desktop[hidden], .lx-window[hidden], .lx-keys[hidden], .lx-boot-fail[hidden], .lx-chooser[hidden], .lx-reactos[hidden] { display: none !important; }
+.lx-reactos {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  background: #111;
+}
+.lx-reactos-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 12px; background: rgba(16, 22, 18, .94); border-bottom: 1px solid var(--ln);
+}
+.lx-reactos-bar span { color: var(--mu); font-size: 12px; margin-right: auto; }
+.lx-reactos-screen {
+  flex: 1; min-height: 0; display: grid; place-items: center; overflow: auto; background: #000;
+}
+.lx-reactos-screen canvas { max-width: 100%; max-height: 100%; }
 .lx-chooser {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
   background:

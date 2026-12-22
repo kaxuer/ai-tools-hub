@@ -69,6 +69,113 @@ async function splitDebian(cacheFile, outDir) {
   }, null, 2) + "\n");
 }
 
+const REACTOS = {
+  size: 734003200,
+  partBytes: 1024 * 1024,
+  partBase: "https://c.copy.sh/reactos-v3",
+  stateUrl: "https://i.copy.sh/reactos_state-v3.bin.zst",
+  stateSize: 18317954,
+  bios: {
+    seabios: "https://raw.githubusercontent.com/copy/v86/master/bios/seabios.bin",
+    vgabios: "https://raw.githubusercontent.com/copy/v86/master/bios/vgabios.bin"
+  }
+};
+
+async function downloadFile(url, dest) {
+  const response = await fetch(url, { redirect: "follow" });
+  if (!response.ok) throw new Error(`下载失败 ${url}：HTTP ${response.status}`);
+  await mkdir(dirname(dest), { recursive: true });
+  await pipeline(Readable.fromWeb(response.body), createWriteStream(dest));
+}
+
+async function ensureReactosDisk(cacheFile) {
+  try {
+    const info = await stat(cacheFile);
+    if (info.size === REACTOS.size) return;
+  } catch {}
+  await mkdir(dirname(cacheFile), { recursive: true });
+  const { open } = await import("node:fs/promises");
+  const handle = await open(cacheFile, "w");
+  const total = REACTOS.size / REACTOS.partBytes;
+  try {
+    const concurrency = 8;
+    for (let index = 0; index < total; index += concurrency) {
+      const batch = [];
+      for (let offset = 0; offset < concurrency && index + offset < total; offset++) {
+        const part = index + offset;
+        const start = part * REACTOS.partBytes;
+        const end = start + REACTOS.partBytes;
+        batch.push((async () => {
+          const url = `${REACTOS.partBase}/${start}-${end}.img`;
+          const response = await fetch(url, { redirect: "follow" });
+          if (!response.ok) throw new Error(`下载 ReactOS 分块失败 ${url}：HTTP ${response.status}`);
+          const bytes = Buffer.from(await response.arrayBuffer());
+          if (bytes.length !== REACTOS.partBytes) throw new Error(`ReactOS 分块大小不对：${url} ${bytes.length}`);
+          return { start, bytes };
+        })());
+      }
+      const parts = await Promise.all(batch);
+      for (const part of parts) await handle.write(part.bytes, 0, part.bytes.length, part.start);
+    }
+  } finally {
+    await handle.close();
+  }
+  const info = await stat(cacheFile);
+  if (info.size !== REACTOS.size) {
+    await rm(cacheFile, { force: true });
+    throw new Error(`ReactOS 镜像大小不对：${info.size}`);
+  }
+}
+
+async function splitReactos(cacheFile, outDir) {
+  const bytes = await readFile(cacheFile);
+  const parts = [];
+  for (let offset = 0, index = 0; offset < bytes.length; offset += DEBIAN_CHUNK_BYTES, index++) {
+    const name = `hda.img.${index}`;
+    const slice = bytes.subarray(offset, Math.min(bytes.length, offset + DEBIAN_CHUNK_BYTES));
+    if (slice.length > MAX_STATIC_ASSET_BYTES) throw new Error(`${name} 超过 Cloudflare 单文件 25 MiB 上限`);
+    await writeFile(join(outDir, name), slice);
+    parts.push(name);
+  }
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  await writeFile(join(outDir, "hda.json"), JSON.stringify({
+    size: bytes.length,
+    sha256,
+    image: "reactos-v3",
+    chunkSize: DEBIAN_CHUNK_BYTES,
+    parts
+  }, null, 2) + "\n");
+}
+
+async function emitReactosAssets() {
+  const v86Dist = "node_modules/v86/build";
+  try {
+    await stat(join(v86Dist, "libv86.js"));
+    await stat(join(v86Dist, "v86.wasm"));
+  } catch {
+    throw new Error("缺少 v86，请先运行 npm ci");
+  }
+  await mkdir("dist/linux/vendor/v86", { recursive: true });
+  await mkdir("dist/linux/reactos", { recursive: true });
+  await cp(join(v86Dist, "libv86.js"), "dist/linux/vendor/v86/libv86.js");
+  await cp(join(v86Dist, "v86.wasm"), "dist/linux/vendor/v86/v86.wasm");
+  await downloadFile(REACTOS.bios.seabios, "dist/linux/vendor/v86/seabios.bin");
+  await downloadFile(REACTOS.bios.vgabios, "dist/linux/vendor/v86/vgabios.bin");
+  const stateFile = ".cache/linux/reactos_state-v3.bin.zst";
+  try {
+    const info = await stat(stateFile);
+    if (info.size !== REACTOS.stateSize) throw new Error("state size");
+  } catch {
+    await downloadFile(REACTOS.stateUrl, stateFile);
+  }
+  const stateInfo = await stat(stateFile);
+  if (stateInfo.size !== REACTOS.stateSize) throw new Error(`ReactOS 启动状态大小不对：${stateInfo.size}`);
+  await cp(stateFile, "dist/linux/reactos/reactos_state-v3.bin.zst");
+  const cacheFile = ".cache/linux/reactos-v3.img";
+  await ensureReactosDisk(cacheFile);
+  await splitReactos(cacheFile, "dist/linux/reactos");
+}
+
 async function assertAssetLimits(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
@@ -101,6 +208,7 @@ export async function emitLinuxAssets() {
   const cacheFile = ".cache/linux/debian.erofs";
   await ensureDebianImage(cacheFile);
   await splitDebian(cacheFile, "dist/linux/distros");
+  await emitReactosAssets();
   const hashOf = async (file) => createHash("sha1").update(await readFile(file)).digest("hex").slice(0, 8);
   let html = await readFile("linux/index.html", "utf8");
   html = html.replace(/\/linux\/style\.css(?:\?v=[^"]*)?/, `/linux/style.css?v=${await hashOf("linux/style.css")}`);
@@ -112,6 +220,7 @@ export async function emitLinuxAssets() {
   html = html.replace(/\/linux\/gate\.js(?:\?v=[^"]*)?/, `/linux/gate.js?v=${await hashOf("linux/gate.js")}`);
   html = html.replace(/\/linux\/persist\.js(?:\?v=[^"]*)?/, `/linux/persist.js?v=${await hashOf("linux/persist.js")}`);
   html = html.replace(/\/linux\/app\.js(?:\?v=[^"]*)?/, `/linux/app.js?v=${await hashOf("linux/app.js")}`);
+  html = html.replace(/\/linux\/reactos\.js(?:\?v=[^"]*)?/, `/linux/reactos.js?v=${await hashOf("linux/reactos.js")}`);
   await writeFile("dist/linux.html", html);
   await cp("linux/app.js", "dist/linux/app.js");
   await cp("linux/ime.js", "dist/linux/ime.js");
@@ -121,6 +230,7 @@ export async function emitLinuxAssets() {
   await cp("linux/desktop.js", "dist/linux/desktop.js");
   await cp("linux/gate.js", "dist/linux/gate.js");
   await cp("linux/persist.js", "dist/linux/persist.js");
+  await cp("linux/reactos.js", "dist/linux/reactos.js");
   await cp("linux/style.css", "dist/linux/style.css");
   await mkdir("dist/linux/assets", { recursive: true });
   await cp("linux/assets/wallpaper.jpg", "dist/linux/assets/wallpaper.jpg");
