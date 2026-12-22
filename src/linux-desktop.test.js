@@ -55,8 +55,12 @@ test("linux page exposes the desktop shell, launcher and keyboard controls", asy
   const html = await readFile(new URL("../linux/index.html", import.meta.url), "utf8");
   assert.match(html, /id="lx-launcher"/);
   assert.match(html, /id="lx-apps-btn"/);
+  assert.match(html, /unkernel/);
   assert.match(html, /Applications/);
   assert.match(html, /Places/);
+  assert.match(html, /Sleep/);
+  assert.match(html, /Restart/);
+  assert.match(html, /Search\.\.\./);
   assert.match(html, /id="lx-keyboard"/);
   assert.match(html, /id="lx-wayland"/);
   assert.match(html, /\/linux\/term-screen\.js/);

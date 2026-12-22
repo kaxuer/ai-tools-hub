@@ -14,6 +14,7 @@ import {
 } from "./terminal-boot.js";
 import { createTermScreen } from "./term-screen.js";
 import {
+  APP_ICONS,
   DESKTOP_CATEGORIES,
   appsForCategory,
   findApp,
@@ -69,6 +70,8 @@ const launcherSearch = document.getElementById("lx-launcher-search");
 const appsBtn = document.getElementById("lx-apps-btn");
 const placesBtn = document.getElementById("lx-places-btn");
 const clockEl = document.getElementById("lx-clock");
+const sleepEl = document.getElementById("lx-sleep");
+const menubarAppEl = document.getElementById("lx-menubar-app");
 const toastEl = document.getElementById("lx-toast");
 const taskWindowsEl = document.getElementById("lx-task-windows");
 const settingsWin = document.getElementById("lx-settings-win");
@@ -227,7 +230,10 @@ function showToast(text) {
 
 function tickClock() {
   if (!clockEl) return;
-  clockEl.textContent = new Date().toLocaleString("zh-CN", { hour12: false });
+  const now = new Date();
+  const time = now.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const date = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+  clockEl.innerHTML = `<span>${time}</span><span>${date}</span>`;
 }
 
 function jspiPresent() {
@@ -680,7 +686,9 @@ function renderLauncher() {
   launcherSide.replaceChildren(...DESKTOP_CATEGORIES.map((category) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = category.title;
+    button.innerHTML = `<span class="lx-cat-icon" aria-hidden="true"></span><span></span>`;
+    button.querySelector(".lx-cat-icon").textContent = category.icon || "•";
+    button.querySelector("span:last-child").textContent = category.title;
     button.classList.toggle("is-active", category.id === launcherCategory);
     button.addEventListener("click", () => {
       launcherCategory = category.id;
@@ -696,9 +704,10 @@ function renderLauncher() {
   launcherGrid.replaceChildren(...apps.map((app) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.innerHTML = `<strong></strong><small></small>`;
+    button.innerHTML = `<span class="lx-app-icon" aria-hidden="true"></span><strong></strong>`;
+    button.querySelector(".lx-app-icon").textContent = APP_ICONS[app.id] || app.title.slice(0, 1);
     button.querySelector("strong").textContent = app.title;
-    button.querySelector("small").textContent = app.desc;
+    button.title = app.desc;
     button.addEventListener("click", () => launchApp(app.id));
     return button;
   }));
@@ -767,6 +776,13 @@ function bindDesktop() {
   setInterval(tickClock, 30000);
   appsBtn?.addEventListener("click", () => setLauncherOpen(launcherEl.hidden));
   placesBtn?.addEventListener("click", () => launchApp("files"));
+  document.getElementById("lx-launcher-apps")?.addEventListener("click", () => {
+    launcherCategory = "all";
+    renderLauncher();
+  });
+  document.getElementById("lx-sleep-btn")?.addEventListener("click", () => { void sleepDesktop(); });
+  document.getElementById("lx-restart-btn")?.addEventListener("click", () => { void restartDesktop(); });
+  document.getElementById("lx-wake-btn")?.addEventListener("click", () => location.reload());
   document.getElementById("lx-dock-apps")?.addEventListener("click", () => setLauncherOpen(launcherEl.hidden));
   launcherSearch?.addEventListener("input", renderLauncher);
   launcherEl?.addEventListener("click", (event) => {
@@ -782,13 +798,32 @@ async function runDock(action) {
     setLauncherOpen(launcherEl.hidden);
     return;
   }
-  if (action === "sys") {
-    await launchApp("system");
+  if (action === "sys" || action === "settings") {
+    await launchApp(action === "settings" ? "settings" : "system");
+    return;
+  }
+  if (action === "term") {
+    setTermVisible(true);
+    if (menubarAppEl) menubarAppEl.textContent = "Terminal";
     return;
   }
   if (!pty) return;
   setTermVisible(true);
   if (action === "files") await pty.write("ls -la ~\r");
+}
+
+async function sleepDesktop() {
+  setLauncherOpen(false);
+  await stopVm();
+  desktopEl.hidden = true;
+  if (sleepEl) sleepEl.hidden = false;
+  setStatus("已休眠", "boot");
+}
+
+async function restartDesktop() {
+  if (!confirm("Restart 会重新启动 Debian 桌面。本机保存的文件会保留。确定继续？")) return;
+  await stopVm();
+  location.reload();
 }
 
 async function resetSystem() {
@@ -852,6 +887,7 @@ function showGate(name) {
     bootEl.hidden = true;
     desktopEl.hidden = true;
     fallbackEl.hidden = true;
+    if (sleepEl) sleepEl.hidden = true;
   }
 }
 

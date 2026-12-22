@@ -132,52 +132,91 @@ button, a { font: inherit; }
   background: #1a241c url("/linux/assets/wallpaper.jpg") center / cover no-repeat;
 }
 .lx-wallpaper-credit {
-  position: absolute; right: 10px; bottom: 78px; z-index: 2; margin: 0;
+  position: absolute; right: 10px; bottom: 56px; z-index: 2; margin: 0;
   color: rgba(255,255,255,.72); font-size: 11px; text-shadow: 0 1px 2px rgba(0,0,0,.6);
 }
 .lx-menubar {
   position: absolute; left: 0; right: 0; top: 0; z-index: 6;
-  display: flex; align-items: center; gap: 8px;
-  height: 36px; padding: 0 10px;
-  background: rgba(16, 22, 18, .88); border-bottom: 1px solid var(--ln);
+  display: flex; align-items: center; gap: 10px;
+  height: 32px; padding: 0 10px;
+  background: rgba(236, 236, 236, .78); border-bottom: 1px solid rgba(0,0,0,.08);
+  color: #222; backdrop-filter: blur(16px);
 }
-.lx-menu-btn, .lx-menubar-title, .lx-clock { color: var(--fg); font-size: 12px; }
-.lx-menu-btn {
-  border: 0; background: transparent; cursor: pointer; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+.lx-brand-desk {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 0; background: transparent; color: #222; cursor: pointer;
+  font-weight: 700; font-size: 13px; padding: 2px 4px; border-radius: 6px;
 }
-.lx-menu-btn:hover { background: rgba(185,242,120,.12); }
-.lx-menubar-title { margin-left: 8px; color: var(--mu); }
-.lx-clock { margin-left: auto; color: var(--mu); }
-.lx-wayland { position: absolute; inset: 36px 0 78px; z-index: 4; pointer-events: none; }
+.lx-brand-mark {
+  display: inline-grid; place-items: center;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #3b82f6; color: #fff; font-size: 9px;
+}
+.lx-menubar-title { color: #444; font-size: 13px; font-weight: 650; }
+.lx-wayland { position: absolute; inset: 32px 0 52px; z-index: 4; pointer-events: none; }
 .lx-wayland .wland-window, .lx-wayland canvas { pointer-events: auto; }
 .lx-wayland .wland-window { box-shadow: 0 16px 36px rgba(0,0,0,.4); }
 .lx-launcher {
-  position: absolute; inset: 48px 24px 92px; z-index: 7;
-  display: grid; grid-template-columns: 200px 1fr; gap: 0;
-  background: rgba(16, 22, 18, .94); border: 1px solid var(--ln); border-radius: 18px;
-  overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.4);
+  position: absolute; inset: 40px 18px 64px; z-index: 7;
+  display: flex; align-items: stretch; justify-content: flex-start;
+  background: transparent;
 }
 .lx-launcher[hidden] { display: none !important; }
-.lx-launcher-side { padding: 12px; overflow: auto; border-right: 1px solid var(--ln); }
-.lx-launcher-side button {
-  display: block; width: 100%; text-align: left; margin: 0 0 4px;
-  border: 0; background: transparent; color: var(--fg); padding: 8px 10px; border-radius: 10px; cursor: pointer;
+.lx-launcher-panel {
+  width: min(760px, 100%); height: 100%;
+  display: flex; flex-direction: column;
+  background: rgba(246, 246, 246, .96); color: #222;
+  border: 1px solid rgba(0,0,0,.08); border-radius: 12px;
+  overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.28);
 }
-.lx-launcher-side button.is-active, .lx-launcher-side button:hover { background: rgba(185,242,120,.14); }
-.lx-launcher-main { display: flex; flex-direction: column; min-width: 0; padding: 12px; }
+.lx-launcher-body { display: grid; grid-template-columns: 210px 1fr; min-height: 0; flex: 1; }
+.lx-launcher-side { padding: 8px; overflow: auto; border-right: 1px solid rgba(0,0,0,.08); background: rgba(255,255,255,.55); }
+.lx-launcher-side button {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; margin: 0 0 2px;
+  border: 0; background: transparent; color: #222; padding: 7px 10px; border-radius: 8px; cursor: pointer;
+}
+.lx-launcher-side button.is-active, .lx-launcher-side button:hover { background: #d7e8fb; }
+.lx-cat-icon { width: 18px; text-align: center; }
+.lx-launcher-main { display: flex; flex-direction: column; min-width: 0; padding: 10px 12px; }
+.lx-launcher-toolbar { margin-bottom: 12px; }
 .lx-launcher-search {
-  width: 100%; margin-bottom: 12px; padding: 8px 10px; border-radius: 10px;
-  border: 1px solid var(--ln); background: rgba(0,0,0,.25); color: var(--fg);
+  width: 100%; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid rgba(0,0,0,.12); background: #fff; color: #222;
 }
 .lx-launcher-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; overflow: auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px; overflow: auto;
 }
 .lx-launcher-grid button {
-  display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
-  min-height: 84px; padding: 10px; border-radius: 12px; cursor: pointer;
-  border: 1px solid var(--ln); background: rgba(185,242,120,.08); color: var(--fg); text-align: left;
+  display: flex; flex-direction: column; gap: 6px; align-items: center;
+  min-height: 84px; padding: 8px 4px; border-radius: 12px; cursor: pointer;
+  border: 0; background: transparent; color: #222; text-align: center;
 }
-.lx-launcher-grid small { color: var(--mu); font-size: 11px; }
+.lx-launcher-grid button:hover { background: rgba(0,0,0,.05); }
+.lx-app-icon {
+  display: grid; place-items: center;
+  width: 48px; height: 48px; border-radius: 12px;
+  background: #2b2b2b; color: #fff; font-size: 18px; font-weight: 700;
+}
+.lx-launcher-grid strong { font-size: 12px; font-weight: 600; }
+.lx-launcher-foot {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-top: 1px solid rgba(0,0,0,.08); background: rgba(255,255,255,.7);
+}
+.lx-launcher-foot button {
+  border: 0; background: transparent; color: #333; cursor: pointer; padding: 4px 8px; border-radius: 6px;
+}
+.lx-launcher-foot button:hover { background: rgba(0,0,0,.06); }
+.lx-launcher-foot-spacer { flex: 1; }
+.lx-sleep {
+  position: absolute; inset: 0; z-index: 9; display: grid; place-items: center;
+  background: rgba(8,12,10,.45);
+}
+.lx-sleep[hidden] { display: none !important; }
+.lx-sleep-card {
+  width: min(420px, calc(100% - 32px)); padding: 24px; border-radius: 16px;
+  background: rgba(246,246,246,.96); color: #222; text-align: center;
+}
+.lx-sleep-card p { color: #555; }
 .lx-page-win { z-index: 4; }
 .lx-page-body { flex: 1; margin: 0; padding: 14px; overflow: auto; color: var(--fg); }
 .lx-toast {
@@ -257,29 +296,33 @@ body.lx-coarse .lx-ime {
   color: var(--mu) !important;
 }
 .lx-dock {
-  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
-  display: flex; gap: 8px; padding: 8px; border-radius: 16px;
-  background: rgba(16, 22, 18, .82); border: 1px solid var(--ln); backdrop-filter: blur(12px);
-  max-width: calc(100% - 16px);
+  position: absolute; left: 0; right: 0; bottom: 0; transform: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  height: 48px; padding: 0 10px;
+  background: rgba(236, 236, 236, .88); border-top: 1px solid rgba(0,0,0,.08);
+  color: #222; backdrop-filter: blur(16px);
 }
-.lx-dock button {
-  position: relative; border: 1px solid transparent; border-radius: 12px; padding: 8px 12px 10px;
-  background: rgba(185,242,120,.08); color: var(--fg); cursor: pointer; white-space: nowrap;
+.lx-dock-left, .lx-dock-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.lx-dock-icon, .lx-dock button {
+  position: relative; border: 0; border-radius: 8px; padding: 0;
+  width: 34px; height: 34px; display: inline-grid; place-items: center;
+  background: transparent; color: #222; cursor: pointer; font-size: 16px;
 }
-.lx-dock button.is-active {
-  border-color: rgba(185, 242, 120, .55);
-  background: rgba(185, 242, 120, .16);
-}
-.lx-dock button.is-active::after {
-  content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px;
-  border-radius: 50%; background: var(--accent); transform: translateX(-50%);
+.lx-dock-icon:hover, .lx-dock button:hover { background: rgba(0,0,0,.06); }
+.lx-dock-icon.is-active, .lx-dock button.is-active { background: rgba(0,0,0,.1); }
+.lx-dock-status { width: 22px; text-align: center; color: #333; font-size: 14px; }
+.lx-clock {
+  display: flex; flex-direction: column; align-items: flex-end;
+  min-width: 72px; color: #222; font-size: 11px; line-height: 1.2;
 }
 .lx-dock-keyboard {
-  border-color: rgba(185, 242, 120, .5) !important;
-  background: rgba(185, 242, 120, .22) !important;
-  color: var(--accent) !important;
+  background: rgba(0,0,0,.06) !important;
+  color: #222 !important;
   font-weight: 800;
-  min-width: 64px;
+  min-width: 34px;
+}
+.lx-task-windows button {
+  width: auto; min-width: 34px; padding: 0 8px; font-size: 12px;
 }
 @media (max-width: 720px) {
   .lx-title span { display: none; }
@@ -289,17 +332,17 @@ body.lx-coarse .lx-ime {
   .lx-window, .lx-window.is-max {
     left: 10px; top: 46px; right: 10px; width: auto; height: calc(100% - 118px); transform: none;
   }
-  .lx-launcher { inset: 44px 8px 86px; grid-template-columns: 1fr; }
-  .lx-launcher-side { display: flex; gap: 6px; overflow: auto; border-right: 0; border-bottom: 1px solid var(--ln); }
+  .lx-launcher { inset: 40px 8px 60px; }
+  .lx-launcher-body { grid-template-columns: 1fr; }
+  .lx-launcher-side { display: flex; gap: 6px; overflow: auto; border-right: 0; border-bottom: 1px solid rgba(0,0,0,.08); }
   .lx-launcher-side button { width: auto; white-space: nowrap; }
   .lx-actions { width: 100%; }
   .lx-status { margin-left: 0; }
   .lx-dock {
-    left: 8px; right: 8px; bottom: 8px; transform: none; width: auto;
-    justify-content: stretch; gap: 6px; padding: 6px;
+    left: 0; right: 0; bottom: 0; height: 52px; padding: 0 6px;
   }
-  .lx-dock button { flex: 1; padding: 8px 4px 10px; font-size: 12px; }
-  .lx-dock-keyboard { min-width: 0; }
+  .lx-dock-status { display: none; }
+  .lx-dock-keyboard { min-width: 34px; }
   .lx-keys { left: 8px; right: 8px; bottom: 62px; align-items: flex-start; }
   .lx-keys-scroll { flex-wrap: wrap; overflow: visible; }
   .lx-keys button { padding: 6px 7px; font-size: 11px; }

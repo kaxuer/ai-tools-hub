@@ -112,17 +112,38 @@
     <div class="lx-wallpaper" aria-hidden="true"></div>
     <p class="lx-wallpaper-credit">Photo by Andrew Ridley on Unsplash</p>
     <header class="lx-menubar">
-      <button type="button" class="lx-menu-btn" id="lx-apps-btn">Applications</button>
-      <button type="button" class="lx-menu-btn" id="lx-places-btn">Places</button>
-      <span class="lx-menubar-title">Debian 桌面</span>
-      <time class="lx-clock" id="lx-clock"></time>
+      <button type="button" class="lx-brand-desk" id="lx-apps-btn" aria-label="打开应用菜单">
+        <span class="lx-brand-mark" aria-hidden="true">▶</span>
+        <span>unkernel</span>
+      </button>
+      <span class="lx-menubar-title" id="lx-menubar-app">Desktop</span>
     </header>
     <div class="lx-wayland" id="lx-wayland"></div>
     <div class="lx-launcher" id="lx-launcher" hidden>
-      <aside class="lx-launcher-side" id="lx-launcher-side"></aside>
-      <div class="lx-launcher-main">
-        <input class="lx-launcher-search" id="lx-launcher-search" type="search" placeholder="搜索应用…" autocomplete="off">
-        <div class="lx-launcher-grid" id="lx-launcher-grid"></div>
+      <div class="lx-launcher-panel">
+        <div class="lx-launcher-body">
+          <aside class="lx-launcher-side" id="lx-launcher-side"></aside>
+          <div class="lx-launcher-main">
+            <div class="lx-launcher-toolbar">
+              <input class="lx-launcher-search" id="lx-launcher-search" type="search" placeholder="Search..." autocomplete="off">
+            </div>
+            <div class="lx-launcher-grid" id="lx-launcher-grid"></div>
+          </div>
+        </div>
+        <footer class="lx-launcher-foot">
+          <button type="button" id="lx-launcher-apps">Applications</button>
+          <button type="button" id="lx-places-btn">Places</button>
+          <span class="lx-launcher-foot-spacer"></span>
+          <button type="button" id="lx-sleep-btn">Sleep</button>
+          <button type="button" id="lx-restart-btn">Restart</button>
+        </footer>
+      </div>
+    </div>
+    <div class="lx-sleep" id="lx-sleep" hidden>
+      <div class="lx-sleep-card">
+        <strong>已休眠</strong>
+        <p>Debian 已暂停。点下面按钮重新打开桌面，本机保存的文件还在。</p>
+        <button type="button" class="lx-home" id="lx-wake-btn">唤醒</button>
       </div>
     </div>
     <article class="lx-window" id="lx-term-win">
@@ -197,12 +218,21 @@
       <button type="button" class="lx-keys-hide" id="lx-keys-hide">收起</button>
     </div>
     <nav class="lx-dock" aria-label="桌面任务栏">
-      <button type="button" data-dock="apps" id="lx-dock-apps">Applications</button>
-      <button type="button" data-dock="term">终端</button>
-      <button type="button" data-dock="files">文件</button>
-      <button type="button" data-dock="sys">系统信息</button>
-      <button type="button" class="lx-dock-keyboard" data-dock="keyboard" id="lx-keyboard" aria-pressed="false">键盘</button>
-      <div class="lx-task-windows" id="lx-task-windows"></div>
+      <div class="lx-dock-left">
+        <button type="button" class="lx-dock-icon" data-dock="apps" id="lx-dock-apps" aria-label="Applications" title="Applications">▦</button>
+        <button type="button" class="lx-dock-icon" data-dock="term" aria-label="终端" title="Terminal">›_</button>
+        <button type="button" class="lx-dock-icon" data-dock="settings" aria-label="Settings" title="Settings">⚙</button>
+        <button type="button" class="lx-dock-icon" data-dock="files" aria-label="文件" title="Files">▤</button>
+        <div class="lx-task-windows" id="lx-task-windows"></div>
+      </div>
+      <div class="lx-dock-right">
+        <span class="lx-dock-status" title="网络：仅 Debian 软件源">⇅</span>
+        <span class="lx-dock-status" title="网络">◎</span>
+        <span class="lx-dock-status" title="键盘">⌨</span>
+        <span class="lx-dock-status" title="声音">♪</span>
+        <button type="button" class="lx-dock-icon lx-dock-keyboard" data-dock="keyboard" id="lx-keyboard" aria-pressed="false" aria-label="键盘">⌨</button>
+        <time class="lx-clock" id="lx-clock"></time>
+      </div>
     </nav>
   </section>
 </main>
