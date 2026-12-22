@@ -1,6 +1,6 @@
 /** 把 PTY 字节流画成终端屏幕：处理退格、响铃、回车和常见 CSI 序列。 */
 
-const DEFAULT_FG = "#d7f5c4";
+const DEFAULT_FG = "#f4ffe8";
 
 function blankCell() {
   return { ch: " ", fg: DEFAULT_FG, bg: "", bold: false, inverse: false };
@@ -103,7 +103,7 @@ export function createTermScreen({ cols = 80, rows = 24 } = {}) {
       else if (n === 39) fg = DEFAULT_FG;
       else if (n === 49) bg = "";
       else if (n >= 30 && n <= 37) fg = ANSI_FG[n - 30];
-      else if (n >= 90 && n <= 97) fg = ANSI_FG[n - 90];
+      else if (n >= 90 && n <= 97) fg = ANSI_FG_BRIGHT[n - 90];
       else if (n >= 40 && n <= 47) bg = ANSI_BG[n - 40];
       else if (n >= 100 && n <= 107) bg = ANSI_BG[n - 100];
     }
@@ -282,7 +282,8 @@ export function createTermScreen({ cols = 80, rows = 24 } = {}) {
   };
 }
 
-const ANSI_FG = ["#1b1f1c", "#e06c75", "#98c379", "#e5c07b", "#61afef", "#c678dd", "#56b6c2", "#d7f5c4"];
+const ANSI_FG = ["#d5ddd2", "#ff8b93", "#b6e394", "#f0d48a", "#8ec8ff", "#e0a0f0", "#7ad4de", "#f4ffe8"];
+const ANSI_FG_BRIGHT = ["#eef3ea", "#ffb0b6", "#d4f5b8", "#ffe6a8", "#b7dcff", "#f0c4fa", "#b4eef3", "#ffffff"];
 const ANSI_BG = ["#1b1f1c", "#e06c75", "#98c379", "#e5c07b", "#61afef", "#c678dd", "#56b6c2", "#d7f5c4"];
 
 function escapeHtml(text) {

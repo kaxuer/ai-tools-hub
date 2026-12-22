@@ -47,14 +47,20 @@ test("coarse pointer tap keeps the hidden ime focused", async () => {
   assert.match(app, /termEl\.tabIndex = isCoarsePointer\(\) \? -1 : 0/);
   assert.match(app, /> 12/);
   assert.match(app, /readv/);
+  assert.match(app, /isPhoneLayout\(\)/);
+  assert.match(app, /setNoteOpen\(!isPhoneLayout\(\)\)/);
 });
 
 test("linux page exposes the desktop shell, launcher and keyboard controls", async () => {
   const html = await readFile(new URL("../linux/index.html", import.meta.url), "utf8");
   assert.match(html, /id="lx-launcher"/);
   assert.match(html, /id="lx-apps-btn"/);
+  assert.match(html, /unkernel/);
   assert.match(html, /Applications/);
   assert.match(html, /Places/);
+  assert.match(html, /Sleep/);
+  assert.match(html, /Restart/);
+  assert.match(html, /Search\.\.\./);
   assert.match(html, /id="lx-keyboard"/);
   assert.match(html, /id="lx-wayland"/);
   assert.match(html, /\/linux\/term-screen\.js/);

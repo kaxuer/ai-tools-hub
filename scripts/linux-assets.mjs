@@ -109,6 +109,8 @@ export async function emitLinuxAssets() {
   html = html.replace(/\/linux\/terminal-boot\.js(?:\?v=[^"]*)?/, `/linux/terminal-boot.js?v=${await hashOf("linux/terminal-boot.js")}`);
   html = html.replace(/\/linux\/term-screen\.js(?:\?v=[^"]*)?/, `/linux/term-screen.js?v=${await hashOf("linux/term-screen.js")}`);
   html = html.replace(/\/linux\/desktop\.js(?:\?v=[^"]*)?/, `/linux/desktop.js?v=${await hashOf("linux/desktop.js")}`);
+  html = html.replace(/\/linux\/gate\.js(?:\?v=[^"]*)?/, `/linux/gate.js?v=${await hashOf("linux/gate.js")}`);
+  html = html.replace(/\/linux\/persist\.js(?:\?v=[^"]*)?/, `/linux/persist.js?v=${await hashOf("linux/persist.js")}`);
   html = html.replace(/\/linux\/app\.js(?:\?v=[^"]*)?/, `/linux/app.js?v=${await hashOf("linux/app.js")}`);
   await writeFile("dist/linux.html", html);
   await cp("linux/app.js", "dist/linux/app.js");
@@ -117,6 +119,10 @@ export async function emitLinuxAssets() {
   await cp("linux/terminal-boot.js", "dist/linux/terminal-boot.js");
   await cp("linux/term-screen.js", "dist/linux/term-screen.js");
   await cp("linux/desktop.js", "dist/linux/desktop.js");
+  await cp("linux/gate.js", "dist/linux/gate.js");
+  await cp("linux/persist.js", "dist/linux/persist.js");
   await cp("linux/style.css", "dist/linux/style.css");
+  await mkdir("dist/linux/assets", { recursive: true });
+  await cp("linux/assets/wallpaper.jpg", "dist/linux/assets/wallpaper.jpg");
   await assertAssetLimits("dist/linux");
 }

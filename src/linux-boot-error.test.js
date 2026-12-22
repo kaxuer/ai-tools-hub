@@ -27,17 +27,18 @@ test("hintForError names OPFS lock, memory, network and JSPI causes", () => {
   assert.match(hintForError('PtyError: kwtty: no terminal server on vsock port 1022 within 30000 ms'), /终端/);
 });
 
-test("kernelAttempts follow OPFS, IDB, no-GPU, then main thread", () => {
-  const isolatedOpfs = kernelAttempts({ isolated: true, opfs: true });
-  assert.deepEqual(isolatedOpfs.map((item) => item.id), ["preferred", "idb", "no-gpu", "main-thread"]);
+test("kernelAttempts keep the chosen disk backend across GPU fallbacks", () => {
+  const isolatedOpfs = kernelAttempts({ isolated: true, opfs: true, backend: "opfs" });
+  assert.deepEqual(isolatedOpfs.map((item) => item.id), ["preferred", "no-gpu"]);
   assert.equal(isolatedOpfs[0].backend, "opfs");
   assert.equal(isolatedOpfs[0].gl, true);
-  assert.equal(isolatedOpfs[2].gl, false);
-  assert.equal(isolatedOpfs[3].worker, false);
+  assert.equal(isolatedOpfs[1].gl, false);
+  assert.equal(isolatedOpfs[1].backend, "opfs");
 
-  const isolatedIdb = kernelAttempts({ isolated: true, opfs: false });
+  const isolatedIdb = kernelAttempts({ isolated: true, opfs: false, backend: "idb" });
   assert.deepEqual(isolatedIdb.map((item) => item.id), ["preferred", "no-gpu", "main-thread"]);
   assert.equal(isolatedIdb[0].backend, "idb");
+  assert.equal(isolatedIdb[2].worker, false);
 });
 
 test("diagnosis line includes isolation, JSPI and browser summary", () => {

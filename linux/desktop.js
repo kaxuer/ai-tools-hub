@@ -1,19 +1,50 @@
 /** 云电脑桌面启动器目录。布局对齐原版 unkernel 桌面的分类，应用在本页启动。 */
 
 export const DESKTOP_CATEGORIES = [
-  { id: "favorites", title: "Favorites" },
-  { id: "all", title: "All Applications" },
-  { id: "system", title: "System" },
-  { id: "ai", title: "AI" },
-  { id: "tools", title: "Tools" },
-  { id: "runtimes", title: "Runtimes" },
-  { id: "servers", title: "Servers" },
-  { id: "linux", title: "Linux" },
-  { id: "browsers", title: "Browsers" },
-  { id: "desktop", title: "Desktop" },
-  { id: "games", title: "Games" },
-  { id: "media", title: "Media" }
+  { id: "favorites", title: "Favorites", icon: "▦" },
+  { id: "all", title: "All Applications", icon: "☰" },
+  { id: "system", title: "System", icon: "⚙" },
+  { id: "ai", title: "AI", icon: "☺" },
+  { id: "tools", title: "Tools", icon: "⚒" },
+  { id: "runtimes", title: "Runtimes", icon: "▷" },
+  { id: "servers", title: "Servers", icon: "▤" },
+  { id: "linux", title: "Linux", icon: "🐧" },
+  { id: "browsers", title: "Browsers", icon: "◎" },
+  { id: "desktop", title: "Desktop", icon: "▢" },
+  { id: "games", title: "Games", icon: "▶" },
+  { id: "media", title: "Media", icon: "▣" }
 ];
+
+export const APP_ICONS = {
+  terminal: "›_",
+  settings: "⚙",
+  docs: "▤",
+  system: "ℹ",
+  files: "📁",
+  python: "🐍",
+  "python-ai": "🐍",
+  git: "⎇",
+  nvim: "N",
+  tmux: "▦",
+  galculator: "÷",
+  node: "⬢",
+  perl: "P",
+  nginx: "N",
+  sqlite: "▣",
+  postgres: "🐘",
+  htop: "▥",
+  mc: "▤",
+  firefox: "🦊",
+  chromium: "◉",
+  foot: "›_",
+  thunar: "📁",
+  l3afpad: "✎",
+  xpaint: "🖌",
+  doom: "☠",
+  puzzles: "◆",
+  mpv: "▶",
+  vlc: "▶"
+};
 
 export const DESKTOP_APPS = [
   { id: "terminal", title: "Terminal", category: "system", favorite: true, kind: "page", page: "terminal", desc: "Debian 登录 shell" },

@@ -396,7 +396,7 @@ function auth(mode='login'){
           name:form.elements.name.value.trim(),
           email,
           password,
-          callbackURL:`${location.origin}/#/account`
+          callbackURL:(()=>{try{return sessionStorage.getItem('lx-vdi-return')==='/linux'?`${location.origin}/linux`:`${location.origin}/#/account`}catch{return `${location.origin}/#/account`}})()
         }});
         form.hidden=true;
         message.textContent='注册信息已提交。请查收激活邮件并点击链接完成验证；如果没有收到，请检查垃圾邮件。';
@@ -415,6 +415,13 @@ function auth(mode='login'){
           throw error;
         }
         await refreshAuthNavigation();
+        let vdiReturn='';
+        try{vdiReturn=sessionStorage.getItem('lx-vdi-return')||''}catch{}
+        if(vdiReturn==='/linux'){
+          try{sessionStorage.removeItem('lx-vdi-return')}catch{}
+          location.href='/linux';
+          return;
+        }
         location.hash='#/account';
       }
     };

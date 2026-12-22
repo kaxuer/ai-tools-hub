@@ -14,11 +14,24 @@ import {
 } from "./terminal-boot.js";
 import { createTermScreen } from "./term-screen.js";
 import {
+  APP_ICONS,
   DESKTOP_CATEGORIES,
   appsForCategory,
   findApp,
   packagesReadyCommand
 } from "./desktop.js";
+import {
+  consumeVdiResume,
+  fetchSignedIn,
+  isPhoneLayout,
+  markVdiLoginReturn,
+  readVdiChoice,
+  writeVdiChoice
+} from "./gate.js";
+import {
+  diskLogLooksEphemeral,
+  resolveDiskBackend
+} from "./persist.js";
 
 const statusEl = document.getElementById("lx-status");
 const bootEl = document.getElementById("lx-boot");
@@ -57,6 +70,8 @@ const launcherSearch = document.getElementById("lx-launcher-search");
 const appsBtn = document.getElementById("lx-apps-btn");
 const placesBtn = document.getElementById("lx-places-btn");
 const clockEl = document.getElementById("lx-clock");
+const sleepEl = document.getElementById("lx-sleep");
+const menubarAppEl = document.getElementById("lx-menubar-app");
 const toastEl = document.getElementById("lx-toast");
 const taskWindowsEl = document.getElementById("lx-task-windows");
 const settingsWin = document.getElementById("lx-settings-win");
@@ -64,6 +79,10 @@ const docsWin = document.getElementById("lx-docs-win");
 const systemWin = document.getElementById("lx-system-win");
 const settingsBody = document.getElementById("lx-settings-body");
 const systemBody = document.getElementById("lx-system-body");
+const chooserEl = document.getElementById("lx-chooser");
+const authEl = document.getElementById("lx-auth");
+const windowsEl = document.getElementById("lx-windows");
+const authCopyEl = document.getElementById("lx-auth-copy");
 
 const DISTRO_URL = "/linux/distros/debian.erofs";
 const encoder = new TextEncoder();
@@ -84,6 +103,8 @@ let lastErrorReport = "";
 let guestLogLines = [];
 let launcherCategory = "favorites";
 let waylandClientRef = null;
+let diskEphemeral = false;
+let linuxStarted = false;
 const termScreen = createTermScreen({ cols: 112, rows: 30 });
 const guestJobs = [];
 
@@ -155,8 +176,13 @@ function showBootFailure(error, stage = bootStage) {
   console.error(lastErrorReport, error);
 }
 
+async function flushVm() {
+  try { await vm?.sync?.({ timeout: 8000 }); } catch {}
+}
+
 async function stopVm() {
   try { await pty?.close?.(); } catch {}
+  await flushVm();
   try { await vm?.stop?.(); } catch {}
   pty = null;
   vm = null;
@@ -204,7 +230,10 @@ function showToast(text) {
 
 function tickClock() {
   if (!clockEl) return;
-  clockEl.textContent = new Date().toLocaleString("zh-CN", { hour12: false });
+  const now = new Date();
+  const time = now.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const date = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+  clockEl.innerHTML = `<span>${time}</span><span>${date}</span>`;
 }
 
 function jspiPresent() {
@@ -473,9 +502,11 @@ function holdImeFocus(event) {
 }
 
 function bindChrome() {
-  let noteClosed = false;
-  try { noteClosed = sessionStorage.getItem("lx-note-closed") === "1"; } catch {}
-  setNoteOpen(!noteClosed);
+  let notePref = null;
+  try { notePref = sessionStorage.getItem("lx-note-closed"); } catch {}
+  if (notePref === "1") setNoteOpen(false);
+  else if (notePref === "0") setNoteOpen(true);
+  else setNoteOpen(!isPhoneLayout());
   noteClose.addEventListener("click", () => setNoteOpen(false));
   noteToggle.addEventListener("click", () => setNoteOpen(noteEl.hidden));
 
@@ -568,6 +599,7 @@ async function startTerminal() {
     }
   })();
   setTermVisible(true);
+  if (isPhoneLayout() && !termMaximized) toggleMaximize();
 }
 
 function bindTerminalInput() {
@@ -654,7 +686,9 @@ function renderLauncher() {
   launcherSide.replaceChildren(...DESKTOP_CATEGORIES.map((category) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = category.title;
+    button.innerHTML = `<span class="lx-cat-icon" aria-hidden="true"></span><span></span>`;
+    button.querySelector(".lx-cat-icon").textContent = category.icon || "•";
+    button.querySelector("span:last-child").textContent = category.title;
     button.classList.toggle("is-active", category.id === launcherCategory);
     button.addEventListener("click", () => {
       launcherCategory = category.id;
@@ -670,9 +704,10 @@ function renderLauncher() {
   launcherGrid.replaceChildren(...apps.map((app) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.innerHTML = `<strong></strong><small></small>`;
+    button.innerHTML = `<span class="lx-app-icon" aria-hidden="true"></span><strong></strong>`;
+    button.querySelector(".lx-app-icon").textContent = APP_ICONS[app.id] || app.title.slice(0, 1);
     button.querySelector("strong").textContent = app.title;
-    button.querySelector("small").textContent = app.desc;
+    button.title = app.desc;
     button.addEventListener("click", () => launchApp(app.id));
     return button;
   }));
@@ -741,6 +776,13 @@ function bindDesktop() {
   setInterval(tickClock, 30000);
   appsBtn?.addEventListener("click", () => setLauncherOpen(launcherEl.hidden));
   placesBtn?.addEventListener("click", () => launchApp("files"));
+  document.getElementById("lx-launcher-apps")?.addEventListener("click", () => {
+    launcherCategory = "all";
+    renderLauncher();
+  });
+  document.getElementById("lx-sleep-btn")?.addEventListener("click", () => { void sleepDesktop(); });
+  document.getElementById("lx-restart-btn")?.addEventListener("click", () => { void restartDesktop(); });
+  document.getElementById("lx-wake-btn")?.addEventListener("click", () => location.reload());
   document.getElementById("lx-dock-apps")?.addEventListener("click", () => setLauncherOpen(launcherEl.hidden));
   launcherSearch?.addEventListener("input", renderLauncher);
   launcherEl?.addEventListener("click", (event) => {
@@ -756,13 +798,32 @@ async function runDock(action) {
     setLauncherOpen(launcherEl.hidden);
     return;
   }
-  if (action === "sys") {
-    await launchApp("system");
+  if (action === "sys" || action === "settings") {
+    await launchApp(action === "settings" ? "settings" : "system");
+    return;
+  }
+  if (action === "term") {
+    setTermVisible(true);
+    if (menubarAppEl) menubarAppEl.textContent = "Terminal";
     return;
   }
   if (!pty) return;
   setTermVisible(true);
   if (action === "files") await pty.write("ls -la ~\r");
+}
+
+async function sleepDesktop() {
+  setLauncherOpen(false);
+  await stopVm();
+  desktopEl.hidden = true;
+  if (sleepEl) sleepEl.hidden = false;
+  setStatus("已休眠", "boot");
+}
+
+async function restartDesktop() {
+  if (!confirm("Restart 会重新启动 Debian 桌面。本机保存的文件会保留。确定继续？")) return;
+  await stopVm();
+  location.reload();
 }
 
 async function resetSystem() {
@@ -776,8 +837,8 @@ async function resetSystem() {
   location.reload();
 }
 
-async function createKernelWithFallback(sdk, isolated, opfs) {
-  const attempts = kernelAttempts({ isolated, opfs });
+async function createKernelWithFallback(sdk, isolated, opfs, backend) {
+  const attempts = kernelAttempts({ isolated, opfs, backend });
   let lastError = null;
   for (const attempt of attempts) {
     setStage(attempt.stage);
@@ -793,7 +854,7 @@ async function createKernelWithFallback(sdk, isolated, opfs) {
         gl: attempt.gl,
         gpu: attempt.gpu,
         worker: attempt.worker,
-        disks: [{ kind: "data", template: "bundled", backend: attempt.backend }],
+        disks: [{ kind: "data", template: "bundled", backend: attempt.backend, mode: "persistent" }],
         net: aptNetwork(sdk.unkernel, attempt.worker),
         memoryMiB: 768,
         memoryFallbackMiB: [512, 384, 256],
@@ -801,6 +862,7 @@ async function createKernelWithFallback(sdk, isolated, opfs) {
           if (progress?.stage) setBoot("正在启动 Debian", String(progress.stage));
         },
         log(line) {
+          if (diskLogLooksEphemeral(line)) diskEphemeral = true;
           if (String(line).includes("[host]")) console.info(line);
         }
       });
@@ -817,15 +879,92 @@ async function createKernelWithFallback(sdk, isolated, opfs) {
   throw lastError || new Error("所有内核启动方案都失败了");
 }
 
+function showGate(name) {
+  if (chooserEl) chooserEl.hidden = name !== "chooser";
+  if (authEl) authEl.hidden = name !== "auth";
+  if (windowsEl) windowsEl.hidden = name !== "windows";
+  if (name !== "linux") {
+    bootEl.hidden = true;
+    desktopEl.hidden = true;
+    fallbackEl.hidden = true;
+    if (sleepEl) sleepEl.hidden = true;
+  }
+}
+
+function bindGate() {
+  document.querySelectorAll("[data-vdi]").forEach((button) => {
+    button.addEventListener("click", () => {
+      void chooseVdi(button.dataset.vdi);
+    });
+  });
+  document.getElementById("lx-auth-back")?.addEventListener("click", () => showGate("chooser"));
+  document.getElementById("lx-windows-back")?.addEventListener("click", () => showGate("chooser"));
+  document.getElementById("lx-windows-linux")?.addEventListener("click", () => {
+    void chooseVdi("linux");
+  });
+  for (const id of ["lx-auth-login", "lx-auth-register"]) {
+    document.getElementById(id)?.addEventListener("click", () => markVdiLoginReturn());
+  }
+}
+
+async function chooseVdi(choice) {
+  if (choice !== "linux" && choice !== "windows") return;
+  writeVdiChoice(choice);
+  const signedIn = await fetchSignedIn();
+  if (!signedIn) {
+    if (authCopyEl) {
+      authCopyEl.textContent = choice === "windows"
+        ? "选择 WINDOWS 11 云电脑后，需要先登录或注册。登录后会进入 ReactOS 占位页。"
+        : "选择 LINUX 云电脑后，需要先登录或注册。登录后会进入 Debian 云电脑。";
+    }
+    showGate("auth");
+    setStatus("请先登录", "boot");
+    return;
+  }
+  if (choice === "windows") {
+    showGate("windows");
+    setStatus("ReactOS 云电脑准备中", "boot");
+    return;
+  }
+  showGate("linux");
+  await startLinux();
+}
+
+async function runVdiGate() {
+  bindGate();
+  showGate("chooser");
+  setStatus("请选择云电脑", "boot");
+  const resume = consumeVdiResume();
+  const choice = readVdiChoice();
+  if (resume && choice) await chooseVdi(choice);
+}
+
+async function startLinux() {
+  if (linuxStarted) return;
+  linuxStarted = true;
+  bootEl.hidden = false;
+  await bootLinux();
+}
+
 async function boot() {
   bindChrome();
   bindDesktop();
   bindTerminalInput();
   bindVisualViewport();
+  window.addEventListener("pagehide", () => { void stopVm(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") void flushVm();
+  });
+  setInterval(() => { void flushVm(); }, 2000);
   resetBtn.addEventListener("click", () => resetSystem().catch((error) => {
     setStatus("重置失败", "error");
     setBoot("重置失败", formatError(error));
   }));
+  await runVdiGate();
+}
+
+async function bootLinux() {
+  resetBtn.disabled = false;
   bootRetryBtn.addEventListener("click", () => location.reload());
   bootCopyBtn.addEventListener("click", async () => {
     const text = lastErrorReport || bootRawEl.textContent || "";
@@ -877,7 +1016,10 @@ async function boot() {
     const isolated = globalThis.crossOriginIsolated === true;
     let opfs = false;
     try { opfs = isolated && await sdk.unkernel.opfsAvailable(); } catch { opfs = false; }
-    const { kernel, attempt } = await createKernelWithFallback(sdk, isolated, opfs);
+    try { await navigator.storage?.persist?.(); } catch {}
+    const disk = await resolveDiskBackend(sdk.unkernel, { isolated, opfs });
+    diskEphemeral = false;
+    const { kernel, attempt } = await createKernelWithFallback(sdk, isolated, opfs || disk.backend === "opfs", disk.backend);
     vm = kernel;
     guestLogLines = [];
     vm.onOutput((bytes) => rememberGuestOutput(bytes));
@@ -895,6 +1037,10 @@ async function boot() {
       console.info(`云电脑以降级模式就绪：${attempt.stage}`);
     } else {
       setStatus("Debian 已就绪", "ready");
+    }
+    if (diskEphemeral) {
+      setStatus("Debian 已就绪，但这次改动可能无法保存", "error");
+      showToast("本机数据盘未能持久保存。请关闭其它云电脑标签页后重新打开。");
     }
     syncKeysBar();
   } catch (error) {
