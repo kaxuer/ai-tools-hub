@@ -5,6 +5,9 @@ export const LINUX_PAGE_PATHS = new Set(["/linux", "/linux/", "/linux.html"]);
 export const LINUX_ASSET_PREFIX = "/linux/";
 export const DEBIAN_IMAGE_PATH = "/linux/distros/debian.erofs";
 export const DEBIAN_MANIFEST_PATH = "/linux/distros/debian.json";
+export const REACTOS_IMAGE_PATH = "/linux/reactos/hda.img";
+export const REACTOS_MANIFEST_PATH = "/linux/reactos/hda.json";
+export const REACTOS_CHUNK_PREFIX = "/linux/reactos/";
 export const WISP_OFFLINE_PATH = "/linux/wisp-offline";
 export const MAX_STATIC_ASSET_BYTES = 25 * 1024 * 1024;
 export const DEBIAN_CHUNK_BYTES = 20 * 1024 * 1024;
@@ -71,13 +74,13 @@ export function chunkIndexForOffset(offset, chunkSize = DEBIAN_CHUNK_BYTES) {
   return Math.floor(offset / chunkSize);
 }
 
-async function readManifest(env, requestUrl) {
-  const manifestUrl = new URL(DEBIAN_MANIFEST_PATH, requestUrl);
+async function readManifest(env, requestUrl, manifestPath = DEBIAN_MANIFEST_PATH, label = "Debian") {
+  const manifestUrl = new URL(manifestPath, requestUrl);
   const response = await env.ASSETS.fetch(new Request(manifestUrl, { method: "GET" }));
-  if (!response.ok) throw new Error("Debian 镜像清单缺失");
+  if (!response.ok) throw new Error(`${label} 镜像清单缺失`);
   const manifest = await response.json();
   if (!manifest || !Number.isInteger(manifest.size) || !Array.isArray(manifest.parts) || !manifest.parts.length) {
-    throw new Error("Debian 镜像清单无效");
+    throw new Error(`${label} 镜像清单无效`);
   }
   return manifest;
 }
@@ -87,8 +90,8 @@ function chunkLength(manifest, index, chunkSize) {
   return Math.max(0, Math.min(chunkSize, manifest.size - start));
 }
 
-async function readChunkSlice(env, requestUrl, partName, from, toInclusive) {
-  const chunkUrl = new URL(`/linux/distros/${partName}`, requestUrl);
+async function readChunkSlice(env, requestUrl, partName, from, toInclusive, prefix = "/linux/distros/") {
+  const chunkUrl = new URL(`${prefix}${partName}`, requestUrl);
   const ranged = await env.ASSETS.fetch(new Request(chunkUrl, {
     method: "GET",
     headers: { Range: `bytes=${from}-${toInclusive}` }
@@ -100,7 +103,7 @@ async function readChunkSlice(env, requestUrl, partName, from, toInclusive) {
   return chunk.subarray(from, Math.min(chunk.length, toInclusive + 1));
 }
 
-async function readImageRange(env, requestUrl, manifest, start, end) {
+async function readImageRange(env, requestUrl, manifest, start, end, prefix = "/linux/distros/", label = "Debian") {
   const chunkSize = manifest.chunkSize || DEBIAN_CHUNK_BYTES;
   const length = end - start + 1;
   const out = new Uint8Array(length);
@@ -109,14 +112,14 @@ async function readImageRange(env, requestUrl, manifest, start, end) {
   while (offset <= end) {
     const index = chunkIndexForOffset(offset, chunkSize);
     const partName = manifest.parts[index];
-    if (!partName) throw new Error("Debian 镜像分片编号越界");
+    if (!partName) throw new Error(`${label} 镜像分片编号越界`);
     const chunkStart = index * chunkSize;
     const size = chunkLength(manifest, index, chunkSize);
-    if (size <= 0) throw new Error("Debian 镜像分片编号越界");
+    if (size <= 0) throw new Error(`${label} 镜像分片编号越界`);
     const from = offset - chunkStart;
     const to = Math.min(size - 1, end - chunkStart);
-    const slice = await readChunkSlice(env, requestUrl, partName, from, to);
-    if (!slice.byteLength) throw new Error(`Debian 镜像分片读取失败：${partName}`);
+    const slice = await readChunkSlice(env, requestUrl, partName, from, to, prefix);
+    if (!slice.byteLength) throw new Error(`${label} 镜像分片读取失败：${partName}`);
     out.set(slice, written);
     written += slice.byteLength;
     offset = chunkStart + from + slice.byteLength;
@@ -139,6 +142,10 @@ function imageHeaders(manifest, extra = {}) {
 
 function isDebianChunkPath(pathname) {
   return /^\/linux\/distros\/debian\.(?:json|erofs(?:\.\d+)?)$/.test(pathname);
+}
+
+function isReactosChunkPath(pathname) {
+  return /^\/linux\/reactos\/hda\.(?:json|img(?:\.\d+)?)$/.test(pathname);
 }
 
 export function serveWispOffline(request) {
@@ -164,8 +171,8 @@ export function serveWispOffline(request) {
   });
 }
 
-export async function serveDebianImage(request, env) {
-  const manifest = await readManifest(env, request.url);
+async function serveChunkedImage(request, env, { manifestPath, prefix, label, requireRange = false }) {
+  const manifest = await readManifest(env, request.url, manifestPath, label);
   const size = manifest.size;
   if (request.method === "HEAD") {
     return new Response(null, {
@@ -179,6 +186,12 @@ export async function serveDebianImage(request, env) {
       headers: applyIsolationHeaders({ Allow: "GET, HEAD" })
     });
   }
+  if (requireRange && !request.headers.get("Range")) {
+    return new Response("Range required", {
+      status: 400,
+      headers: applyIsolationHeaders({ "Content-Type": "text/plain; charset=utf-8" })
+    });
+  }
   const range = parseByteRange(request.headers.get("Range"), size);
   if (range.unsatisfiable) {
     return new Response(null, {
@@ -186,7 +199,7 @@ export async function serveDebianImage(request, env) {
       headers: imageHeaders(manifest, { "Content-Range": `bytes */${size}` })
     });
   }
-  const body = await readImageRange(env, request.url, manifest, range.start, range.end);
+  const body = await readImageRange(env, request.url, manifest, range.start, range.end, prefix, label);
   if (!range.partial) {
     return new Response(body, {
       status: 200,
@@ -199,6 +212,23 @@ export async function serveDebianImage(request, env) {
       "Content-Length": String(body.byteLength),
       "Content-Range": `bytes ${range.start}-${range.end}/${size}`
     })
+  });
+}
+
+export async function serveDebianImage(request, env) {
+  return serveChunkedImage(request, env, {
+    manifestPath: DEBIAN_MANIFEST_PATH,
+    prefix: "/linux/distros/",
+    label: "Debian"
+  });
+}
+
+export async function serveReactosImage(request, env) {
+  return serveChunkedImage(request, env, {
+    manifestPath: REACTOS_MANIFEST_PATH,
+    prefix: REACTOS_CHUNK_PREFIX,
+    label: "ReactOS",
+    requireRange: true
   });
 }
 
@@ -230,7 +260,7 @@ async function serveLinuxAsset(request, env) {
     headers.set("Content-Type", "text/javascript; charset=utf-8");
   }
   headers.set("X-Content-Type-Options", "nosniff");
-  if (isDebianChunkPath(pathname) || pathname.endsWith(".wasm") || pathname.endsWith(".mjs")) {
+  if (isDebianChunkPath(pathname) || isReactosChunkPath(pathname) || pathname.endsWith(".wasm") || pathname.endsWith(".mjs") || pathname.endsWith(".bin") || pathname.endsWith(".zst")) {
     headers.set("Cache-Control", DEBIAN_IMAGE_CACHE_CONTROL);
   }
   return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
@@ -240,6 +270,7 @@ export async function serveLinux(request, env) {
   const { pathname } = new URL(request.url);
   if (LINUX_PAGE_PATHS.has(pathname)) return serveLinuxPage(request, env);
   if (pathname === DEBIAN_IMAGE_PATH) return serveDebianImage(request, env);
+  if (pathname === REACTOS_IMAGE_PATH) return serveReactosImage(request, env);
   if (pathname === WISP_OFFLINE_PATH) return serveWispOffline(request);
   if (pathname.startsWith("/linux/apt/")) return serveAptProxy(request, env);
   if (pathname.startsWith(LINUX_ASSET_PREFIX)) return serveLinuxAsset(request, env);

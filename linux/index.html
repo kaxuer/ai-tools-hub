@@ -18,6 +18,7 @@
 <link rel="modulepreload" href="/linux/desktop.js?v=3">
 <link rel="modulepreload" href="/linux/gate.js?v=3">
 <link rel="modulepreload" href="/linux/persist.js?v=3">
+<link rel="modulepreload" href="/linux/reactos.js?v=3">
 </head>
 <body>
 <header class="lx-bar">
@@ -68,16 +69,14 @@
       </div>
     </div>
   </section>
-  <section class="lx-chooser" id="lx-windows" hidden>
-    <div class="lx-chooser-card">
-      <p class="lx-chooser-kicker">ReactOS</p>
-      <h1>这里将提供 ReactOS 云电脑</h1>
-      <p>这一项准备接入 ReactOS，不是微软的 Windows 11。当前还没有放入 ReactOS 镜像，因此还不能启动系统。你可以返回选择页，改用已经开放的 LINUX 云电脑。</p>
-      <div class="lx-chooser-actions">
-        <button type="button" class="lx-home" id="lx-windows-linux">改用 LINUX 云电脑</button>
-        <button type="button" class="lx-link" id="lx-windows-back">返回选择</button>
-      </div>
+  <section class="lx-reactos" id="lx-windows" hidden>
+    <div class="lx-reactos-bar">
+      <strong>ReactOS 云电脑</strong>
+      <span id="lx-reactos-status">准备启动…</span>
+      <button type="button" class="lx-link" id="lx-windows-linux">改用 LINUX 云电脑</button>
+      <button type="button" class="lx-link" id="lx-windows-back">返回选择</button>
     </div>
+    <div class="lx-reactos-screen" id="lx-reactos-screen"></div>
   </section>
   <section class="lx-fallback" id="lx-fallback" hidden>
     <h1>当前浏览器还不能运行云电脑</h1>

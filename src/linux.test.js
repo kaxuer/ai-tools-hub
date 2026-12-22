@@ -23,6 +23,7 @@ test("isolation applies only to /linux paths", () => {
   assert.equal(isLinuxPath("/linux/ime.js"), true);
   assert.equal(isLinuxPath("/linux/boot-error.js"), true);
   assert.equal(isLinuxPath("/linux/distros/debian.erofs"), true);
+  assert.equal(isLinuxPath("/linux/reactos/hda.img"), true);
 });
 
 test("linux assets get the right MIME types", () => {
@@ -128,6 +129,26 @@ test("debian chunk assets and the offline wisp endpoint stay isolated", async ()
   assert.equal(offline.status, 404);
   assert.equal(await offline.text(), "offline");
   assert.equal(isLinuxPath(WISP_OFFLINE_PATH), true);
+});
+
+test("reactos disk requires Range and is served from chunks", async () => {
+  const env = assetStore({
+    "/linux/reactos/hda.json": JSON.stringify({
+      size: 7,
+      chunkSize: 4,
+      sha256: "ros123",
+      parts: ["hda.img.0", "hda.img.1"]
+    }),
+    "/linux/reactos/hda.img.0": new Uint8Array([1, 2, 3, 4]),
+    "/linux/reactos/hda.img.1": new Uint8Array([5, 6, 7])
+  });
+  const denied = await serveLinux(new Request("https://toai.work/linux/reactos/hda.img"), env);
+  assert.equal(denied.status, 400);
+  const ranged = await serveLinux(new Request("https://toai.work/linux/reactos/hda.img", {
+    headers: { Range: "bytes=2-5" }
+  }), env);
+  assert.equal(ranged.status, 206);
+  assert.deepEqual(new Uint8Array(await ranged.arrayBuffer()), new Uint8Array([3, 4, 5, 6]));
 });
 
 test("the /linux document is isolated and other pages are left to the caller", async () => {
