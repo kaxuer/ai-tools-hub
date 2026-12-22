@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>云电脑 · Debian 桌面 · AI/HUB</title>
-<meta name="description" content="在浏览器沙箱里运行 Debian 桌面与终端。可使用 Debian 官方软件源安装软件，其它外网访问保持关闭。">
+<meta name="description" content="在浏览器沙箱里运行 Debian 桌面与终端。登录后可通过本站代理访问外网，apt 使用 Debian 官方软件源。">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#101612">
 <meta name="color-scheme" content="dark">
@@ -36,7 +36,7 @@
   </div>
 </header>
 <div class="lx-note" id="lx-note">
-  <p>Debian 在你的浏览器里本地启动。已开放 Debian 官方软件源，可执行 apt update、apt install 和 apt upgrade；其它外网访问仍关闭，也不会经过公共代理。文件保存在本机浏览器存储中，可用「重置系统」清空。</p>
+  <p>Debian 在你的浏览器里本地启动。已开放 Debian 官方软件源，可执行 apt update、apt install 和 apt upgrade。登录后，其它外网访问走本站代理，未登录不能使用。文件保存在本机浏览器存储中，可用「重置系统」清空。</p>
   <button type="button" class="lx-note-close" id="lx-note-close" aria-label="关闭说明">×</button>
 </div>
 <main class="lx-stage" id="lx-stage">
@@ -189,7 +189,7 @@
         <p>这是浏览器里的 Debian 桌面。文件保存在本机。</p>
         <p>终端可运行 <code>ls</code>、<code>sudo apt-get update</code>、<code>sudo apt-get install -y tree</code>。</p>
         <p>Applications 里可以打开 Foot、Thunar 等图形程序。首次打开会通过 Debian 官方源安装软件包。</p>
-        <p>其它外网访问保持关闭，也不会经过公共代理。</p>
+        <p>登录后，其它外网访问走本站代理。未登录不能使用这个代理。</p>
       </div>
     </article>
     <article class="lx-window lx-page-win" id="lx-system-win" hidden>
@@ -243,6 +243,6 @@
     </nav>
   </section>
 </main>
-<script type="module" src="/linux/app.js?v=3"></script>
+<script type="module" src="/linux/app.js?v=4"></script>
 </body>
 </html>

@@ -279,7 +279,7 @@ function aptNetwork(unkernel, worker) {
     kind: "net",
     backend: {
       kind: "wisp",
-      servers: `${wsOrigin}/linux/wisp-offline`,
+      servers: `${wsOrigin}/linux/wisp`,
       routes
     }
   };
@@ -739,7 +739,7 @@ async function launchApp(id) {
   if (app.kind === "page") {
     if (app.page === "terminal") setTermVisible(true);
     if (app.page === "settings") {
-      settingsBody.textContent = "文件保存在这个浏览器里。可用顶部「重置系统」清空 Debian 数据。网络只开放 Debian 官方 apt 源。";
+      settingsBody.textContent = "文件保存在这个浏览器里。可用顶部「重置系统」清空 Debian 数据。登录后可通过本站代理访问外网，apt 仍走 Debian 官方源。";
       setPageWindow("settings", true);
     }
     if (app.page === "docs") setPageWindow("docs", true);
