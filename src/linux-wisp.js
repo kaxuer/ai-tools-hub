@@ -94,6 +94,14 @@ export function parseConnectPayload(payload) {
   return { type, port, hostname };
 }
 
+export async function packetBytes(data) {
+  if (data instanceof Uint8Array) return data;
+  if (data instanceof ArrayBuffer) return new Uint8Array(data);
+  if (ArrayBuffer.isView(data)) return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  if (data && typeof data.arrayBuffer === "function") return new Uint8Array(await data.arrayBuffer());
+  return null;
+}
+
 function packet(type, streamId, payload = new Uint8Array()) {
   const out = new Uint8Array(5 + payload.length);
   out[0] = type;
@@ -172,7 +180,7 @@ function attachWisp(server, { resolveHost, connectHost }) {
   });
 
   async function onMessage(data) {
-    const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : data instanceof Uint8Array ? data : null;
+    const bytes = await packetBytes(data);
     if (!bytes || bytes.length < 5 || bytes.length > MAX_PACKET) return;
     const type = bytes[0];
     const streamId = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(1, true);

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   isBlockedHostname,
   isPrivateAddress,
+  packetBytes,
   parseConnectPayload,
   serveWispProxy,
   WISP_PATH
@@ -53,6 +54,12 @@ test("wisp destination checks block private and local targets", () => {
   assert.equal(isBlockedHostname("deb.debian.org"), false);
   const payload = new Uint8Array([1, 443, 1, ...new TextEncoder().encode("example.com")]);
   assert.deepEqual(parseConnectPayload(payload), { type: 1, port: 443, hostname: "example.com" });
+});
+
+test("wisp packets are read from Blob and ArrayBuffer", async () => {
+  const raw = Uint8Array.of(1, 2, 3, 4, 5);
+  assert.deepEqual(await packetBytes(raw.buffer), raw);
+  assert.deepEqual(await packetBytes(new Blob([raw])), raw);
 });
 
 test("logged-in websocket upgrade is accepted only when the runtime supports it", async () => {
