@@ -24,6 +24,7 @@ test("isolation applies only to /linux paths", () => {
   assert.equal(isLinuxPath("/linux/boot-error.js"), true);
   assert.equal(isLinuxPath("/linux/distros/debian.erofs"), true);
   assert.equal(isLinuxPath("/linux/reactos/hda.img"), true);
+  assert.equal(isLinuxPath("/linux/macos"), true);
 });
 
 test("linux assets get the right MIME types", () => {

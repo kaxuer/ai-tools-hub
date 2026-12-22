@@ -98,26 +98,29 @@ button, a { font: inherit; }
 .lx-reactos-hint[hidden] { display: none !important; }
 .lx-chooser {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
+  overflow: auto;
   background:
     linear-gradient(180deg, rgba(8,12,10,.28), rgba(8,12,10,.55)),
     url("/linux/assets/wallpaper.jpg") center / cover no-repeat;
 }
 .lx-chooser-card {
-  width: min(640px, 100%); background: rgba(16, 22, 18, .92); border: 1px solid var(--ln);
+  width: min(860px, 100%); background: rgba(16, 22, 18, .92); border: 1px solid var(--ln);
   border-radius: 20px; padding: 28px; text-align: left;
 }
 .lx-chooser-kicker { margin: 0 0 8px; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
 .lx-chooser-card h1 { margin: 0 0 10px; font-size: 26px; }
 .lx-chooser-card p { margin: 0 0 16px; color: var(--mu); }
-.lx-chooser-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lx-chooser-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
 .lx-choice {
   display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
   min-height: 108px; padding: 16px; border-radius: 16px; cursor: pointer; text-align: left;
   border: 1px solid var(--ln); background: rgba(185,242,120,.08); color: var(--fg);
 }
-.lx-choice span { color: var(--mu); font-size: 12px; }
+.lx-choice span { color: var(--mu); font-size: 12px; line-height: 1.45; }
 .lx-choice:hover, .lx-choice:focus-visible { border-color: rgba(185,242,120,.55); background: rgba(185,242,120,.16); }
 .lx-chooser-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lx-chooser-hint { margin: 14px 0 0; color: #f0c36a; }
+.lx-chooser-hint[hidden] { display: none !important; }
 .lx-boot-card, .lx-fallback {
   width: min(520px, 100%); background: var(--panel); border: 1px solid var(--ln);
   border-radius: 20px; padding: 28px; text-align: center;

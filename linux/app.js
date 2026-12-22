@@ -22,7 +22,9 @@ import {
 } from "./desktop.js";
 import {
   consumeVdiResume,
+  fetchAccountUser,
   fetchSignedIn,
+  isMacosTestAccount,
   isPhoneLayout,
   markVdiLoginReturn,
   readVdiChoice,
@@ -84,6 +86,7 @@ const chooserEl = document.getElementById("lx-chooser");
 const authEl = document.getElementById("lx-auth");
 const windowsEl = document.getElementById("lx-windows");
 const authCopyEl = document.getElementById("lx-auth-copy");
+const macosHintEl = document.getElementById("lx-macos-hint");
 const reactosScreen = document.getElementById("lx-reactos-screen");
 const reactosStatus = document.getElementById("lx-reactos-status");
 const contextMenuEl = document.getElementById("lx-context-menu");
@@ -1003,7 +1006,27 @@ function bindGate() {
   }
 }
 
+function showMacosHint(visible) {
+  if (macosHintEl) macosHintEl.hidden = !visible;
+}
+
+async function openMacosCloud() {
+  const user = await fetchAccountUser();
+  if (isMacosTestAccount(user?.email)) {
+    showMacosHint(false);
+    window.open("/linux/macos", "_blank", "noopener");
+    return;
+  }
+  showMacosHint(true);
+  setStatus("当前仅限指定测试账号使用", "boot");
+}
+
 async function chooseVdi(choice) {
+  if (choice === "macos") {
+    await openMacosCloud();
+    return;
+  }
+  showMacosHint(false);
   if (choice !== "linux" && choice !== "windows") return;
   writeVdiChoice(choice);
   const signedIn = await fetchSignedIn();
