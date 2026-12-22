@@ -16,6 +16,8 @@
 <link rel="modulepreload" href="/linux/terminal-boot.js?v=3">
 <link rel="modulepreload" href="/linux/term-screen.js?v=3">
 <link rel="modulepreload" href="/linux/desktop.js?v=3">
+<link rel="modulepreload" href="/linux/gate.js?v=3">
+<link rel="modulepreload" href="/linux/persist.js?v=3">
 </head>
 <body>
 <header class="lx-bar">
@@ -37,6 +39,46 @@
   <button type="button" class="lx-note-close" id="lx-note-close" aria-label="关闭说明">×</button>
 </div>
 <main class="lx-stage" id="lx-stage">
+  <section class="lx-chooser" id="lx-chooser">
+    <div class="lx-chooser-card">
+      <p class="lx-chooser-kicker">VDI</p>
+      <h1>选择云电脑</h1>
+      <p>请选择要打开的系统。进入前需要登录或注册 AI/HUB 账号。</p>
+      <div class="lx-chooser-grid">
+        <button type="button" class="lx-choice" data-vdi="linux">
+          <strong>LINUX 云电脑</strong>
+          <span>浏览器里的 Debian 桌面与终端</span>
+        </button>
+        <button type="button" class="lx-choice" data-vdi="windows">
+          <strong>WINDOWS 11 云电脑</strong>
+          <span>登录后查看</span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <section class="lx-chooser" id="lx-auth" hidden>
+    <div class="lx-chooser-card">
+      <p class="lx-chooser-kicker">需要账号</p>
+      <h1>请先注册或登录</h1>
+      <p id="lx-auth-copy">打开云电脑前，请先登录或注册 AI/HUB 账号。登录后会回到你刚才的选择。</p>
+      <div class="lx-chooser-actions">
+        <a class="lx-home" id="lx-auth-login" href="/#/auth/login">登录</a>
+        <a class="lx-link" id="lx-auth-register" href="/#/auth/register">注册</a>
+        <button type="button" class="lx-link" id="lx-auth-back">返回选择</button>
+      </div>
+    </div>
+  </section>
+  <section class="lx-chooser" id="lx-windows" hidden>
+    <div class="lx-chooser-card">
+      <p class="lx-chooser-kicker">ReactOS</p>
+      <h1>这里将提供 ReactOS 云电脑</h1>
+      <p>这一项准备接入 ReactOS，不是微软的 Windows 11。当前还没有放入 ReactOS 镜像，因此还不能启动系统。你可以返回选择页，改用已经开放的 LINUX 云电脑。</p>
+      <div class="lx-chooser-actions">
+        <button type="button" class="lx-home" id="lx-windows-linux">改用 LINUX 云电脑</button>
+        <button type="button" class="lx-link" id="lx-windows-back">返回选择</button>
+      </div>
+    </div>
+  </section>
   <section class="lx-fallback" id="lx-fallback" hidden>
     <h1>当前浏览器还不能运行云电脑</h1>
     <p>这套 Debian 桌面需要浏览器支持 JSPI（JavaScript Promise Integration）。请改用下面版本后再打开本页：</p>
@@ -48,7 +90,7 @@
     <p id="lx-fallback-detail"></p>
     <a class="lx-home" href="/">返回 AI 工具首页</a>
   </section>
-  <section class="lx-boot" id="lx-boot">
+  <section class="lx-boot" id="lx-boot" hidden>
     <div class="lx-boot-card">
       <div class="lx-boot-ring" id="lx-boot-ring" aria-hidden="true"></div>
       <strong id="lx-boot-title">正在启动 Debian</strong>
@@ -68,6 +110,7 @@
   </section>
   <section class="lx-desktop" id="lx-desktop" hidden>
     <div class="lx-wallpaper" aria-hidden="true"></div>
+    <p class="lx-wallpaper-credit">Photo by Andrew Ridley on Unsplash</p>
     <header class="lx-menubar">
       <button type="button" class="lx-menu-btn" id="lx-apps-btn">Applications</button>
       <button type="button" class="lx-menu-btn" id="lx-places-btn">Places</button>

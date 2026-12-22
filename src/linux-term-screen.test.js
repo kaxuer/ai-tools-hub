@@ -34,3 +34,12 @@ test("cursor movement and SGR sequences do not leak into the text", () => {
   assert.match(screen.toText(), /ok/);
   assert.doesNotMatch(screen.toHtml(), /\x1b/);
 });
+
+test("ANSI black and dim text stay light enough to read on the dark terminal", () => {
+  const screen = createTermScreen({ cols: 16, rows: 2 });
+  screen.write("\x1b[30mblack\x1b[0m \x1b[90mdim\x1b[0m");
+  const html = screen.toHtml();
+  assert.match(html, /color:#d5ddd2/);
+  assert.match(html, /color:#eef3ea/);
+  assert.doesNotMatch(html, /color:#1b1f1c/);
+});

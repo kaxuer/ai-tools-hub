@@ -47,6 +47,8 @@ test("coarse pointer tap keeps the hidden ime focused", async () => {
   assert.match(app, /termEl\.tabIndex = isCoarsePointer\(\) \? -1 : 0/);
   assert.match(app, /> 12/);
   assert.match(app, /readv/);
+  assert.match(app, /isPhoneLayout\(\)/);
+  assert.match(app, /setNoteOpen\(!isPhoneLayout\(\)\)/);
 });
 
 test("linux page exposes the desktop shell, launcher and keyboard controls", async () => {

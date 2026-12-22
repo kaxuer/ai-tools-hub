@@ -31,6 +31,7 @@ test("linux assets get the right MIME types", () => {
   assert.equal(linuxContentType("/linux/ime.js"), "text/javascript; charset=utf-8");
   assert.equal(linuxContentType("/linux/boot-error.js"), "text/javascript; charset=utf-8");
   assert.equal(linuxContentType("/linux/distros/debian.erofs"), "application/octet-stream");
+  assert.equal(linuxContentType("/linux/assets/wallpaper.jpg"), "image/jpeg");
 });
 
 test("byte ranges cover open, closed, and suffix forms", () => {

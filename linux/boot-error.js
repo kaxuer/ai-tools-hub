@@ -122,9 +122,9 @@ export function diagnoseEnv({ isolated, jspi, ua } = {}) {
   return `crossOriginIsolated=${isolated === true ? "true" : "false"}；JSPI=${jspi ? "可用" : "不可用"}；浏览器=${uaSummary(ua)}`;
 }
 
-export function kernelAttempts({ isolated = false, opfs = false } = {}) {
+export function kernelAttempts({ isolated = false, opfs = false, backend } = {}) {
   const attempts = [];
-  const preferred = opfs ? "opfs" : "idb";
+  const preferred = backend === "idb" || backend === "opfs" ? backend : (opfs ? "opfs" : "idb");
   attempts.push({
     id: "preferred",
     stage: `创建内核（${preferred.toUpperCase()}）`,
@@ -133,25 +133,15 @@ export function kernelAttempts({ isolated = false, opfs = false } = {}) {
     gl: true,
     gpu: true
   });
-  if (preferred === "opfs") {
-    attempts.push({
-      id: "idb",
-      stage: "创建内核（IDB）",
-      worker: isolated,
-      backend: "idb",
-      gl: true,
-      gpu: true
-    });
-  }
   attempts.push({
     id: "no-gpu",
     stage: "创建内核（关闭 GPU）",
     worker: isolated,
-    backend: "idb",
+    backend: preferred,
     gl: false,
     gpu: false
   });
-  if (isolated) {
+  if (isolated && preferred === "idb") {
     attempts.push({
       id: "main-thread",
       stage: "创建内核（主线程）",
