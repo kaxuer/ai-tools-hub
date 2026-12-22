@@ -56,10 +56,11 @@
       </div>
     </div>
   </section>
-  <section class="lx-chooser" id="lx-auth" hidden>
-    <div class="lx-chooser-card">
+  <div class="lx-auth-modal" id="lx-auth" hidden role="dialog" aria-modal="true" aria-labelledby="lx-auth-title">
+    <div class="lx-chooser-card lx-auth-card">
+      <button type="button" class="lx-auth-close" id="lx-auth-close" aria-label="关闭登录提示">×</button>
       <p class="lx-chooser-kicker">需要账号</p>
-      <h1>请先注册或登录</h1>
+      <h1 id="lx-auth-title">必须注册或登录才能继续</h1>
       <p id="lx-auth-copy">打开云电脑前，请先登录或注册 AI/HUB 账号。登录后会回到你刚才的选择。</p>
       <div class="lx-chooser-actions">
         <a class="lx-home" id="lx-auth-login" href="/#/auth/login">登录</a>
@@ -67,7 +68,7 @@
         <button type="button" class="lx-link" id="lx-auth-back">返回选择</button>
       </div>
     </div>
-  </section>
+  </div>
   <section class="lx-chooser" id="lx-windows" hidden>
     <div class="lx-chooser-card">
       <p class="lx-chooser-kicker">ReactOS</p>

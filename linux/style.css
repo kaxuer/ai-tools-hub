@@ -72,7 +72,7 @@ button, a { font: inherit; }
 .lx-boot, .lx-fallback {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
 }
-.lx-boot[hidden], .lx-fallback[hidden], .lx-desktop[hidden], .lx-window[hidden], .lx-keys[hidden], .lx-boot-fail[hidden], .lx-chooser[hidden] { display: none !important; }
+.lx-boot[hidden], .lx-fallback[hidden], .lx-desktop[hidden], .lx-window[hidden], .lx-keys[hidden], .lx-boot-fail[hidden], .lx-chooser[hidden], .lx-auth-modal[hidden] { display: none !important; }
 .lx-chooser {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
   background:
@@ -95,6 +95,18 @@ button, a { font: inherit; }
 .lx-choice span { color: var(--mu); font-size: 12px; }
 .lx-choice:hover, .lx-choice:focus-visible { border-color: rgba(185,242,120,.55); background: rgba(185,242,120,.16); }
 .lx-chooser-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lx-auth-modal {
+  position: absolute; inset: 0; z-index: 12;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(0, 0, 0, .48);
+}
+.lx-auth-card { position: relative; width: min(480px, 100%); }
+.lx-auth-close {
+  position: absolute; top: 12px; right: 12px;
+  width: 32px; height: 32px; padding: 0; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.14); background: transparent; color: var(--fg);
+  cursor: pointer; font-size: 18px; line-height: 1;
+}
 .lx-boot-card, .lx-fallback {
   width: min(520px, 100%); background: var(--panel); border: 1px solid var(--ln);
   border-radius: 20px; padding: 28px; text-align: center;
