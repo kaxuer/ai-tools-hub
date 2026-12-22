@@ -83,9 +83,19 @@ button, a { font: inherit; }
 }
 .lx-reactos-bar span { color: var(--mu); font-size: 12px; margin-right: auto; }
 .lx-reactos-screen {
-  flex: 1; min-height: 0; display: grid; place-items: center; overflow: auto; background: #000;
+  flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: #000;
 }
-.lx-reactos-screen canvas { max-width: 100%; max-height: 100%; }
+.lx-reactos-screen canvas {
+  display: block; width: auto; height: auto;
+  max-width: 100%; max-height: 100%; object-fit: contain; cursor: none;
+}
+.lx-reactos-hint {
+  flex: none; margin: 0; padding: 6px 12px;
+  color: #d5e2d6; font-size: 12px; text-align: center;
+  background: rgba(16, 22, 18, .94); border-top: 1px solid var(--ln);
+}
+.lx-reactos-hint[hidden] { display: none !important; }
 .lx-chooser {
   position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
   background:
@@ -322,12 +332,25 @@ body.lx-coarse .lx-ime {
   color: var(--mu) !important;
 }
 .lx-dock {
-  position: absolute; left: 0; right: 0; bottom: 0; transform: none;
+  position: absolute; left: 0; right: 0; top: auto; bottom: 0; transform: none;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  height: 48px; padding: 0 10px;
+  height: 48px; padding: 0 10px; z-index: 5;
   background: rgba(236, 236, 236, .88); border-top: 1px solid rgba(0,0,0,.08);
   color: #222; backdrop-filter: blur(16px);
 }
+.lx-context-menu {
+  position: absolute; z-index: 10; min-width: 188px; padding: 6px;
+  display: flex; flex-direction: column; gap: 2px;
+  background: rgba(246, 246, 246, .96); color: #222;
+  border: 1px solid rgba(0,0,0,.1); border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(0,0,0,.28);
+}
+.lx-context-menu[hidden] { display: none !important; }
+.lx-context-menu button {
+  border: 0; background: transparent; color: #222; text-align: left;
+  padding: 7px 10px; border-radius: 7px; cursor: pointer; font-size: 13px;
+}
+.lx-context-menu button:hover, .lx-context-menu button:focus-visible { background: #d7e8fb; }
 .lx-dock-left, .lx-dock-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .lx-dock-icon, .lx-dock button {
   position: relative; border: 0; border-radius: 8px; padding: 0;

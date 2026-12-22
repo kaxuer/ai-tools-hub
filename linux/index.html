@@ -51,7 +51,7 @@
           <span>浏览器里的 Debian 桌面与终端</span>
         </button>
         <button type="button" class="lx-choice" data-vdi="windows">
-          <strong>WINDOWS 11 云电脑</strong>
+          <strong>WIN系统 云电脑</strong>
           <span>登录后查看</span>
         </button>
       </div>
@@ -71,12 +71,13 @@
   </section>
   <section class="lx-reactos" id="lx-windows" hidden>
     <div class="lx-reactos-bar">
-      <strong>ReactOS 云电脑</strong>
+      <strong>winRos 云电脑</strong>
       <span id="lx-reactos-status">准备启动…</span>
       <button type="button" class="lx-link" id="lx-windows-linux">改用 LINUX 云电脑</button>
       <button type="button" class="lx-link" id="lx-windows-back">返回选择</button>
     </div>
     <div class="lx-reactos-screen" id="lx-reactos-screen"></div>
+    <p class="lx-reactos-hint" id="lx-reactos-hint">点击屏幕锁定鼠标，按 ESC 释放</p>
   </section>
   <section class="lx-fallback" id="lx-fallback" hidden>
     <h1>当前浏览器还不能运行云电脑</h1>
@@ -200,6 +201,13 @@
       </header>
       <pre class="lx-page-body" id="lx-system-body">正在读取系统信息…</pre>
     </article>
+    <div class="lx-context-menu" id="lx-context-menu" hidden role="menu" aria-label="桌面菜单">
+      <button type="button" role="menuitem" data-ctx="term">New Terminal</button>
+      <button type="button" role="menuitem" data-ctx="settings">Settings…</button>
+      <button type="button" role="menuitem" data-ctx="system">System…</button>
+      <button type="button" role="menuitem" data-ctx="apps">Apps…</button>
+      <button type="button" role="menuitem" data-ctx="wallpaper">Change Wallpaper…</button>
+    </div>
     <div class="lx-toast" id="lx-toast" hidden></div>
     <div class="lx-keys" id="lx-keys" hidden>
       <div class="lx-keys-scroll" role="toolbar" aria-label="终端辅助键">

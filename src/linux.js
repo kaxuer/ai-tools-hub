@@ -227,7 +227,7 @@ export async function serveReactosImage(request, env) {
   return serveChunkedImage(request, env, {
     manifestPath: REACTOS_MANIFEST_PATH,
     prefix: REACTOS_CHUNK_PREFIX,
-    label: "ReactOS",
+    label: "winRos",
     requireRange: true
   });
 }
