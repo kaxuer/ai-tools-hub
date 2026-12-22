@@ -23,7 +23,9 @@ test("linux page asks for a VDI choice and login before booting Debian", async (
   assert.match(app, /startReactos/);
   const reactos = await readFile(new URL("../linux/reactos.js", import.meta.url), "utf8");
   assert.match(reactos, /net_device: \{ type: "virtio" \}/);
-  assert.match(reactos, /lock_mouse/);
+  assert.match(reactos, /fixed_chunk_size: DISK_CHUNK_SIZE/);
+  assert.match(reactos, /syncGuestCursor/);
+  assert.match(html, /双击打开/);
   assert.match(app, /WIN系统 云电脑/);
   assert.match(app, /winRos 已就绪/);
   assert.match(css, /\.lx-dock \{[\s\S]*bottom: 0/);
