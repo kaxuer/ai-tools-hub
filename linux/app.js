@@ -880,7 +880,7 @@ async function createKernelWithFallback(sdk, isolated, opfs, backend) {
 }
 
 function showGate(name) {
-  if (chooserEl) chooserEl.hidden = name !== "chooser";
+  if (chooserEl) chooserEl.hidden = name !== "chooser" && name !== "auth";
   if (authEl) authEl.hidden = name !== "auth";
   if (windowsEl) windowsEl.hidden = name !== "windows";
   if (name !== "linux") {
@@ -891,13 +891,25 @@ function showGate(name) {
   }
 }
 
+function closeAuthDialog() {
+  showGate("chooser");
+  setStatus("请选择云电脑", "boot");
+}
+
 function bindGate() {
   document.querySelectorAll("[data-vdi]").forEach((button) => {
     button.addEventListener("click", () => {
       void chooseVdi(button.dataset.vdi);
     });
   });
-  document.getElementById("lx-auth-back")?.addEventListener("click", () => showGate("chooser"));
+  document.getElementById("lx-auth-back")?.addEventListener("click", closeAuthDialog);
+  document.getElementById("lx-auth-close")?.addEventListener("click", closeAuthDialog);
+  authEl?.addEventListener("click", (event) => {
+    if (event.target === authEl) closeAuthDialog();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && authEl && !authEl.hidden) closeAuthDialog();
+  });
   document.getElementById("lx-windows-back")?.addEventListener("click", () => showGate("chooser"));
   document.getElementById("lx-windows-linux")?.addEventListener("click", () => {
     void chooseVdi("linux");
@@ -919,6 +931,7 @@ async function chooseVdi(choice) {
     }
     showGate("auth");
     setStatus("请先登录", "boot");
+    document.getElementById("lx-auth-login")?.focus();
     return;
   }
   if (choice === "windows") {
