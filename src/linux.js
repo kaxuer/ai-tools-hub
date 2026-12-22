@@ -1,5 +1,6 @@
 /** 网页 Linux（/linux）专用：跨域隔离头、静态资源，以及把超限的 Debian 镜像按 Range 拼回去。 */
 import { serveAptProxy } from "./linux-apt.js";
+import { serveWispProxy, WISP_PATH } from "./linux-wisp.js";
 
 export const LINUX_PAGE_PATHS = new Set(["/linux", "/linux/", "/linux.html"]);
 export const LINUX_ASSET_PREFIX = "/linux/";
@@ -272,6 +273,7 @@ export async function serveLinux(request, env) {
   if (pathname === DEBIAN_IMAGE_PATH) return serveDebianImage(request, env);
   if (pathname === REACTOS_IMAGE_PATH) return serveReactosImage(request, env);
   if (pathname === WISP_OFFLINE_PATH) return serveWispOffline(request);
+  if (pathname === WISP_PATH) return serveWispProxy(request, env);
   if (pathname.startsWith("/linux/apt/")) return serveAptProxy(request, env);
   if (pathname.startsWith(LINUX_ASSET_PREFIX)) return serveLinuxAsset(request, env);
   return null;

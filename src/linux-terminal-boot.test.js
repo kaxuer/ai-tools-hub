@@ -103,7 +103,8 @@ test("linux app starts the terminal before attaching Wayland", async () => {
   const wayland = app.indexOf("attachWayland(sdk.wlandClient)");
   assert.ok(start > 0 && wayland > start);
   assert.match(app, /timeout/);
-  assert.match(app, /\/linux\/wisp-offline/);
+  assert.match(app, /\/linux\/wisp/);
+  assert.doesNotMatch(app, /\/linux\/wisp-offline/);
   assert.doesNotMatch(app, /linux-apt-offline\.invalid/);
   assert.match(app, /decorations: "server"/);
   assert.match(app, /startGuestWayland/);
