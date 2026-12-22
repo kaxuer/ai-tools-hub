@@ -43,3 +43,9 @@ test("ANSI black and dim text stay light enough to read on the dark terminal", (
   assert.match(html, /color:#eef3ea/);
   assert.doesNotMatch(html, /color:#1b1f1c/);
 });
+
+test("the waiting cursor is a block on the current cell", () => {
+  const screen = createTermScreen({ cols: 8, rows: 2 });
+  screen.write("~ ");
+  assert.match(screen.toHtml(), /class="lx-term-cursor"/);
+});

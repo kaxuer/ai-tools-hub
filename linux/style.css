@@ -260,7 +260,20 @@ body.lx-keys-visible .lx-window.is-max { bottom: 126px; }
   font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #f4ffe8; outline: none;
   background: #1a2420;
 }
-.lx-term-cursor { background: #f4ffe8; color: #101612; }
+.lx-term-cursor {
+  display: inline-block;
+  min-width: 0.62em;
+  background: #f4ffe8;
+  color: #101612;
+  animation: lx-cursor-blink 1.06s steps(1, end) infinite;
+}
+@keyframes lx-cursor-blink {
+  0%, 49% { background: #f4ffe8; color: #101612; }
+  50%, 100% { background: transparent; color: inherit; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-term-cursor { animation: none; }
+}
 .lx-task-windows { display: flex; gap: 6px; align-items: center; }
 .lx-task-windows button { padding: 6px 8px; font-size: 12px; }
 .lx-ime {
