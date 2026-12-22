@@ -86,6 +86,9 @@ const windowsEl = document.getElementById("lx-windows");
 const authCopyEl = document.getElementById("lx-auth-copy");
 const reactosScreen = document.getElementById("lx-reactos-screen");
 const reactosStatus = document.getElementById("lx-reactos-status");
+const contextMenuEl = document.getElementById("lx-context-menu");
+const wallpaperEl = document.querySelector(".lx-wallpaper");
+const wallpaperCreditEl = document.querySelector(".lx-wallpaper-credit");
 
 const DISTRO_URL = "/linux/distros/debian.erofs";
 const encoder = new TextEncoder();
@@ -110,6 +113,14 @@ let diskEphemeral = false;
 let linuxStarted = false;
 const termScreen = createTermScreen({ cols: 112, rows: 30 });
 const guestJobs = [];
+
+const WALLPAPERS = [
+  { id: "photo", photo: true },
+  { id: "dusk", background: "linear-gradient(165deg, #243044 0%, #c9845a 100%)" },
+  { id: "forest", background: "linear-gradient(165deg, #102018 0%, #3d6b4f 100%)" },
+  { id: "night", background: "linear-gradient(165deg, #0b1020 0%, #2a3d6b 100%)" }
+];
+let wallpaperIndex = 0;
 
 const WELCOME = [
   "欢迎使用云电脑终端。文件会保存在这个浏览器里。",
@@ -774,7 +785,66 @@ async function fillSystemInfo() {
   }
 }
 
+function applyWallpaper(index) {
+  wallpaperIndex = ((index % WALLPAPERS.length) + WALLPAPERS.length) % WALLPAPERS.length;
+  const item = WALLPAPERS[wallpaperIndex];
+  if (!wallpaperEl) return;
+  if (item.photo) {
+    wallpaperEl.style.background = "";
+    if (wallpaperCreditEl) wallpaperCreditEl.hidden = false;
+  } else {
+    wallpaperEl.style.background = item.background;
+    if (wallpaperCreditEl) wallpaperCreditEl.hidden = true;
+  }
+  try { localStorage.setItem("lx-wallpaper", item.id); } catch {}
+}
+
+function restoreWallpaper() {
+  let saved = "";
+  try { saved = localStorage.getItem("lx-wallpaper") || ""; } catch {}
+  const index = Math.max(0, WALLPAPERS.findIndex((item) => item.id === saved));
+  applyWallpaper(index);
+}
+
+function hideContextMenu() {
+  if (contextMenuEl) contextMenuEl.hidden = true;
+}
+
+function showContextMenu(clientX, clientY) {
+  if (!contextMenuEl || !desktopEl) return;
+  contextMenuEl.hidden = false;
+  const desk = desktopEl.getBoundingClientRect();
+  const menu = contextMenuEl.getBoundingClientRect();
+  const left = Math.min(Math.max(8, clientX - desk.left), Math.max(8, desk.width - menu.width - 8));
+  const top = Math.min(Math.max(8, clientY - desk.top), Math.max(8, desk.height - menu.height - 8));
+  contextMenuEl.style.left = `${Math.round(left)}px`;
+  contextMenuEl.style.top = `${Math.round(top)}px`;
+}
+
+async function runContextAction(action) {
+  hideContextMenu();
+  if (action === "term") {
+    setTermVisible(true);
+    if (menubarAppEl) menubarAppEl.textContent = "Terminal";
+    return;
+  }
+  if (action === "settings") {
+    await launchApp("settings");
+    return;
+  }
+  if (action === "system") {
+    await launchApp("system");
+    return;
+  }
+  if (action === "apps") {
+    setLauncherOpen(true);
+    return;
+  }
+  if (action === "wallpaper") applyWallpaper(wallpaperIndex + 1);
+}
+
 function bindDesktop() {
+  restoreWallpaper();
   tickClock();
   setInterval(tickClock, 30000);
   appsBtn?.addEventListener("click", () => setLauncherOpen(launcherEl.hidden));
@@ -793,6 +863,25 @@ function bindDesktop() {
   });
   document.querySelectorAll("[data-page-close]").forEach((button) => {
     button.addEventListener("click", () => setPageWindow(button.dataset.pageClose, false));
+  });
+  desktopEl?.addEventListener("contextmenu", (event) => {
+    if (desktopEl.hidden) return;
+    if (event.target.closest(".lx-window, .lx-dock, .lx-menubar, .lx-launcher, .lx-keys, .lx-context-menu, .lx-sleep, .lx-toast")) return;
+    event.preventDefault();
+    showContextMenu(event.clientX, event.clientY);
+  });
+  contextMenuEl?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-ctx]");
+    if (!button) return;
+    void runContextAction(button.dataset.ctx);
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!contextMenuEl || contextMenuEl.hidden) return;
+    if (event.target.closest("#lx-context-menu")) return;
+    hideContextMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideContextMenu();
   });
 }
 
@@ -921,7 +1010,7 @@ async function chooseVdi(choice) {
   if (!signedIn) {
     if (authCopyEl) {
       authCopyEl.textContent = choice === "windows"
-        ? "选择 WINDOWS 11 云电脑后，需要先登录或注册。登录后会进入 ReactOS 云电脑。"
+        ? "选择 WIN系统 云电脑后，需要先登录或注册。登录后会进入 winRos 云电脑。"
         : "选择 LINUX 云电脑后，需要先登录或注册。登录后会进入 Debian 云电脑。";
     }
     showGate("auth");
@@ -930,7 +1019,7 @@ async function chooseVdi(choice) {
   }
   if (choice === "windows") {
     showGate("windows");
-    setStatus("正在启动 ReactOS", "boot");
+    setStatus("正在启动 winRos", "boot");
     try {
       await startReactos({
         screen: reactosScreen,
@@ -938,11 +1027,11 @@ async function chooseVdi(choice) {
           if (reactosStatus) reactosStatus.textContent = text;
         }
       });
-      if (reactosStatus) reactosStatus.textContent = "ReactOS 已启动";
-      setStatus("ReactOS 已就绪", "ready");
+      if (reactosStatus) reactosStatus.textContent = "winRos 已启动";
+      setStatus("winRos 已就绪", "ready");
     } catch (error) {
       if (reactosStatus) reactosStatus.textContent = String(error?.message || error);
-      setStatus("ReactOS 启动失败", "error");
+      setStatus("winRos 启动失败", "error");
     }
     return;
   }
