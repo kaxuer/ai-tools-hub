@@ -45,6 +45,31 @@ export async function fetchSignedIn(fetchImpl = fetch) {
   }
 }
 
+export async function fetchVdiSystemAccount(fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl("/api/vdi/system-account", { credentials: "same-origin" });
+    const data = await response.json().catch(() => ({}));
+    return { ok: response.ok, status: response.status, data };
+  } catch {
+    return { ok: false, status: 0, data: {} };
+  }
+}
+
+export async function saveVdiSystemAccount(payload, fetchImpl = fetch) {
+  try {
+    const response = await fetchImpl("/api/vdi/system-account", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json().catch(() => ({}));
+    return { ok: response.ok, status: response.status, data };
+  } catch {
+    return { ok: false, status: 0, data: {} };
+  }
+}
+
 export async function fetchAccountUser(fetchImpl = fetch) {
   try {
     const response = await fetchImpl("/api/account", { credentials: "same-origin" });

@@ -24,10 +24,12 @@ import {
   consumeVdiResume,
   fetchAccountUser,
   fetchSignedIn,
+  fetchVdiSystemAccount,
   isMacosTestAccount,
   isPhoneLayout,
   markVdiLoginReturn,
   readVdiChoice,
+  saveVdiSystemAccount,
   writeVdiChoice
 } from "./gate.js";
 import {
@@ -83,9 +85,14 @@ const systemWin = document.getElementById("lx-system-win");
 const settingsBody = document.getElementById("lx-settings-body");
 const systemBody = document.getElementById("lx-system-body");
 const chooserEl = document.getElementById("lx-chooser");
+const systemAccountEl = document.getElementById("lx-system-account");
+const systemAccountForm = document.getElementById("lx-system-account-form");
+const systemAccountErrorEl = document.getElementById("lx-system-account-error");
 const authEl = document.getElementById("lx-auth");
 const windowsEl = document.getElementById("lx-windows");
 const authCopyEl = document.getElementById("lx-auth-copy");
+const titleSubEl = document.querySelector(".lx-title span");
+let savedLinuxAccount = null;
 const macosHintEl = document.getElementById("lx-macos-hint");
 const reactosScreen = document.getElementById("lx-reactos-screen");
 const reactosStatus = document.getElementById("lx-reactos-status");
@@ -976,6 +983,7 @@ async function createKernelWithFallback(sdk, isolated, opfs, backend) {
 
 function showGate(name) {
   if (chooserEl) chooserEl.hidden = name !== "chooser";
+  if (systemAccountEl) systemAccountEl.hidden = name !== "system-account";
   if (authEl) authEl.hidden = name !== "auth";
   if (windowsEl) windowsEl.hidden = name !== "windows";
   if (name !== "linux") {
@@ -986,6 +994,55 @@ function showGate(name) {
   }
 }
 
+function setSystemAccountError(text) {
+  if (!systemAccountErrorEl) return;
+  systemAccountErrorEl.hidden = !text;
+  systemAccountErrorEl.textContent = text || "";
+}
+
+function applySavedLinuxAccount(account) {
+  savedLinuxAccount = account || null;
+  if (!titleSubEl) return;
+  if (!account) {
+    titleSubEl.textContent = "浏览器里的 Debian 桌面";
+    return;
+  }
+  const label = account.displayName || account.username;
+  titleSubEl.textContent = label ? `系统账号 ${label}` : "浏览器里的 Debian 桌面";
+}
+
+async function enterLinuxWithAccount(account) {
+  applySavedLinuxAccount(account);
+  showGate("linux");
+  await startLinux();
+}
+
+async function openLinuxSystemAccount() {
+  const result = await fetchVdiSystemAccount();
+  if (result.status === 401) {
+    if (authCopyEl) {
+      authCopyEl.textContent = "选择 LINUX 云电脑后，需要先登录或注册。登录后会填写系统账号。";
+    }
+    showGate("auth");
+    setStatus("请先登录", "boot");
+    return;
+  }
+  if (!result.ok) {
+    showGate("system-account");
+    setSystemAccountError(result.data?.error || "暂时无法读取已保存的系统账号，请稍后重试。");
+    setStatus("请填写系统账号", "boot");
+    return;
+  }
+  if (result.data?.created && result.data.account) {
+    await enterLinuxWithAccount(result.data.account);
+    return;
+  }
+  setSystemAccountError("");
+  showGate("system-account");
+  setStatus("请填写系统账号", "boot");
+  systemAccountForm?.querySelector("[name=username]")?.focus();
+}
+
 function bindGate() {
   document.querySelectorAll("[data-vdi]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -993,6 +1050,11 @@ function bindGate() {
     });
   });
   document.getElementById("lx-auth-back")?.addEventListener("click", () => showGate("chooser"));
+  document.getElementById("lx-system-account-back")?.addEventListener("click", () => showGate("chooser"));
+  systemAccountForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void submitLinuxSystemAccount();
+  });
   document.getElementById("lx-windows-back")?.addEventListener("click", () => {
     void stopReactos();
     showGate("chooser");
@@ -1034,7 +1096,7 @@ async function chooseVdi(choice) {
     if (authCopyEl) {
       authCopyEl.textContent = choice === "windows"
         ? "选择 WIN系统 云电脑后，需要先登录或注册。登录后会进入 winRos 云电脑。"
-        : "选择 LINUX 云电脑后，需要先登录或注册。登录后会进入 Debian 云电脑。";
+        : "选择 LINUX 云电脑后，需要先登录或注册。登录后会填写系统账号。";
     }
     showGate("auth");
     setStatus("请先登录", "boot");
@@ -1058,8 +1120,31 @@ async function chooseVdi(choice) {
     }
     return;
   }
-  showGate("linux");
-  await startLinux();
+  await openLinuxSystemAccount();
+}
+
+async function submitLinuxSystemAccount() {
+  if (!systemAccountForm) return;
+  const form = new FormData(systemAccountForm);
+  const payload = {
+    displayName: String(form.get("displayName") || ""),
+    username: String(form.get("username") || ""),
+    password: String(form.get("password") || ""),
+    confirmPassword: String(form.get("confirmPassword") || "")
+  };
+  setSystemAccountError("");
+  const result = await saveVdiSystemAccount(payload);
+  if (result.status === 401) {
+    showGate("auth");
+    setStatus("请先登录", "boot");
+    return;
+  }
+  if (!result.ok) {
+    setSystemAccountError(result.data?.error || "系统账号保存失败，请稍后重试。");
+    return;
+  }
+  systemAccountForm.reset();
+  await enterLinuxWithAccount(result.data?.account || { username: payload.username, displayName: payload.displayName });
 }
 
 async function runVdiGate() {

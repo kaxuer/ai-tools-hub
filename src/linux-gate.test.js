@@ -18,6 +18,8 @@ test("linux page asks for a VDI choice and login before booting Debian", async (
   assert.doesNotMatch(app, /cursor\.com\/agents/);
   assert.doesNotMatch(html, /WINDOWS 11/);
   assert.match(html, /id="lx-chooser"/);
+  assert.match(html, /id="lx-system-account"/);
+  assert.match(html, /创建系统账号/);
   assert.match(html, /id="lx-auth"/);
   assert.match(html, /id="lx-windows"/);
   assert.match(html, /winRos 云电脑/);
@@ -42,6 +44,7 @@ test("linux page asks for a VDI choice and login before booting Debian", async (
   assert.match(css, /wallpaper\.jpg/);
   assert.match(html, /Andrew Ridley/);
   assert.match(app, /runVdiGate/);
+  assert.match(app, /openLinuxSystemAccount/);
   assert.match(app, /mode: "persistent"/);
   assert.match(app, /resolveDiskBackend/);
   assert.match(app, /vm\?\.sync/);
