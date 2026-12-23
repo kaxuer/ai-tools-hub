@@ -46,6 +46,8 @@ test("linux page asks for a VDI choice and login before booting Debian", async (
   assert.match(app, /runVdiGate/);
   assert.match(app, /openLinuxSystemAccount/);
   assert.match(app, /mode: "persistent"/);
+  assert.match(app, /name: linuxDiskName/);
+  assert.match(html, /id="lx-term-title"/);
   assert.match(app, /resolveDiskBackend/);
   assert.match(app, /vm\?\.sync/);
 });
