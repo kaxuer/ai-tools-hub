@@ -18,6 +18,7 @@
 <link rel="modulepreload" href="/linux/desktop.js?v=3">
 <link rel="modulepreload" href="/linux/gate.js?v=3">
 <link rel="modulepreload" href="/linux/persist.js?v=3">
+<link rel="modulepreload" href="/linux/guest-account.js?v=1">
 <link rel="modulepreload" href="/linux/reactos.js?v=3">
 </head>
 <body>
@@ -60,6 +61,36 @@
         </button>
       </div>
       <p class="lx-chooser-hint" id="lx-macos-hint" hidden>当前仅限指定测试账号使用</p>
+    </div>
+  </section>
+  <section class="lx-chooser" id="lx-system-account" hidden>
+    <div class="lx-chooser-card lx-system-account-card">
+      <p class="lx-chooser-kicker">LINUX 云电脑</p>
+      <h1>创建系统账号</h1>
+      <p id="lx-system-account-copy">请填写这台云电脑的系统账号。提交后会作为这台系统的相关信息保存在平台上，并绑定当前登录的网站账号。</p>
+      <form id="lx-system-account-form" class="lx-system-account-form">
+        <label>
+          系统显示名称（可选）
+          <input name="displayName" maxlength="80" autocomplete="off" placeholder="例如：我的 Debian">
+        </label>
+        <label>
+          系统用户名
+          <input name="username" required maxlength="32" autocomplete="username" placeholder="例如：debian">
+        </label>
+        <label>
+          系统密码
+          <input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        </label>
+        <label>
+          确认密码
+          <input name="confirmPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+        </label>
+        <p class="lx-form-error" id="lx-system-account-error" hidden></p>
+        <div class="lx-chooser-actions">
+          <button type="submit" class="lx-home">保存并进入</button>
+          <button type="button" class="lx-link" id="lx-system-account-back">返回选择</button>
+        </div>
+      </form>
     </div>
   </section>
   <section class="lx-chooser" id="lx-auth" hidden>
@@ -153,7 +184,7 @@
     </div>
     <article class="lx-window" id="lx-term-win">
       <header class="lx-window-bar">
-        <span>终端 · user@debian</span>
+        <span id="lx-term-title">终端 · user@debian</span>
         <div class="lx-win-controls">
           <button type="button" class="lx-win-keyboard" id="lx-term-keyboard" aria-label="打开键盘">键盘</button>
           <button type="button" data-win="min" aria-label="最小化终端">–</button>

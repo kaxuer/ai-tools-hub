@@ -1,5 +1,6 @@
 import { onRequest as handleAuth } from "../functions/api/auth/[[path]].js";
 import * as account from "../functions/api/account.js";
+import * as vdiSystemAccount from "../functions/api/vdi-system-account.js";
 import * as progress from "../functions/api/progress.js";
 import * as health from "../functions/api/health.js";
 import * as chat from "../functions/api/chat.js";
@@ -35,6 +36,10 @@ async function route(request, env) {
 
   if (pathname === "/api/account") {
     return handleEndpoint(account, request, env);
+  }
+
+  if (pathname === "/api/vdi/system-account") {
+    return handleEndpoint(vdiSystemAccount, request, env);
   }
 
   if (pathname === "/api/progress") {
