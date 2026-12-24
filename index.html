@@ -52,7 +52,12 @@ document.getElementById("skip-to-content").addEventListener("click", function ()
   <a class="mk" href="/" aria-label="AI/HUB 首页">AI<span>/</span>HUB</a>
   <input class="nav-open" id="nav-open" type="checkbox">
   <label class="nav-toggle" for="nav-open" aria-controls="site-nav">菜单</label>
+  <label class="nav-backdrop" for="nav-open" aria-label="关闭菜单"></label>
   <nav id="site-nav" aria-label="主导航">
+    <div class="nav-drawer-head">
+      <span class="nav-drawer-brand">AI<span>/</span>HUB</span>
+      <label class="nav-close" for="nav-open">关闭</label>
+    </div>
     <div class="nav-group nav-drop" data-nav-drop aria-label="找工具">
       <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-tools" aria-haspopup="true">找工具</button>
       <div class="nav-drop-menu" id="nav-tools">
