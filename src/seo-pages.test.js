@@ -21,10 +21,12 @@ test("indexable pages have unique titles, descriptions, and canonical URLs", () 
 test("tool library HTML lists tools and links to real URLs", () => {
   const home = byPath.get("/");
   assert.ok(home);
-  for (const name of ["DeepSeek", "千问", "文心（百度）", "Grok Build"]) {
+  for (const name of ["DeepSeek", "千问", "文心（百度）", "Grok Build", "NextChat", "big-AGI"]) {
     assert.ok(home.main.includes(name), name);
   }
   assert.match(home.main, /href="\/tool\/qwen"/);
+  assert.match(home.main, /href="\/agents\/nextchat"/);
+  assert.match(home.main, /href="\/agents\/big-agi"/);
   assert.match(home.main, /href="\/companies"/);
   assert.match(home.main, /href="\/careers"/);
   assert.match(home.main, /href="\/role\/secretary"/);
@@ -52,6 +54,10 @@ test("company, career, and tool pages include Chinese content", () => {
   assert.match(qwen.main, /href="\/companies\/%E9%98%BF%E9%87%8C%E5%B7%B4%E5%B7%B4"/);
   const deepseek = byPath.get("/tool/deepseek");
   assert.match(deepseek.main, /href="\/tutorials\/deepseek"/);
+  const nextchat = byPath.get("/tool/nextchat");
+  assert.match(nextchat.main, /href="\/agents\/nextchat"/);
+  const bigagi = byPath.get("/tool/bigagi");
+  assert.match(bigagi.main, /href="\/agents\/big-agi"/);
 });
 
 test("old hash bookmarks redirect to real URLs, and account routes stay on the hash", () => {

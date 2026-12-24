@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>开源智能体 · AI/HUB</title>
+<meta name="description" content="在 AI/HUB 使用接入的开源智能体 NextChat 与 big-AGI，自行选择大模型。真正对话需要你自己的 API 密钥。">
+<link rel="canonical" href="https://toai.work/agents">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/agents.css">
+</head>
+<body>
+<header class="top">
+  <a class="mk" href="/" aria-label="AI/HUB 首页">AI<span>/</span>HUB</a>
+  <input class="nav-open" id="nav-open" type="checkbox">
+  <label class="nav-toggle" for="nav-open" aria-controls="site-nav">菜单</label>
+  <nav id="site-nav" aria-label="主导航">
+    <a class="l" href="/">工具库</a>
+    <a class="l on" href="/agents">开源智能体</a>
+    <a class="l" href="/#/tutorials">场景教程</a>
+  </nav>
+</header>
+<main class="ag-page">
+  <section class="ag-hero">
+    <span class="eyebrow">OPEN SOURCE AGENTS / 开源智能体</span>
+    <h1>选一个智能体，<br>再选你要用的大模型。</h1>
+    <p>这里接入了两个可在本站直接打开的开源项目。界面是中文。你可以切换 DeepSeek、OpenAI、Kimi、千问、Grok 等模型。本站不会用网站额度替访客免费调用，也不会重新打开原来的 AI 助手。</p>
+  </section>
+  <div class="ag-warn">真正对话需要你自己的模型 API 密钥。密钥只保存在你的浏览器里，服务器只在当次请求中转发，不会写入数据库或代码。没有密钥时可以先看界面和演示回复。</div>
+  <div class="ag-grid">
+    <article class="ag-card">
+      <span class="eyebrow">MIT · 对话前端</span>
+      <h2>NextChat</h2>
+      <p>来自 ChatGPTNextWeb/NextChat。适合连续对话、切换模型和保留本地记录。原项目是需要单独部署的 Next.js 应用，本站接入的是可在 Cloudflare 网站上使用的中文对话界面。</p>
+      <p class="ag-meta">仓库：github.com/ChatGPTNextWeb/NextChat · 许可证 MIT</p>
+      <a class="btn" href="/agents/nextchat">打开 NextChat →</a>
+    </article>
+    <article class="ag-card">
+      <span class="eyebrow">MIT · 多智能体工作台</span>
+      <h2>big-AGI</h2>
+      <p>来自 enricoros/big-AGI。适合在对话中切换模型，并用 Beam 把同一个问题同时发给两个模型比较。原项目同样需要单独部署，本站接入的是可在本站使用的中文工作台。</p>
+      <p class="ag-meta">仓库：github.com/enricoros/big-AGI · 许可证 MIT</p>
+      <a class="btn" href="/agents/big-agi">打开 big-AGI →</a>
+    </article>
+  </div>
+  <div class="ag-links">
+    <a class="btn" href="/">← 返回工具库</a>
+    <a class="btn" href="/tool/nextchat">NextChat 介绍</a>
+    <a class="btn" href="/tool/bigagi">big-AGI 介绍</a>
+  </div>
+</main>
+<footer class="ft">
+  <div class="ft-main"><span class="ft-brand">AI/HUB</span><span>开源智能体预览，不使用本站模型额度</span></div>
+</footer>
+</body>
+</html>

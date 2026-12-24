@@ -19,6 +19,10 @@ try { await cp("icons", "dist/icons", { recursive: true }); } catch {}
 await cp("assets/og.png", "dist/og.png");
 try { await cp("css/linux-fab.css", "dist/css/linux-fab.css"); } catch {}
 try { await cp("js/linux-fab.js", "dist/js/linux-fab.js"); } catch {}
+try { await cp("agents", "dist/agents", { recursive: true }); } catch {}
+try { await cp("css/agents.css", "dist/css/agents.css"); } catch {}
+try { await cp("js/agents.js", "dist/js/agents.js"); } catch {}
+try { await cp("js/agents-data.js", "dist/js/agents-data.js"); } catch {}
 
 // ---------- 首页 ----------
 // 给 css/js 地址加内容指纹（?v=xxxx），更新后访客不会被旧缓存卡住；引用的文件不存在时直接让构建失败
@@ -360,7 +364,7 @@ for (const page of indexable) {
 const xml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 await emitLinuxAssets();
 
-const urls = [...indexable.map(page => `${SITE}${page.path === "/" ? "/" : page.path}`), `${SITE}/linux`, ...pages.map(p => `${SITE}/tutorials/${p.slug}`), ...caseData.map(item => `${SITE}/cases/${item.slug}`)];
+const urls = [...indexable.map(page => `${SITE}${page.path === "/" ? "/" : page.path}`), `${SITE}/linux`, `${SITE}/agents`, `${SITE}/agents/nextchat`, `${SITE}/agents/big-agi`, ...pages.map(p => `${SITE}/tutorials/${p.slug}`), ...caseData.map(item => `${SITE}/cases/${item.slug}`)];
 await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${xml(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
 await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`build ok: ${indexable.length} 个可索引页面 + ${pages.length} 个教程页 + ${caseData.length} 个实战案例`);

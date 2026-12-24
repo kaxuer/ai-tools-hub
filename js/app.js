@@ -30,6 +30,12 @@ function home(){
   <section class="sec"><div class="intro"><div><span class="eyebrow">LEARN BY DOING</span><h2>不只告诉你有什么，<br>也带你做出结果。</h2></div></div>
     <a class="tutorial-card" href="/#/tutorial/creator"><span class="eyebrow">CREATOR WORKFLOW · 单条视频试跑</span><h3>我是抖音创作者，怎么让 AI 帮我剪视频？</h3><p>从挑选工具、注册安装、准备素材，到 AI 辅助剪辑、人工审核和发布，按步骤跑通第一条视频。</p><span class="tag">打开完整教程 →</span></a>
   </section>
+  <section class="sec" id="agents"><div class="intro"><div><span class="eyebrow">OPEN SOURCE AGENTS</span><h2>在本站试用开源智能体</h2></div><a class="l" href="/agents">查看全部 →</a></div>
+    <div class="tutorial-grid">
+      <a class="tutorial-card" href="/agents/nextchat"><span class="eyebrow">NextChat · MIT</span><h3>自选大模型来对话</h3><p>接入开源项目 NextChat 的用法：切换 DeepSeek、OpenAI、Kimi、千问等模型。真正对话需要你自己的 API 密钥。</p><span class="tag">打开 NextChat →</span></a>
+      <a class="tutorial-card" href="/agents/big-agi"><span class="eyebrow">big-AGI · MIT</span><h3>换模型，或并排比较</h3><p>接入开源项目 big-AGI 的用法：设置角色、切换模型，或用 Beam 同时比较两个模型。</p><span class="tag">打开 big-AGI →</span></a>
+    </div>
+  </section>
   <section class="sec" id="tools"><div class="intro"><div><span class="eyebrow">THE TOOL DIRECTORY</span><h2>找到适合你的工具</h2></div><a class="l" href="/#/pick">不知道选什么？帮我推荐 →</a></div>
   ${browseTabs('use')}
   <div class="bar"><div class="cats" id="cats"></div><input id="q" aria-label="搜索 AI 工具" placeholder="搜索工具、厂商或用途…" value="${esc(kw)}"></div><div id="ix"></div></section>
@@ -224,7 +230,7 @@ function tool(id){
   A.innerHTML=`<section class="pg"><a class="mono back" href="/">← 索引</a>
   <h1 class="big">${t.n}</h1>
   <div class="gr">${facts}</div>
-  <p class="lead">${t.d}</p><a class="btn" target="_blank" rel="noopener" href="${t.u}">前往官网 ↗</a><a class="btn" href="/#/compare">去对比 →</a>${GUIDES[t.id]?`<a class="btn" href="${GUIDES[t.id]}">详细教程 →</a>`:''}
+  <p class="lead">${t.d}</p>${t.local?`<a class="btn" href="${t.local}">在本站打开 →</a>`:''}<a class="btn" target="_blank" rel="noopener" href="${t.u}">${t.local?'查看开源仓库 ↗':'前往官网 ↗'}</a><a class="btn" href="/#/compare">去对比 →</a>${GUIDES[t.id]?`<a class="btn" href="${GUIDES[t.id]}">详细教程 →</a>`:''}
   ${toolGuideBlock(t.id)}${steps}${prompt}${notes}
   <div class="nx"><a href="/tool/${pv.id}">← ${pv.n}</a><a href="/tool/${nx.id}">${nx.n} →</a></div></section>`;
 }
