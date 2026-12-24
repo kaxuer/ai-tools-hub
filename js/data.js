@@ -44,7 +44,9 @@ const T=[
 {id:'kimiclaw',n:'Kimi Claw',co:'月之暗面',c:'agent',added:1,cn:1,freeNote:'云端需会员，插件关联可免费',u:'https://www.kimi.com/bot',d:'零部署的云端自动化平台，可 7×24 常驻云端运行，并能接入飞书、微信等平台做机器人'},
 {id:'qoder',n:'Qoder CN',co:'阿里巴巴',c:'code',added:1,cn:1,f:1,old:'通义灵码',u:'https://qoder.cn/',d:'阿里云的智能编码助手，提供代码补全、智能问答、多文件修改和编程智能体，支持 IDE 及 VS Code、JetBrains 等插件'},
 {id:'ima',n:'ima',co:'腾讯',c:'office',added:1,cn:1,u:'https://ima.qq.com',d:'腾讯的 AI 知识管家：以个人或团队知识库为基础，导入文件、网页、音频等资料后，可基于知识库问答并溯源原文，辅助阅读和写作'},
-{id:'grokbuild',n:'Grok Build',co:'xAI',c:'code',added:1,u:'https://grok.com/product/build',d:'xAI 的自主 AI 编程智能体平台，供工程团队把编码任务交给智能体处理'}
+{id:'grokbuild',n:'Grok Build',co:'xAI',c:'code',added:1,u:'https://grok.com/product/build',d:'xAI 的自主 AI 编程智能体平台，供工程团队把编码任务交给智能体处理'},
+{id:'nextchat',n:'NextChat',co:'NextChat',c:'agent',added:1,u:'https://github.com/ChatGPTNextWeb/NextChat',local:'/agents/nextchat',p:'软件开源免费；真正对话需自备模型 API 密钥',d:'开源对话前端。可在本站选择 DeepSeek、OpenAI、Kimi、千问等大模型。完整上游项目需单独部署，本站提供可直接打开的中文界面',st:'打开本站 NextChat 页面|选择模型服务商和大模型|没有密钥时可先看演示；真正对话时填写你自己的 API 密钥',q:'请用条目列出学习提示词的三个练习，并说明每一步要检查什么。',pro:'可自选多家大模型|密钥留在访客浏览器，不使用本站助手额度',con:'完整 NextChat 应用不能直接跑在本站 Worker 上；这里接入的是可在本站使用的对话界面'},
+{id:'bigagi',n:'big-AGI',co:'big-AGI',c:'agent',added:1,u:'https://github.com/enricoros/big-AGI',local:'/agents/big-agi',p:'软件开源免费；真正对话需自备模型 API 密钥',d:'开源多智能体工作台。可切换大模型，并用 Beam 同时比较两个模型的回答。完整上游项目需单独部署，本站提供可直接打开的中文界面',st:'打开本站 big-AGI 页面|选择主模型和对比模型|需要时填写角色说明，再用发送或 Beam 对比',q:'请从学习者和上班族两个角度，比较先学提示词还是先学工作流。',pro:'支持中途换模型|Beam 可并排比较两个模型',con:'完整 big-AGI 应用不能直接跑在本站 Worker 上；Beam 会按你自己的 API 账户计两次调用'}
 ];
 
 // 独立详细教程页（对应 content/tutorials/ 下的文件名）：工具 id → 地址

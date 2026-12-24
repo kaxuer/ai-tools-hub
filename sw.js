@@ -19,6 +19,9 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname === "/linux" || url.pathname === "/linux/" || url.pathname === "/linux.html" || url.pathname.startsWith("/linux/")) {
     return;
   }
+  if (url.pathname === "/agents" || url.pathname.startsWith("/agents/") || url.pathname.startsWith("/js/agents") || url.pathname === "/css/agents.css") {
+    return;
+  }
   // Always try network first for chat files and HTML
   if (url.pathname.includes('chat.') || url.pathname === '/' || url.pathname.endsWith('.html')) {
     e.respondWith(

@@ -3,6 +3,7 @@ import * as account from "../functions/api/account.js";
 import * as progress from "../functions/api/progress.js";
 import * as health from "../functions/api/health.js";
 import * as chat from "../functions/api/chat.js";
+import * as agentsChat from "../functions/api/agents-chat.js";
 import * as transcribe from "../functions/api/transcribe.js";
 import { AuthConfigError } from "./auth.js";
 import { httpsRedirect } from "./https-redirect.js";
@@ -46,6 +47,10 @@ async function route(request, env) {
 
   if (pathname === "/api/chat") {
     return handleEndpoint(chat, request, env);
+  }
+
+  if (pathname === "/api/agents/chat") {
+    return handleEndpoint(agentsChat, request, env);
   }
 
   if (pathname === "/api" || pathname.startsWith("/api/")) {

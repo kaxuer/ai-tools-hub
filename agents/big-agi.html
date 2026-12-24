@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>big-AGI · 开源智能体 · AI/HUB</title>
+<meta name="description" content="在 AI/HUB 打开 big-AGI 风格工作台，选择或对比大模型。真正对话需要你自己的 API 密钥。">
+<link rel="canonical" href="https://toai.work/agents/big-agi">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/agents.css">
+</head>
+<body data-agent="bigagi">
+<header class="top">
+  <a class="mk" href="/" aria-label="AI/HUB 首页">AI<span>/</span>HUB</a>
+  <input class="nav-open" id="nav-open" type="checkbox">
+  <label class="nav-toggle" for="nav-open" aria-controls="site-nav">菜单</label>
+  <nav id="site-nav" aria-label="主导航">
+    <a class="l" href="/">工具库</a>
+    <a class="l on" href="/agents">开源智能体</a>
+    <a class="l" href="/agents/nextchat">NextChat</a>
+  </nav>
+</header>
+<main class="ag-page">
+  <section class="ag-hero">
+    <span class="eyebrow">BIG-AGI · MIT</span>
+    <h1>big-AGI</h1>
+    <p>这是多智能体工作台：可选模型、可设角色，也可用 Beam 同时比较两个模型。完整上游项目见 <a href="https://github.com/enricoros/big-AGI" target="_blank" rel="noopener">enricoros/big-AGI</a>。本页按其自备密钥、多模型切换的用法接入本站。</p>
+  </section>
+  <div class="ag-warn">Beam 一次会调用两次模型，费用记在你自己的 API 账户上。没有密钥时只显示演示结果，不会产生费用。</div>
+  <div class="ag-layout">
+    <aside class="ag-side">
+      <label for="ag-provider">模型服务商</label>
+      <select id="ag-provider"></select>
+      <p class="ag-note" id="ag-hint"></p>
+      <label for="ag-model">主模型</label>
+      <select id="ag-model"></select>
+      <label for="ag-model-custom">或填写主模型名</label>
+      <input id="ag-model-custom" maxlength="80" placeholder="可留空">
+      <label for="ag-model-b">Beam 对比模型</label>
+      <select id="ag-model-b"></select>
+      <label for="ag-model-b-custom">或填写对比模型名</label>
+      <input id="ag-model-b-custom" maxlength="80" placeholder="可留空">
+      <div id="ag-custom" hidden>
+        <label for="ag-base">自定义接口地址</label>
+        <input id="ag-base" maxlength="200" placeholder="https://example.com/v1">
+      </div>
+      <label for="ag-persona">智能体角色</label>
+      <input id="ag-persona" maxlength="500" placeholder="例如：你是一名耐心的中文学习助手">
+      <label for="ag-key">你的 API 密钥</label>
+      <input id="ag-key" type="password" maxlength="512" autocomplete="off" placeholder="只留在你的浏览器">
+      <label><input id="ag-persist" type="checkbox"> 在这台设备记住密钥</label>
+      <div class="ag-actions">
+        <button class="btn" type="button" id="ag-clear">清除本机密钥</button>
+      </div>
+    </aside>
+    <section class="ag-chat">
+      <div class="ag-log" id="ag-log" aria-live="polite"></div>
+      <div class="ag-compose">
+        <textarea id="ag-input" maxlength="4000" placeholder="输入问题。发送走主模型，Beam 会同时比较两个模型"></textarea>
+        <button class="btn" type="button" id="ag-send">发送</button>
+        <button class="btn" type="button" id="ag-beam">Beam 对比</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="/js/agents-data.js"></script>
+<script src="/js/agents.js"></script>
+</body>
+</html>
