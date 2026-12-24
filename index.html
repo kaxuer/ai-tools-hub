@@ -52,24 +52,38 @@ document.getElementById("skip-to-content").addEventListener("click", function ()
   <a class="mk" href="/" aria-label="AI/HUB 首页">AI<span>/</span>HUB</a>
   <input class="nav-open" id="nav-open" type="checkbox">
   <label class="nav-toggle" for="nav-open" aria-controls="site-nav">菜单</label>
+  <label class="nav-backdrop" for="nav-open" aria-label="关闭菜单"></label>
   <nav id="site-nav" aria-label="主导航">
-    <div class="nav-group" aria-label="找工具">
-      <a class="l" href="/">工具库</a>
-      <a class="l" href="/companies">按公司浏览</a>
-      <a class="l" href="/careers">按职业找工具</a>
-      <a class="l" href="/#/pick">帮我选</a>
-      <a class="l" href="/agents">开源智能体</a>
+    <div class="nav-drawer-head">
+      <span class="nav-drawer-brand">AI<span>/</span>HUB</span>
+      <label class="nav-close" for="nav-open">关闭</label>
     </div>
-    <div class="nav-group" aria-label="学习">
-      <a class="l" href="/#/start">新手入门</a>
-      <a class="l" href="/#/tutorials">场景教程</a>
-      <a class="l" href="/#/compare">工具对比</a>
+    <div class="nav-group nav-drop" data-nav-drop aria-label="找工具">
+      <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-tools" aria-haspopup="true">找工具</button>
+      <div class="nav-drop-menu" id="nav-tools">
+        <a class="l" href="/">工具库</a>
+        <a class="l" href="/companies">按公司浏览</a>
+        <a class="l" href="/careers">按职业找工具</a>
+        <a class="l" href="/#/pick">帮我选</a>
+        <a class="l" href="/agents">开源智能体</a>
+      </div>
     </div>
-    <div class="nav-group nav-account" aria-label="账号">
-      <a class="l" href="/#/member">会员进阶</a>
-      <a class="l" href="/#/account" id="nav-account">我的账号</a>
-      <a class="l auth-link" href="/#/auth/login" id="nav-auth">登录 / 注册</a>
+    <div class="nav-group nav-drop" data-nav-drop aria-label="学习">
+      <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-learn" aria-haspopup="true">学习</button>
+      <div class="nav-drop-menu" id="nav-learn">
+        <a class="l" href="/#/start">新手入门</a>
+        <a class="l" href="/#/tutorials">场景教程</a>
+        <a class="l" href="/#/compare">工具对比</a>
+      </div>
     </div>
+    <div class="nav-group nav-drop nav-account" data-nav-drop aria-label="账号">
+      <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-account-menu" aria-haspopup="true">账号</button>
+      <div class="nav-drop-menu" id="nav-account-menu">
+        <a class="l" href="/#/member">会员进阶</a>
+        <a class="l" href="/#/account" id="nav-account">我的账号</a>
+      </div>
+    </div>
+    <a class="l auth-link" href="/#/auth/login" id="nav-auth">登录 / 注册</a>
   </nav>
 </header>
 <main id="app" tabindex="-1"><noscript>本站需要启用 JavaScript 才能显示内容。请开启后刷新页面。</noscript></main>
@@ -83,6 +97,7 @@ document.getElementById("skip-to-content").addEventListener("click", function ()
     <span>本站不提供网络中转或访问限制绕过服务。</span>
   </div>
 </footer>
+<script src="/js/nav.js"></script>
 <script src="/js/data.js?v=a60e70d3"></script>
 <script src="/js/app.js?v=5e6bcd15"></script>
 
