@@ -317,7 +317,9 @@ function ensureAuthUserChip(){
   chip.href='/#/account';
   chip.hidden=true;
   chip.setAttribute('aria-label','我的账号');
-  (nav.querySelector('.nav-account')||nav).appendChild(chip);
+  const account=nav.querySelector('.nav-account');
+  if(account)account.after(chip);
+  else nav.appendChild(chip);
   return chip;
 }
 function setAuthNavigation(signedIn,user){
@@ -710,6 +712,9 @@ function highlightNav(activePath){
     let route=hrefRoute(a.getAttribute('href')||'');
     if(route==='auth') route='account';
     a.classList.toggle('on',activePath!=null&&route===activePath);
+  });
+  document.querySelectorAll('.top [data-nav-drop]').forEach(drop=>{
+    drop.classList.toggle('is-current',!!drop.querySelector('.l.on'));
   });
 }
 function notFound(){
