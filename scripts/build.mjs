@@ -27,7 +27,7 @@ try { await cp("js/agents-data.js", "dist/js/agents-data.js"); } catch {}
 // ---------- 首页 ----------
 // 给 css/js 地址加内容指纹（?v=xxxx），更新后访客不会被旧缓存卡住；引用的文件不存在时直接让构建失败
 let index = await readFile("index.html", "utf8");
-for (const file of ["css/style.css", "js/data.js", "js/app.js"]) {
+for (const file of ["css/style.css", "js/nav.js", "js/data.js", "js/app.js"]) {
   const re = new RegExp('((?:href|src)="(?:/)?' + file.replace(/\./g, '\\.') + ')(?:\\?v=[^"]*)?"');
   if (!re.test(index)) throw new Error("index.html 中没有引用 " + file);
   const hash = await hashOf(file);
@@ -206,11 +206,12 @@ ${sections}
 </div>
 </main>
 ${foot}
+<script src="/js/nav.js"></script>
 <script src="/js/article.js"></script>
 </body>
 </html>
 `;
-  for (const asset of ["css/style.css", "css/article.css", "js/article.js"]) {
+  for (const asset of ["css/style.css", "css/article.css", "js/nav.js", "js/article.js"]) {
     page = page.replaceAll(`"/${asset}"`, `"/${asset}?v=${await hashOf(asset)}"`);
   }
   return page;
@@ -226,7 +227,7 @@ const foot = footMatch[0];
 if (pages.length) {
   await mkdir("dist/tutorials", { recursive: true });
   await mkdir("dist/cases", { recursive: true });
-  const assets = ["css/style.css", "css/article.css", "js/article.js"];
+  const assets = ["css/style.css", "css/article.css", "js/nav.js", "js/article.js"];
   for (const p of pages) {
     const { meta } = p, { html, toc } = render(p.body), url = `${SITE}/tutorials/${p.slug}`;
     const recommendations = renderRecommendations(pluginRecommendations[meta.tool], `${p.slug}.md`);
@@ -269,10 +270,12 @@ ${recommendations}
 </div>
 </main>
 ${foot}
+<script src="/js/nav.js"></script>
 <script src="/js/article.js"></script>
 </body>
 </html>
 `;
+    const assets = ["css/style.css", "css/article.css", "js/nav.js", "js/article.js"];
     for (const a of assets) page = page.replaceAll(`"/${a}"`, `"/${a}?v=${await hashOf(a)}"`);
     await writeFile(`dist/tutorials/${p.slug}.html`, page);
   }
@@ -302,10 +305,12 @@ ${head}
 <div class="nx"><a href="/">← 返回工具库</a><a href="/#/tutorials">浏览场景教程 →</a></div>
 </main>
 ${foot}
+<script src="/js/nav.js"></script>
 </body>
 </html>
 `;
 notFoundPage = notFoundPage.replaceAll('"/css/style.css"', `"/css/style.css?v=${await hashOf("css/style.css")}"`);
+notFoundPage = notFoundPage.replaceAll('"/js/nav.js"', `"/js/nav.js?v=${await hashOf("js/nav.js")}"`);
 await writeFile("dist/404.html", notFoundPage);
 
 // ---------- 可被搜索引擎直接读取的页面 ----------

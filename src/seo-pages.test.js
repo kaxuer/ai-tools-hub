@@ -60,6 +60,16 @@ test("company, career, and tool pages include Chinese content", () => {
   assert.match(bigagi.main, /href="\/agents\/big-agi"/);
 });
 
+test("header keeps every original destination under grouped menus", () => {
+  for (const href of ["/", "/companies", "/careers", "/#/pick", "/agents", "/#/start", "/#/tutorials", "/#/compare", "/#/member", "/#/account", "/#/auth/login"]) {
+    assert.match(shell, new RegExp(`href="${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
+  }
+  assert.match(shell, />找工具</);
+  assert.match(shell, />学习</);
+  assert.match(shell, />账号</);
+  assert.match(shell, /data-nav-drop/);
+});
+
 test("old hash bookmarks redirect to real URLs, and account routes stay on the hash", () => {
   assert.equal(previewRoute(shell, "/", "#/tool/qwen").navigated, "/tool/qwen");
   assert.equal(previewRoute(shell, "/", "#/companies/" + encodeURIComponent("月之暗面")).navigated, "/companies/" + encodeURIComponent("月之暗面"));
