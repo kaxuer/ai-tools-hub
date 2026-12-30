@@ -24,16 +24,20 @@ import {
   consumeVdiResume,
   fetchAccountUser,
   fetchSignedIn,
+  fetchVdiSystemAccount,
   isMacosTestAccount,
   isPhoneLayout,
   markVdiLoginReturn,
   readVdiChoice,
+  saveVdiSystemAccount,
   writeVdiChoice
 } from "./gate.js";
 import {
   diskLogLooksEphemeral,
-  resolveDiskBackend
+  resolveDiskBackend,
+  vdiDiskName
 } from "./persist.js";
+import { provisionLinuxGuestAccount } from "./guest-account.js";
 import { startReactos, stopReactos } from "./reactos.js";
 
 const statusEl = document.getElementById("lx-status");
@@ -83,9 +87,19 @@ const systemWin = document.getElementById("lx-system-win");
 const settingsBody = document.getElementById("lx-settings-body");
 const systemBody = document.getElementById("lx-system-body");
 const chooserEl = document.getElementById("lx-chooser");
+const systemAccountEl = document.getElementById("lx-system-account");
+const systemAccountForm = document.getElementById("lx-system-account-form");
+const systemAccountErrorEl = document.getElementById("lx-system-account-error");
 const authEl = document.getElementById("lx-auth");
 const windowsEl = document.getElementById("lx-windows");
 const authCopyEl = document.getElementById("lx-auth-copy");
+const titleSubEl = document.querySelector(".lx-title span");
+const termTitleEl = document.getElementById("lx-term-title");
+const systemAccountCopyEl = document.getElementById("lx-system-account-copy");
+let savedLinuxAccount = null;
+let pendingLinuxPassword = "";
+let linuxDiskName = "kwdata";
+let linuxPasswordRestore = false;
 const macosHintEl = document.getElementById("lx-macos-hint");
 const reactosScreen = document.getElementById("lx-reactos-screen");
 const reactosStatus = document.getElementById("lx-reactos-status");
@@ -345,7 +359,8 @@ async function startGuestWayland() {
   try {
     const job = await vm.spawn("/bin/sh", ["-lc", "export PATH=\"/usr/lib/kw/bin:/usr/bin:/bin:$PATH\"; command -v wland >/dev/null && wland --boot || true"], {
       pty: false,
-      timeout: 20000
+      timeout: 20000,
+      user: savedLinuxAccount?.username
     });
     job.stdout?.cancel?.();
     job.stderr?.cancel?.();
@@ -599,7 +614,8 @@ async function startTerminal() {
       cols: 112,
       rows: 30,
       term: "xterm-256color",
-      timeout
+      timeout,
+      user: savedLinuxAccount?.username
     }),
     onAttempt(attempt, total) {
       setStage("启动终端");
@@ -769,7 +785,7 @@ async function launchApp(id) {
       app.command
     ].join("; ");
     try {
-      const job = await vm.spawn("/bin/sh", ["-lc", command], { pty: false, timeout: 120000 });
+      const job = await vm.spawn("/bin/sh", ["-lc", command], { pty: false, timeout: 120000, user: savedLinuxAccount?.username });
       guestJobs.push(job);
       showToast(`${app.title} 正在打开图形窗口`);
     } catch (error) {
@@ -927,8 +943,8 @@ async function resetSystem() {
   try { await pty?.close?.(); } catch {}
   try { await vm?.stop(); } catch {}
   const { unkernel } = await loadSdk();
-  try { await unkernel.resetDataDisk({ backend: "opfs" }); } catch {}
-  try { await unkernel.resetDataDisk({ backend: "idb" }); } catch {}
+  try { await unkernel.resetDataDisk({ backend: "opfs", name: linuxDiskName }); } catch {}
+  try { await unkernel.resetDataDisk({ backend: "idb", name: linuxDiskName }); } catch {}
   location.reload();
 }
 
@@ -949,7 +965,7 @@ async function createKernelWithFallback(sdk, isolated, opfs, backend) {
         gl: attempt.gl,
         gpu: attempt.gpu,
         worker: attempt.worker,
-        disks: [{ kind: "data", template: "bundled", backend: attempt.backend, mode: "persistent" }],
+        disks: [{ kind: "data", template: "bundled", backend: attempt.backend, mode: "persistent", name: linuxDiskName }],
         net: aptNetwork(sdk.unkernel, attempt.worker),
         memoryMiB: 768,
         memoryFallbackMiB: [512, 384, 256],
@@ -976,6 +992,7 @@ async function createKernelWithFallback(sdk, isolated, opfs, backend) {
 
 function showGate(name) {
   if (chooserEl) chooserEl.hidden = name !== "chooser";
+  if (systemAccountEl) systemAccountEl.hidden = name !== "system-account";
   if (authEl) authEl.hidden = name !== "auth";
   if (windowsEl) windowsEl.hidden = name !== "windows";
   if (name !== "linux") {
@@ -986,6 +1003,80 @@ function showGate(name) {
   }
 }
 
+function setSystemAccountError(text) {
+  if (!systemAccountErrorEl) return;
+  systemAccountErrorEl.hidden = !text;
+  systemAccountErrorEl.textContent = text || "";
+}
+
+function applySavedLinuxAccount(account) {
+  savedLinuxAccount = account || null;
+  if (!titleSubEl) return;
+  if (!account) {
+    titleSubEl.textContent = "浏览器里的 Debian 桌面";
+    return;
+  }
+  const label = account.displayName || account.username;
+  titleSubEl.textContent = label ? `系统账号 ${label}` : "浏览器里的 Debian 桌面";
+  if (termTitleEl) termTitleEl.textContent = account.username ? `终端 · ${account.username}@debian` : "终端 · user@debian";
+}
+
+async function enterLinuxWithAccount(account) {
+  applySavedLinuxAccount(account);
+  const siteUser = await fetchAccountUser();
+  linuxDiskName = vdiDiskName(siteUser?.id, account?.username);
+  showGate("linux");
+  await startLinux();
+}
+
+async function openLinuxSystemAccount() {
+  const result = await fetchVdiSystemAccount();
+  if (result.status === 401) {
+    if (authCopyEl) {
+      authCopyEl.textContent = "选择 LINUX 云电脑后，需要先登录或注册。登录后会填写系统账号。";
+    }
+    showGate("auth");
+    setStatus("请先登录", "boot");
+    return;
+  }
+  if (!result.ok) {
+    showGate("system-account");
+    setSystemAccountError(result.data?.error || "暂时无法读取已保存的系统账号，请稍后重试。");
+    setStatus("请填写系统账号", "boot");
+    return;
+  }
+  if (result.data?.created && result.data.account) {
+    await enterLinuxWithAccount(result.data.account);
+    return;
+  }
+  setSystemAccountError("");
+  linuxPasswordRestore = false;
+  const usernameInput = systemAccountForm?.querySelector("[name=username]");
+  if (usernameInput) usernameInput.readOnly = false;
+  if (systemAccountCopyEl) {
+    systemAccountCopyEl.textContent = "请填写这台云电脑的系统账号。提交后会作为这台系统的相关信息保存在平台上，并绑定当前登录的网站账号。";
+  }
+  showGate("system-account");
+  setStatus("请填写系统账号", "boot");
+  systemAccountForm?.querySelector("[name=username]")?.focus();
+}
+
+function showLinuxPasswordRestore(account) {
+  linuxPasswordRestore = true;
+  applySavedLinuxAccount(account);
+  if (systemAccountCopyEl) {
+    systemAccountCopyEl.textContent = "这台浏览器还没有这套 Debian 登录用户。请再输入系统密码，用来在 Debian 里创建该账号。密码不会写进日志。";
+  }
+  const usernameInput = systemAccountForm?.querySelector("[name=username]");
+  if (usernameInput) {
+    usernameInput.value = account?.username || "";
+    usernameInput.readOnly = true;
+  }
+  showGate("system-account");
+  setStatus("请输入系统密码", "boot");
+  systemAccountForm?.querySelector("[name=password]")?.focus();
+}
+
 function bindGate() {
   document.querySelectorAll("[data-vdi]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -993,6 +1084,11 @@ function bindGate() {
     });
   });
   document.getElementById("lx-auth-back")?.addEventListener("click", () => showGate("chooser"));
+  document.getElementById("lx-system-account-back")?.addEventListener("click", () => showGate("chooser"));
+  systemAccountForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void submitLinuxSystemAccount();
+  });
   document.getElementById("lx-windows-back")?.addEventListener("click", () => {
     void stopReactos();
     showGate("chooser");
@@ -1034,7 +1130,7 @@ async function chooseVdi(choice) {
     if (authCopyEl) {
       authCopyEl.textContent = choice === "windows"
         ? "选择 WIN系统 云电脑后，需要先登录或注册。登录后会进入 winRos 云电脑。"
-        : "选择 LINUX 云电脑后，需要先登录或注册。登录后会进入 Debian 云电脑。";
+        : "选择 LINUX 云电脑后，需要先登录或注册。登录后会填写系统账号。";
     }
     showGate("auth");
     setStatus("请先登录", "boot");
@@ -1058,8 +1154,43 @@ async function chooseVdi(choice) {
     }
     return;
   }
-  showGate("linux");
-  await startLinux();
+  await openLinuxSystemAccount();
+}
+
+async function submitLinuxSystemAccount() {
+  if (!systemAccountForm) return;
+  const form = new FormData(systemAccountForm);
+  const payload = {
+    displayName: String(form.get("displayName") || ""),
+    username: String(form.get("username") || ""),
+    password: String(form.get("password") || ""),
+    confirmPassword: String(form.get("confirmPassword") || "")
+  };
+  setSystemAccountError("");
+  if (linuxPasswordRestore) {
+    if (!payload.password || payload.password !== payload.confirmPassword) {
+      setSystemAccountError("两次输入的系统密码不一致。");
+      return;
+    }
+    pendingLinuxPassword = payload.password;
+    systemAccountForm.reset();
+    linuxPasswordRestore = false;
+    await enterLinuxWithAccount(savedLinuxAccount || { username: payload.username, displayName: payload.displayName });
+    return;
+  }
+  const result = await saveVdiSystemAccount(payload);
+  if (result.status === 401) {
+    showGate("auth");
+    setStatus("请先登录", "boot");
+    return;
+  }
+  if (!result.ok) {
+    setSystemAccountError(result.data?.error || "系统账号保存失败，请稍后重试。");
+    return;
+  }
+  pendingLinuxPassword = payload.password;
+  systemAccountForm.reset();
+  await enterLinuxWithAccount(result.data?.account || { username: payload.username, displayName: payload.displayName });
 }
 
 async function runVdiGate() {
@@ -1149,12 +1280,33 @@ async function bootLinux() {
     let opfs = false;
     try { opfs = isolated && await sdk.unkernel.opfsAvailable(); } catch { opfs = false; }
     try { await navigator.storage?.persist?.(); } catch {}
-    const disk = await resolveDiskBackend(sdk.unkernel, { isolated, opfs });
+    const disk = await resolveDiskBackend(sdk.unkernel, { isolated, opfs, name: linuxDiskName });
     diskEphemeral = false;
     const { kernel, attempt } = await createKernelWithFallback(sdk, isolated, opfs || disk.backend === "opfs", disk.backend);
     vm = kernel;
     guestLogLines = [];
     vm.onOutput((bytes) => rememberGuestOutput(bytes));
+    if (savedLinuxAccount?.username) {
+      setStage("创建系统账号");
+      setBoot("正在准备系统账号", "把已保存的系统用户写入 Debian…");
+      try {
+        await provisionLinuxGuestAccount(vm, {
+          username: savedLinuxAccount.username,
+          displayName: savedLinuxAccount.displayName,
+          password: pendingLinuxPassword
+        });
+      } catch (error) {
+        pendingLinuxPassword = "";
+        if (error?.code === "NEED_PASSWORD") {
+          await stopVm();
+          linuxStarted = false;
+          showLinuxPasswordRestore(savedLinuxAccount);
+          return;
+        }
+        throw error;
+      }
+      pendingLinuxPassword = "";
+    }
     setStage("启动终端");
     setBoot("正在打开桌面", terminalRetryMessage(1));
     resetTermScreen();

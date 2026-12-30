@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chooseDiskBackend, diskLooksSaved, diskLogLooksEphemeral } from "../linux/persist.js";
+import { chooseDiskBackend, diskLooksSaved, diskLogLooksEphemeral, vdiDiskName } from "../linux/persist.js";
 import { kernelAttempts } from "../linux/boot-error.js";
 
 test("saved disks stay on the backend that already holds them", () => {
@@ -24,6 +24,11 @@ test("saved disks stay on the backend that already holds them", () => {
     idbInfo: { fenced: true }
   }), "opfs");
   assert.equal(chooseDiskBackend({ opfs: false, isolated: true }), "idb");
+});
+
+test("debian data disk names follow the website user and system username", () => {
+  assert.equal(vdiDiskName("user-1", "debian"), "kwdata-user-1-debian");
+  assert.equal(vdiDiskName("", "debian"), "kwdata");
 });
 
 test("kernel fallbacks keep the chosen data disk backend", () => {

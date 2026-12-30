@@ -121,6 +121,15 @@ button, a { font: inherit; }
 .lx-chooser-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .lx-chooser-hint { margin: 14px 0 0; color: #f0c36a; }
 .lx-chooser-hint[hidden] { display: none !important; }
+.lx-system-account-card { width: min(520px, 100%); }
+.lx-system-account-form { display: grid; gap: 12px; }
+.lx-system-account-form label { display: grid; gap: 6px; color: var(--fg); font-size: 13px; }
+.lx-system-account-form input {
+  width: 100%; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--ln); background: rgba(0,0,0,.28); color: var(--fg);
+}
+.lx-form-error { margin: 0; color: #ffb4b4; }
+.lx-form-error[hidden] { display: none !important; }
 .lx-boot-card, .lx-fallback {
   width: min(520px, 100%); background: var(--panel); border: 1px solid var(--ln);
   border-radius: 20px; padding: 28px; text-align: center;

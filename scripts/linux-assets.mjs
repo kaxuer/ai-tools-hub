@@ -219,6 +219,7 @@ export async function emitLinuxAssets() {
   html = html.replace(/\/linux\/desktop\.js(?:\?v=[^"]*)?/, `/linux/desktop.js?v=${await hashOf("linux/desktop.js")}`);
   html = html.replace(/\/linux\/gate\.js(?:\?v=[^"]*)?/, `/linux/gate.js?v=${await hashOf("linux/gate.js")}`);
   html = html.replace(/\/linux\/persist\.js(?:\?v=[^"]*)?/, `/linux/persist.js?v=${await hashOf("linux/persist.js")}`);
+  html = html.replace(/\/linux\/guest-account\.js(?:\?v=[^"]*)?/, `/linux/guest-account.js?v=${await hashOf("linux/guest-account.js")}`);
   html = html.replace(/\/linux\/app\.js(?:\?v=[^"]*)?/, `/linux/app.js?v=${await hashOf("linux/app.js")}`);
   html = html.replace(/\/linux\/reactos\.js(?:\?v=[^"]*)?/, `/linux/reactos.js?v=${await hashOf("linux/reactos.js")}`);
   await writeFile("dist/linux.html", html);
@@ -230,6 +231,7 @@ export async function emitLinuxAssets() {
   await cp("linux/desktop.js", "dist/linux/desktop.js");
   await cp("linux/gate.js", "dist/linux/gate.js");
   await cp("linux/persist.js", "dist/linux/persist.js");
+  await cp("linux/guest-account.js", "dist/linux/guest-account.js");
   await cp("linux/reactos.js", "dist/linux/reactos.js");
   await cp("linux/style.css", "dist/linux/style.css");
   await mkdir("dist/linux/assets", { recursive: true });

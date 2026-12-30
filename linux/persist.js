@@ -2,6 +2,12 @@
 
 export const DISK_BACKEND_KEY = "lx-disk-backend";
 
+export function vdiDiskName(userId, username) {
+  const id = String(userId || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+  const name = String(username || "").replace(/[^a-z0-9_-]/g, "").slice(0, 32);
+  return id && name ? `kwdata-${id}-${name}` : "kwdata";
+}
+
 export function diskLooksSaved(info) {
   if (!info || info.fenced) return false;
   return info.complete === true || info.exists === true;
@@ -30,11 +36,11 @@ export function readRememberedDiskBackend() {
   try { return localStorage.getItem(DISK_BACKEND_KEY) || ""; } catch { return ""; }
 }
 
-export async function resolveDiskBackend(unkernel, { isolated = false, opfs = false } = {}) {
+export async function resolveDiskBackend(unkernel, { isolated = false, opfs = false, name = "kwdata" } = {}) {
   let opfsInfo = null;
   let idbInfo = null;
-  try { if (opfs) opfsInfo = await unkernel.dataDiskInfo({ backend: "opfs" }); } catch {}
-  try { idbInfo = await unkernel.dataDiskInfo({ backend: "idb" }); } catch {}
+  try { if (opfs) opfsInfo = await unkernel.dataDiskInfo({ backend: "opfs", name }); } catch {}
+  try { idbInfo = await unkernel.dataDiskInfo({ backend: "idb", name }); } catch {}
   const backend = chooseDiskBackend({
     opfs,
     isolated,
